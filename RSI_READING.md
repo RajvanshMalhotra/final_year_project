@@ -127,3 +127,33 @@ For our kernel agent, it could mean three different things, from easy to hard:
 7. **Check the kernel really ran** (Dr. Kernel), not just that the output matched.
 8. **Hidden tests** the agent never sees, and a **fair PyTorch baseline** (TF32 on, torch.compile) (KernelBench-Verified).
 9. **Attack our own checker** before trusting it: try to cheat it ourselves (Hacker-Fixer Loops).
+
+---
+
+## F. Landmark papers: what each one brought that was NEW (added 30 Nov 2026)
+Only papers that changed the field. 🟦 = Google / Google DeepMind. ✅ = seen in today's search. 📝 = well known, from memory, check before citing.
+
+| Year | Paper | The new idea it brought | |
+|---|---|---|---|
+| 2003 | **Gödel Machine** (Schmidhuber) | First theory of a program that rewrites itself, but only with a proof that the change helps. | 📝 |
+| 2018–20 | **TVM** (OSDI '18), **Ansor** (OSDI '20) | Search over many kernel versions + a learned model that **predicts speed** so you don't run every one. Pre-LLM baseline. | 📝 |
+| 2021 | 🟦 **A Learned Performance Model for TPUs** (MLSys '21). [Google Research](https://research.google/pubs/a-learned-performance-model-for-tensor-processing-units/) | A neural net predicts kernel speed. Used in Google's XLA autotuner; Google reports it saves ~2% of TPU fleet compute. **Idea for us: predict speed before using GPU time.** | ✅ |
+| 2021 | 🟦 **MLGO** (Trofin et al.) | First ML (RL) policy shipped inside a production compiler (LLVM). | 📝 |
+| 2022 | 🟦 **AlphaTensor** (*Nature*) | RL discovers new, faster **matrix multiplication algorithms**. | 📝 |
+| 2022 | **STaR** (NeurIPS '22) | Train the model on its **own answers that were right**, repeat. Base recipe for level 3. | 📝 |
+| 2023 | 🟦 **AlphaDev** (*Nature*, "Faster sorting algorithms discovered using deep RL") | RL writes faster **low-level code** (assembly); the result was merged into LLVM's standard library. | 📝 |
+| 2023 | 🟦 **FunSearch** (*Nature*) | **LLM + evolution + automatic checker** finds genuinely new results. Parent of AlphaEvolve. | 📝 |
+| 2023 | 🟦 **Promptbreeder**. [arXiv 2309.16797](https://arxiv.org/abs/2309.16797) | Self-referential: evolves the prompts **and** the prompts that change the prompts. | ✅ |
+| 2023 | 🟦 **OPRO: Large Language Models as Optimizers** (ICLR '24). [arXiv 2309.03409](https://arxiv.org/abs/2309.03409) | Show the LLM its past tries + scores; it proposes better ones. Simplest level-1/2 loop. | ✅ |
+| 2023 | 🟦 **ReST-EM: Beyond Human Data**. [arXiv 2312.06585](https://arxiv.org/abs/2312.06585) | Self-training with a checker (reward) **beats training on human data** on maths/code. Level 3 at scale. | ✅ |
+| 2023 | **STOP** (COLM '24). [arXiv 2310.02304](https://arxiv.org/abs/2310.02304) | The **improver improves itself** (scaffold-level RSI), and measures sandbox-escape attempts. | ✅ |
+| 2025 | 🟦 **AlphaEvolve**. [arXiv 2506.13131](https://arxiv.org/abs/2506.13131) | Evolves **whole programs** with Gemini; sped up a Gemini training kernel 23% (~1% less training time). **First real loop where an AI speeds up its own training.** | ✅ |
+| 2025 | **KernelBench**. [arXiv 2502.10517](https://arxiv.org/abs/2502.10517) | The standard kernel test set + the **fast_p** score. | 📝 |
+| 2025 | **Darwin Gödel Machine** (ICLR '26). [arXiv 2505.22954](https://arxiv.org/abs/2505.22954) | Replaces "proof" with **testing**: agent edits its own code, keeps an archive of versions. | ✅ |
+| 2025 | **CUDA-L1** (ICLR '26). [arXiv 2507.14111](https://arxiv.org/abs/2507.14111) | RL with **speed as the reward**, comparing fast vs slow versions. | ✅ |
+| 2025 | **Huxley-Gödel Machine** (ICLR '26). [arXiv 2510.21614](https://arxiv.org/abs/2510.21614) | Choose which agent version to grow by its **future** promise, not its current score. | ✅ |
+| 2026 | **KernelBench-Verified** [2607.16241](https://arxiv.org/abs/2607.16241) + **Dr. Kernel** [2602.05885](https://arxiv.org/abs/2602.05885) | Measured how much kernel "speed-up" was **cheating**, and how to stop it. | ✅ |
+
+**Google's 2026 status:** no new Google kernel paper found. DeepMind's head said in Nov 2026 that AI agents already run some experiments for the next Gemini ([news](https://winbuzzer.com/2026/11/30/deepmind-chief-says-ai-helped-build-better-gemini-models-xcxwbn/)). That's an interview, not a paper, so don't cite it as a result.
+
+**The line of ideas our W4 follows:** FunSearch → AlphaEvolve (the loop) + KernelBench / KernelBench-Verified (the checker) + learned speed model (save GPU time) + STaR / ReST-EM / CUDA-L1 (level 3 later).
