@@ -3,6 +3,7 @@ One training node: a real process that trains the tiny GPT together with the oth
 
     python -m demo.node --id win-gpu-0 --controller 127.0.0.1:8000             (one-Mac demo)
     python -m demo.node --id win-gpu-0 --controller 192.168.1.10:8000 --no-emulate   (real laptop)
+    python -m demo.node --id win-gpu-0 --controller 127.0.0.1:8000 --no-emulate --device cuda  (rented GPU)
 
 Parts:
   Trainer   the model, the data, gradient accumulation and one shared AdamW on a flat vector
@@ -11,7 +12,8 @@ Parts:
             and applies injected slowdowns / slow links (see demo/config.py for every value)
   run_epoch one period of fixed membership: join the gloo group, receive the state from rank 0,
             then train step by step until told to leave or the group fails
-  NodeClient the control connection to the controller (hello, heartbeats every 0.5 s, reports)
+  NodeClient the control connection to the controller (hello, heartbeats every 0.5 s, reports);
+            also starts/stops the GPU overload attack (demo/stressor.py) on this node's GPU
 """
 from __future__ import annotations
 
@@ -22,6 +24,8 @@ import math
 import os
 import platform
 import queue
+import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -58,9 +62,11 @@ class FlatAdamW:
 
 
 class Trainer:
-    def __init__(self, ctx: int = 64, lr: float = 3e-3, data_seed: int = 0, text: Optional[str] = None) -> None:
+    def __init__(self, ctx: int = 64, lr: float = 3e-3, data_seed: int = 0, text: Optional[str] = None,
+                 device: str = "cpu", model: Optional[dict] = None) -> None:
         torch.manual_seed(0)
-        self.model = tinygpt.TinyGPT(ctx=ctx)
+        self.device = torch.device(device)
+        self.model = tinygpt.TinyGPT(ctx=ctx, **(model or {})).to(self.device)
         self.ctx, self.data_seed = ctx, data_seed
         self.data = tinygpt.encode(text if text is not None else tinygpt.load_text())
         self.n = sum(p.numel() for p in self.model.parameters())
@@ -68,7 +74,11 @@ class Trainer:
         self.step = 0                      # global training step this node's state is at
 
     def params(self) -> torch.Tensor:
-        return torch.nn.utils.parameters_to_vector(self.model.parameters()).detach()
+        """On the CPU: the optimizer, the all-reduce (gloo) and the state transfer all run there."""
+        return torch.nn.utils.parameters_to_vector(self.model.parameters()).detach().cpu()
+
+    def _set_params(self, v: torch.Tensor) -> None:
+        torch.nn.utils.vector_to_parameters(v.to(self.device), self.model.parameters())
 
     def compute(self, B: int, counts: List[int], rank: int, cap: int) -> Tuple[Optional[float], int, float]:
         """Gradient of this node's slice of the global batch for self.step. Returns (loss, count, s)."""
@@ -76,12 +86,13 @@ class Trainer:
         x, y = tinygpt.batch_for_step(self.data, self.step, B, self.ctx, self.data_seed)
         lo = sum(counts[:rank])
         n = counts[rank]
-        loss = tinygpt.accumulate_grads(self.model, x[lo:lo + n], y[lo:lo + n], cap)
+        xs, ys = x[lo:lo + n].to(self.device), y[lo:lo + n].to(self.device)
+        loss = tinygpt.accumulate_grads(self.model, xs, ys, cap)   # .item() inside waits for the GPU
         return loss, n, time.perf_counter() - t0
 
     def pack(self, loss: Optional[float], count: int, B: int) -> torch.Tensor:
         """[grads * count/B, loss * count, count]: one all-reduce gives the full-batch gradient and loss."""
-        g = tinygpt.flat_grads(self.model) * (count / B if B else 0.0)
+        g = tinygpt.flat_grads(self.model).cpu() * (count / B if B else 0.0)
         return torch.cat([g, torch.tensor([(loss or 0.0) * count, float(count)])])
 
     def apply(self, summed: torch.Tensor) -> Optional[float]:
@@ -89,8 +100,7 @@ class Trainer:
         norm = float(g.norm())
         if norm > 1.0:                      # gradient clipping, same on every node
             g = g / norm
-        new = self.opt.step(self.params(), g)
-        torch.nn.utils.vector_to_parameters(new, self.model.parameters())
+        self._set_params(self.opt.step(self.params(), g))
         self.step += 1
         return loss_sum / count if count else None
 
@@ -100,7 +110,7 @@ class Trainer:
 
     def load_state(self, s: torch.Tensor) -> None:
         n = self.n
-        torch.nn.utils.vector_to_parameters(s[:n].clone(), self.model.parameters())
+        self._set_params(s[:n].clone())
         self.opt.m, self.opt.v = s[n:2 * n].clone(), s[2 * n:3 * n].clone()
         self.opt.t, self.step = int(s[3 * n]), int(s[3 * n + 1])
 
@@ -141,6 +151,11 @@ class Inbox:
     epochs: "queue.Queue[dict]" = field(default_factory=queue.Queue)
     end_epoch: int = -1
     config: Optional[dict] = None
+
+
+def is_oom(e: BaseException) -> bool:
+    """CUDA raises torch.OutOfMemoryError; MPS raises a RuntimeError that says so."""
+    return isinstance(e, getattr(torch, "OutOfMemoryError", ())) or "out of memory" in str(e).lower()
 
 
 def make_store(host: str, port: int) -> dist.TCPStore:
@@ -210,6 +225,9 @@ def run_epoch(tr: Trainer, emu: Emulator, msg: dict, store: dist.Store, inbox: I
                 rep["checksum"] = tr.checksum()
             send(rep)
     except Exception as e:   # a member died or timed out: discard this step, wait for a new epoch
+        if is_oom(e):          # out of GPU memory: like a real training job, this node goes down
+            send({"type": "left", "epoch": epoch, "reason": "out of GPU memory", "step": tr.step})
+            return "oom", tr.step
         send({"type": "left", "epoch": epoch, "reason": f"group failed: {type(e).__name__}", "step": tr.step})
         return "group_failed", tr.step
     finally:
@@ -223,7 +241,7 @@ def probe(tr: Trainer, emu: Emulator, sleep=time.sleep) -> Tuple[float, float]:
     """Idle health check: time two sequences and the link (with emulation) without changing the model."""
     x, y = tinygpt.batch_for_step(tr.data, 10**6 + tr.step, 2, tr.ctx, tr.data_seed)
     t0 = time.perf_counter()
-    tinygpt.accumulate_grads(tr.model, x, y, 2)
+    tinygpt.accumulate_grads(tr.model, x.to(tr.device), y.to(tr.device), 2)
     compute_s = time.perf_counter() - t0
     wait = emu.compute_wait(2, compute_s)
     if wait:
@@ -238,8 +256,10 @@ def probe(tr: Trainer, emu: Emulator, sleep=time.sleep) -> Tuple[float, float]:
 
 # ----------------------------------------------------------------------------- control client
 class NodeClient:
-    def __init__(self, node_id: str, controller: str, emulate: bool, threads: int = 2) -> None:
-        self.id, self.controller, self.emulate = node_id, controller, emulate
+    def __init__(self, node_id: str, controller: str, emulate: bool, threads: int = 2,
+                 device: str = "cpu") -> None:
+        self.id, self.controller, self.emulate, self.device = node_id, controller, emulate, device
+        self.attack: Optional[subprocess.Popen] = None
         torch.set_num_threads(threads)
         self.inbox = Inbox()
         self.emu = Emulator(enabled=emulate)
@@ -281,6 +301,10 @@ class NodeClient:
                     self.emu.compensated = bool(m["on"])
                 elif t == "die":           # injected crash on a real laptop (no SIGKILL across machines)
                     os._exit(137)
+                elif t == "attack":
+                    self._start_attack(m)
+                elif t == "attack_stop":
+                    self._stop_attack()
                 elif t == "shutdown":
                     break
         except Exception:
@@ -289,20 +313,43 @@ class NodeClient:
 
     def _heartbeat(self) -> None:
         while not self._stop.wait(HEARTBEAT_S):
-            self.send({"type": "hb", "t": time.time()})
+            self.send({"type": "hb", "t": time.time(), "gpu": gpu_memory(self.device)})
+
+    # ------------------------------------------------------------------ GPU overload attack (demo)
+    def _start_attack(self, m: dict) -> None:
+        self._stop_attack()
+        cmd = [sys.executable, "-m", "demo.stressor", "--device", self.device,
+               "--max-s", str(m["duration"]), "--mem-cap", str(m["mem_cap"])]
+        cmd += ["--level", str(m["level"])] if m.get("level") else ["--ramp", str(m["ramp_s"])]
+        self.attack = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True,
+                                       cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        threading.Thread(target=self._forward_attack, args=(self.attack,), daemon=True).start()
+
+    def _forward_attack(self, p: subprocess.Popen) -> None:
+        for line in p.stdout:
+            try:
+                self.send(json.loads(line))
+            except ValueError:
+                pass
+
+    def _stop_attack(self) -> None:
+        if self.attack and self.attack.poll() is None:
+            self.attack.terminate()
+        self.attack = None
 
     def run(self) -> None:
         from websockets.sync.client import connect
         host = self.controller.split(":")[0]
         self._ws = connect(f"ws://{self.controller}/ws/node/{self.id}", open_timeout=30, max_size=None)
         threading.Thread(target=self._receive, daemon=True).start()
-        self.send({"type": "hello", "pid": os.getpid(), "has_state": False, "step": -1})
+        self.send({"type": "hello", "pid": os.getpid(), "has_state": False, "step": -1, "device": self.device})
         if not self._welcomed.wait(30):
             raise SystemExit("controller did not answer")
         w = self.welcome
         self.emu.speed_factor, self.emu.sec_per_seq, self.emu.link_s = \
             w["speed_factor"], w["sec_per_seq"], w["link_s"]
-        tr = Trainer(ctx=w["ctx"], lr=w["lr"], data_seed=w["data_seed"])
+        tr = Trainer(ctx=w["ctx"], lr=w["lr"], data_seed=w["data_seed"], device=self.device,
+                     model=w.get("model"))
         store = make_store(host, w["store_port"])
         threading.Thread(target=self._heartbeat, daemon=True).start()
         last_probe = 0.0
@@ -312,14 +359,38 @@ class NodeClient:
                 msg = self.inbox.epochs.get(timeout=0.2)
             except queue.Empty:
                 if time.time() - last_probe >= 1.0:      # idle: report health so we can be readmitted
-                    sps, net_s = probe(tr, self.emu)
+                    try:
+                        sps, net_s = probe(tr, self.emu)
+                    except Exception as e:
+                        if not is_oom(e):
+                            raise
+                        self._crash_oom()
                     self.send({"type": "probe", "sec_per_seq": sps, "net_s": net_s})
                     last_probe = time.time()
                 continue
             if msg["epoch"] <= epoch_seen:
                 continue                                  # stale
             epoch_seen = msg["epoch"]
-            run_epoch(tr, self.emu, msg, store, self.inbox, self.send, w["cap"])
+            if run_epoch(tr, self.emu, msg, store, self.inbox, self.send, w["cap"])[0] == "oom":
+                self._crash_oom()
+
+    def _crash_oom(self) -> None:
+        self.send({"type": "oom"})
+        self._stop_attack()
+        time.sleep(0.2)                                   # let the message go out
+        os._exit(137)
+
+
+def gpu_memory(device: str) -> Optional[dict]:
+    """Whole-GPU memory in use (NVIDIA: every process, the attack included). None on CPU/Apple."""
+    if device != "cuda":
+        return None
+    try:
+        free, total = torch.cuda.mem_get_info()
+        return {"used_gb": round((total - free) / 2**30, 2), "total_gb": round(total / 2**30, 2),
+                "frac": round((total - free) / total, 3)}
+    except Exception:
+        return None
 
 
 def main() -> None:
@@ -328,8 +399,10 @@ def main() -> None:
     p.add_argument("--controller", default="127.0.0.1:8000")
     p.add_argument("--no-emulate", action="store_true", help="real hardware: no emulated speed or faults")
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--device", default="cpu", choices=["cpu", "cuda", "mps"],
+                   help="where this node trains (cuda: set CUDA_VISIBLE_DEVICES to pick the GPU)")
     a = p.parse_args()
-    NodeClient(a.id, a.controller, emulate=not a.no_emulate, threads=a.threads).run()
+    NodeClient(a.id, a.controller, emulate=not a.no_emulate, threads=a.threads, device=a.device).run()
 
 
 if __name__ == "__main__":

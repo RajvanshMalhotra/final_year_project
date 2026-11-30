@@ -166,3 +166,5 @@ canvas { max-width: 100%; }
   .m-stats { grid-template-columns: 1fr; }
   .readouts div { min-width: 40%; }
 }
+
+button:disabled { opacity: 0.45; cursor: not-allowed; }

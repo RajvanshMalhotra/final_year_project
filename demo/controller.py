@@ -2,6 +2,8 @@
 The controller (backend): one process that the nodes, the CLI and the web page connect to.
 
     python -m demo.controller --agent rl --chaos            (usually started by `python -m demo up`)
+    python -m demo.controller --device cuda --no-emulate --model-size gpu    (rented multi-GPU machine)
+    python -m demo.controller --devices mac-m2=mps --no-emulate               (one Mac, one node on its GPU)
 
 It owns the gloo rendezvous store, the cluster state (demo/state.py), the workload, the faults,
 and the agent loop: every training step (or every second while training is stalled) it turns the
@@ -42,20 +44,30 @@ STATIC = os.path.join(HERE, "static")
 TICK_S = 0.1
 UI_EVERY_S = 0.25
 STALL_DECIDE_S = 1.0
+# Model sizes: "tiny" keeps the one-Mac demo fast; "gpu" gives a real GPU enough work that
+# sharing it with the overload attack shows up in the step time.
+MODEL_SIZES = {"tiny": (None, None), "gpu": ({"d": 384, "layers": 6, "heads": 6}, 256)}
+ATTACK_MAX_S = 300.0
 
 
 class NodeLauncher:
     """Starts, kills (SIGKILL = a real crash) and restarts node processes on this machine."""
 
-    def __init__(self, port: int) -> None:
+    def __init__(self, port: int, devices: Optional[Dict[str, str]] = None, emulate: bool = True) -> None:
         self.port = port
+        self.devices = devices or {}
+        self.emulate = emulate
         self.procs: Dict[str, subprocess.Popen] = {}
 
     def start(self, nid: str) -> None:
         log = open(os.path.join(RUNS, f"node-{nid}.log"), "a")
-        self.procs[nid] = subprocess.Popen(
-            [sys.executable, "-m", "demo.node", "--id", nid, "--controller", f"127.0.0.1:{self.port}"],
-            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        dev = self.devices.get(nid, "cpu")
+        cmd = [sys.executable, "-m", "demo.node", "--id", nid, "--controller", f"127.0.0.1:{self.port}",
+               "--device", dev] + ["--no-emulate"] * (not self.emulate)
+        env = dict(os.environ)
+        if dev == "cuda":   # one GPU per node: the i-th cuda node gets GPU i
+            env["CUDA_VISIBLE_DEVICES"] = str([n for n in NODE_IDS if self.devices.get(n) == "cuda"].index(nid))
+        self.procs[nid] = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=env)
 
     def kill(self, nid: str) -> bool:
         p = self.procs.get(nid)
@@ -82,7 +94,9 @@ class NodeLauncher:
 class Controller:
     def __init__(self, config: DemoConfig, port: int = 8000, store_port: int = 29600,
                  agent_mode: str = "rl", model_path: Optional[str] = None, chaos: bool = False,
-                 auto_load: bool = True, spawn_nodes: bool = True, seed: int = 0) -> None:
+                 auto_load: bool = True, spawn_nodes: bool = True, seed: int = 0,
+                 devices: Optional[Dict[str, str]] = None, emulate: bool = True,
+                 model_size: str = "tiny") -> None:
         self.cfg, self.port, self.store_port = config, port, store_port
         self.state = ClusterState(config)
         self.model_path = model_path or os.path.join(ROOT, "models", "v2_seed1.zip")
@@ -96,7 +110,13 @@ class Controller:
         self.sent_factors: Dict[str, tuple] = {}
         self.reboot_at: Dict[str, Optional[float]] = {}
         self.spawn = spawn_nodes
-        self.launcher = NodeLauncher(port) if spawn_nodes else None
+        self.launcher = NodeLauncher(port, devices, emulate) if spawn_nodes else None
+        self.model, ctx = MODEL_SIZES[model_size]
+        if ctx:
+            self.cfg.ctx = ctx
+        self.devices: Dict[str, str] = {}            # node -> device it reported in hello
+        self.gpu: Dict[str, dict] = {}               # node -> whole-GPU memory (NVIDIA)
+        self.attacks: Dict[str, dict] = {}           # node -> last status of the overload attack
         self.nodes_ws: Dict[str, WebSocket] = {}
         self.ui: Set[WebSocket] = set()
         self.tick = 0
@@ -161,15 +181,25 @@ class Controller:
                 now, t = time.time(), m.get("type")
                 if t == "hello":
                     self.state.on_hello(nid, m["pid"], m.get("has_state", False), m.get("step", -1), now)
+                    self.devices[nid] = m.get("device", "cpu")
+                    self.attacks.pop(nid, None)
                     self.sent_factors.pop(nid, None)
                     self.reboot_at.pop(nid, None)
                     await ws.send_text(json.dumps({
                         "type": "welcome", "speed_factor": spec.speed_factor, "cap": spec.cap,
                         "sec_per_seq": self.cfg.sec_per_seq, "link_s": self.cfg.link_s,
                         "ctx": self.cfg.ctx, "lr": self.cfg.lr, "data_seed": self.cfg.data_seed,
-                        "store_port": self.store_port}))
+                        "store_port": self.store_port, "model": self.model}))
                 elif t == "hb":
                     self.state.on_heartbeat(nid, now)
+                    if m.get("gpu"):
+                        self.gpu[nid] = m["gpu"]
+                elif t == "attack_status":
+                    self._on_attack_status(nid, m, now)
+                elif t == "oom":
+                    self.reboot_at[nid] = now + self.rng.uniform(*self.cfg.reboot_s)
+                    self.state.log(now, "fault", f"OUT OF GPU MEMORY: {nid} crashed; restarts in "
+                                                 f"{self.reboot_at[nid] - now:.0f} s", nid, fault="oom")
                 elif t == "report":
                     self.state.on_heartbeat(nid, now)
                     self.state.on_report(nid, m, now)
@@ -229,7 +259,35 @@ class Controller:
             self.state.log(now, "fault", f"{what} {nid}: {cmd.factor:.0%} of normal ({source})", nid,
                            fault=cmd.kind, factor=cmd.factor, source=source)
 
+    # ------------------------------------------------------------------ GPU overload attack (demo)
+    async def attack(self, nid: str, now: float, level: Optional[int], ramp_s: float,
+                     duration: float, mem_cap: float) -> None:
+        await self.send(nid, {"type": "attack", "level": level, "ramp_s": ramp_s,
+                              "duration": duration, "mem_cap": mem_cap})
+        self.attacks[nid] = {"level": level or 1, "active": True, "since": now, "ramp": not level,
+                             "duration": duration, "mem_cap": mem_cap}
+        how = f"level {level}" if level else f"climbing a level every {ramp_s:.0f} s"
+        self.state.log(now, "fault", f"GPU OVERLOAD attack on {nid} ({how}, up to {mem_cap:.0%} memory, "
+                                     f"{duration:.0f} s)", nid, fault="attack")
+
+    async def stop_attack(self, nid: str, now: float) -> None:
+        if self.attacks.get(nid, {}).get("active"):
+            await self.send(nid, {"type": "attack_stop"})
+
+    def _on_attack_status(self, nid: str, m: dict, now: float) -> None:
+        a = self.attacks.setdefault(nid, {"active": True, "since": now})
+        if m.get("stopped"):
+            if a.get("active"):
+                self.state.log(now, "attack", f"attack on {nid} over: {m['stopped']}", nid)
+            a.update(active=False, stopped=m["stopped"])
+            return
+        if m.get("level") != a.get("level") and a.get("active"):
+            self.state.log(now, "attack", f"attack on {nid} now level {m['level']} "
+                                          f"(GPU busy {m['duty']:.0%})", nid)
+        a.update({k: m.get(k) for k in ("level", "duty", "mem_frac", "mem_gb", "held_gb", "temp", "mem_full")})
+
     async def heal(self, nid: str, now: float) -> None:
+        await self.stop_attack(nid, now)
         self.book.heal(nid)
         self.manual.pop(nid, None)
         if self.launcher and not self.launcher.running(nid):
@@ -342,6 +400,7 @@ class Controller:
             "reboot_in": {k: round(v - now, 1) for k, v in self.reboot_at.items() if v},
             "log_file": self.log_path,
             "timeline": [x for x in self.timeline if x["t"] >= now - 245],
+            "devices": dict(self.devices), "gpu": dict(self.gpu), "attacks": dict(self.attacks),
         })
         return s
 
@@ -429,6 +488,34 @@ def create_app(ctl: Controller) -> FastAPI:
         await ctl.inject(FaultCmd(kind, nid, factor=factor), now, "manual", duration_s=duration)
         return {"ok": True}
 
+    @app.post("/api/attack")
+    async def api_attack(body: dict) -> dict:
+        now = time.time()
+        nid = _node(body.get("node"))
+        if body.get("stop"):
+            await ctl.stop_attack(nid, now)
+            return {"ok": True}
+        if nid not in ctl.nodes_ws:
+            raise HTTPException(400, f"{nid} is not connected")
+        if ctl.devices.get(nid, "cpu") == "cpu":
+            raise HTTPException(400, f"{nid} trains on the CPU; the GPU overload attack needs a node on a "
+                                     "GPU (start with --device cuda, or --devices mac-m2=mps)")
+        try:
+            level = int(body["level"]) if body.get("level") is not None else None
+            ramp_s = float(body.get("ramp_s", 20))
+            duration = float(body.get("duration", 90))
+            mem_cap = float(body.get("mem_cap", 0.92 if ctl.devices[nid] == "cuda" else 0.5))
+        except (TypeError, ValueError):
+            raise HTTPException(400, "level, ramp_s, duration and mem_cap must be numbers")
+        if level is not None and level not in (1, 2, 3):
+            raise HTTPException(400, "level must be 1, 2 or 3")
+        if not 0 < duration <= ATTACK_MAX_S or ramp_s <= 0:
+            raise HTTPException(400, f"duration must be 1..{ATTACK_MAX_S:.0f} s and ramp_s positive")
+        if not 0.1 <= mem_cap <= 0.95:
+            raise HTTPException(400, "mem_cap must be between 0.1 and 0.95 of GPU memory")
+        await ctl.attack(nid, now, level, ramp_s, duration, mem_cap)
+        return {"ok": True}
+
     @app.post("/api/chaos")
     async def api_chaos(body: dict) -> dict:
         now = time.time()
@@ -484,13 +571,23 @@ def main() -> None:
                    help="squeeze the scenario's faults into this many training steps")
     p.add_argument("--host", help="address to listen on (default: this machine only; all with --no-spawn)")
     p.add_argument("--calibration", default=os.path.join(ROOT, "calibration.json"))
+    p.add_argument("--device", default="cpu", choices=["cpu", "cuda", "mps"], help="device of every node")
+    p.add_argument("--devices", default="", help="per node, e.g. mac-m2=mps,win-gpu-0=cpu (overrides --device)")
+    p.add_argument("--no-emulate", action="store_true",
+                   help="real speeds only (needed for the GPU attack: emulation would hide a real slowdown)")
+    p.add_argument("--model-size", default="tiny", choices=sorted(MODEL_SIZES))
     a = p.parse_args()
+    devices = {nid: a.device for nid in NODE_IDS}
+    for pair in filter(None, a.devices.split(",")):
+        nid, dev = pair.split("=")
+        devices[nid.strip()] = dev.strip()
     cfg = load_config(a.calibration)
     cfg.scenario_level, cfg.scenario_seed, cfg.scenario_steps = a.level, a.seed, a.scenario_steps
     # One-Mac demo: only this machine may connect (the API can kill nodes). Real laptops: open it.
     host = a.host or ("0.0.0.0" if a.no_spawn else "127.0.0.1")
     ctl = Controller(cfg, port=a.port, store_port=a.store_port, agent_mode=a.agent, model_path=a.model,
-                     chaos=a.chaos, auto_load=not a.manual_load, spawn_nodes=not a.no_spawn)
+                     chaos=a.chaos, auto_load=not a.manual_load, spawn_nodes=not a.no_spawn,
+                     devices=devices, emulate=not a.no_emulate, model_size=a.model_size)
     uvicorn.run(create_app(ctl), host=host, port=a.port, log_level="warning")
 
 

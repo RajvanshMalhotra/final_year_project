@@ -61,6 +61,12 @@ def test_api_rejects_bad_fault(demo):
     assert c.post("/api/fault", json={"node": "mac-m2", "kind": "explode"}).status_code == 400
     assert c.post("/api/fault", json={"node": "mac-m2", "kind": "slow", "factor": 3}).status_code == 400
     assert c.post("/api/agent", json={"mode": "magic"}).status_code == 400
+    # these nodes train on the CPU, so there is no GPU to overload
+    assert _wait(lambda: _state(c)["devices"].get("mac-m2"), 60)
+    assert _state(c)["devices"]["mac-m2"] == "cpu"
+    r = c.post("/api/attack", json={"node": "mac-m2"})
+    assert r.status_code == 400 and "GPU" in r.json()["detail"]
+    assert c.post("/api/attack", json={"node": "nope"}).status_code == 400
     assert _state(c)["epoch"] >= 0          # still alive
 
 

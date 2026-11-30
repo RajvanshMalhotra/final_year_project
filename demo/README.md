@@ -66,6 +66,40 @@ python -m demo node --id win-gpu-0 --controller <Mac IP>:8000 --no-emulate
 
 With `--no-emulate` nothing is emulated: speed, Wi-Fi and faults are whatever really happens. A crash from the page or CLI tells the node to exit. Real faults work too: close a lid, unplug the charger, start a heavy program. The Mac also runs its own node: `python -m demo node --id mac-m2 --controller 127.0.0.1:8000 --no-emulate`. (This node uses PyTorch on CPU; the MLX node comes with the cross-framework work.)
 
+## GPU overload attack (the "Overload GPU" button)
+
+A real attack, not an emulated one: `demo/stressor.py` runs as a separate process **on the node's own GPU**, hogging its compute and filling its memory, climbing towards a crash. The agent has to defend the training run.
+
+| Level | Compute | GPU memory | What it does to training |
+|---|---|---|---|
+| 1 | busy 50% | as is | the node shares its GPU, so its steps really slow down |
+| 2 | busy 85% | up to 80% | little room left for the trainer |
+| 3 | busy 100% | up to the cap | near crash: if the trainer runs out of memory, that node goes down (and restarts) |
+
+Safety: a hard memory cap (never above 97%), a time limit (max 300 s), it stops with its node, on **Stop attack**/**Heal**, and above 85 °C (NVIDIA).
+
+Nodes must train on a GPU and without emulation (emulation would hide a real slowdown):
+
+```bash
+# rented machine with 3+ RTX 3090s: one GPU per node, a bigger model so the GPU has real work
+.venv/bin/python -m demo up --device cuda --no-emulate --model-size gpu --agent rl
+# your Mac: one node on the Apple GPU, two on the CPU (memory cap 50%, the Mac shares it with the system)
+.venv/bin/python -m demo up --devices mac-m2=mps --no-emulate --agent rl
+
+python -m demo attack win-gpu-0                 # climb level 1 -> 3, 20 s per level, 90 s
+python -m demo attack win-gpu-0 --level 3 --for 30 --mem-cap 0.9
+python -m demo attack win-gpu-0 --stop
+```
+
+Measured on the Mac (28 Nov 2026; mac-m2 on MPS, two CPU nodes, attack 10 s per level, rate measured mostly at level 3):
+
+| Agent | Steps/s before | During attack | Kept | Attacked node's share |
+|---|---|---|---|---|
+| RL | 38.0 | 29.6 | **78%** | 15% -> 7% (work moved away) |
+| off | 38.7 | 20.8 | 54% | 15% (unchanged) |
+
+Weights stayed identical on all nodes throughout. Not yet tested on NVIDIA.
+
 ## Compare the agents on the same faults
 
 ```bash

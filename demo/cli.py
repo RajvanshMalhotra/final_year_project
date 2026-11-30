@@ -7,6 +7,8 @@ The terminal tool for the live demo.
     python -m demo slow mac-m2 0.4 --for 60 # 40% of normal speed for 60 s
     python -m demo net win-gpu-0 0.2        # 20% of normal link speed, until healed
     python -m demo heal win-gpu-1           # clear faults; restart the process if it is down
+    python -m demo attack win-gpu-0 [--level 3] [--for 90] [--mem-cap 0.9] | --stop   # GPU overload
+    python -m demo up --device cuda --no-emulate --model-size gpu     # rented multi-GPU machine
     python -m demo load +10 | -5 | auto | manual
     python -m demo chaos on [--level hard --seed 7] | off
     python -m demo agent rl | rule | off
@@ -56,6 +58,10 @@ def parse(argv) -> argparse.Namespace:
     up.add_argument("--manual-load", action="store_true")
     up.add_argument("--no-spawn", action="store_true", help="nodes run on other machines")
     up.add_argument("--no-browser", action="store_true")
+    up.add_argument("--device", choices=["cpu", "cuda", "mps"], help="device of every node (default cpu)")
+    up.add_argument("--devices", help="per node, e.g. mac-m2=mps")
+    up.add_argument("--no-emulate", action="store_true", help="real speeds (needed for the GPU attack)")
+    up.add_argument("--model-size", choices=["tiny", "gpu"])
     sub.add_parser("down", help="stop everything")
     sub.add_parser("status", help="one table of the cluster")
     sub.add_parser("watch", help="live table (Ctrl+C to stop)")
@@ -67,6 +73,13 @@ def parse(argv) -> argparse.Namespace:
         c.add_argument("node", choices=NODE_IDS)
         c.add_argument("factor", type=float)
         c.add_argument("--for", dest="duration", type=float, help="seconds (default: until healed)")
+    at = sub.add_parser("attack", help="overload a node's GPU towards a crash (demo)")
+    at.add_argument("node", choices=NODE_IDS)
+    at.add_argument("--level", type=int, choices=[1, 2, 3], help="fixed level (default: climb 1 -> 3)")
+    at.add_argument("--ramp", type=float, default=20.0, help="seconds per level when climbing")
+    at.add_argument("--for", dest="duration", type=float, default=90.0, help="seconds (max 300)")
+    at.add_argument("--mem-cap", type=float, help="max fraction of GPU memory to fill")
+    at.add_argument("--stop", action="store_true", help="stop the attack")
     ld = sub.add_parser("load", help="change the workload")
     ld.add_argument("change", help="+N, -N, auto or manual")
     ch = sub.add_parser("chaos")
@@ -79,6 +92,7 @@ def parse(argv) -> argparse.Namespace:
     nd.add_argument("--id", required=True, choices=NODE_IDS)
     nd.add_argument("--controller", required=True)
     nd.add_argument("--no-emulate", action="store_true")
+    nd.add_argument("--device", default="cpu", choices=["cpu", "cuda", "mps"])
     return p.parse_args(argv)
 
 
@@ -89,6 +103,13 @@ def request_for(a: argparse.Namespace) -> Tuple[str, str, Optional[dict]]:
         return "POST", "/api/fault", {"node": a.node, "kind": a.cmd}
     if a.cmd in ("slow", "net"):
         return "POST", "/api/fault", {"node": a.node, "kind": a.cmd, "factor": a.factor, "duration": a.duration}
+    if a.cmd == "attack":
+        if a.stop:
+            return "POST", "/api/attack", {"node": a.node, "stop": True}
+        body = {"node": a.node, "level": a.level, "ramp_s": a.ramp, "duration": a.duration}
+        if a.mem_cap is not None:
+            body["mem_cap"] = a.mem_cap
+        return "POST", "/api/attack", body
     if a.cmd == "load":
         if a.change in ("auto", "manual"):
             return "POST", "/api/load", {"auto": a.change == "auto"}
@@ -125,6 +146,10 @@ def render_status(s: dict) -> Group:
             injected.append(f"net {n['bw_factor']:.0%}")
         if n.get("compensated"):
             injected.append("lighter mode")
+        atk = (s.get("attacks") or {}).get(n["id"]) or {}
+        if atk.get("active"):
+            injected.append(f"GPU ATTACK L{atk.get('level')}"
+                            + (f" mem {atk['mem_frac']:.0%}" if atk.get("mem_frac") is not None else ""))
         reboot = s.get("reboot_in", {}).get(n["id"])
         status = n["status"] + (f", restarts in {reboot:.0f} s" if reboot else "")
         t.add_row(n["id"], Text(status, style=STATUS_STYLE.get(n["status"], "")),
@@ -167,6 +192,10 @@ def up(a: argparse.Namespace, con: Console) -> None:
     cmd = [sys.executable, "-m", "demo.controller", "--port", str(a.port), "--agent", a.agent,
            "--level", a.level, "--seed", str(a.seed), "--scenario-steps", str(a.scenario_steps)]
     cmd += ["--chaos"] * a.chaos + ["--manual-load"] * a.manual_load + ["--no-spawn"] * a.no_spawn
+    cmd += ["--no-emulate"] * a.no_emulate
+    for flag, val in (("--device", a.device), ("--devices", a.devices), ("--model-size", a.model_size)):
+        if val:
+            cmd += [flag, val]
     log = open(os.path.join(RUNS, "controller.log"), "a")
     p = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     with open(PIDS, "w") as f:
@@ -196,7 +225,7 @@ def main(argv=None) -> None:
         return up(a, con)
     if a.cmd == "node":
         from .node import NodeClient
-        return NodeClient(a.id, a.controller, emulate=not a.no_emulate).run()
+        return NodeClient(a.id, a.controller, emulate=not a.no_emulate, device=a.device).run()
     url = _url(a)
     method, path, body = request_for(a)
     if a.cmd == "watch":

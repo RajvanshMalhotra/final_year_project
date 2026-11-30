@@ -70,6 +70,13 @@ function buildMachines() {
     el.querySelectorAll("button[data-act]").forEach((b) => {
       b.addEventListener("click", async () => {
         const act = b.dataset.act;
+        if (act === "attack") {
+          const a = snap && snap.attacks && snap.attacks[id];
+          const stop = a && a.active;
+          const ok = await post("/api/attack", stop ? { node: id, stop: true } : { node: id, ramp_s: 20, duration: 90 });
+          if (ok) toast(stop ? `Stopping the attack on ${id}` : `Overloading ${id}'s GPU: level 1 → 3 over 40 s`);
+          return;
+        }
         const body = { node: id, kind: act };
         if (act === "slow") Object.assign(body, { factor: 0.4, duration: 30 });
         if (act === "net") Object.assign(body, { factor: 0.2, duration: 30 });
@@ -101,6 +108,20 @@ function renderMachines(s) {
     if (n.throttle < 0.999) f.push(`Slowed to ${pct(n.throttle)} of normal`);
     if (n.bw_factor < 0.999) f.push(`Link at ${pct(n.bw_factor)} of normal`);
     if (n.compensated) f.push("Running in lighter mode");
+    const atk = s.attacks && s.attacks[n.id];
+    const gpu = s.gpu && s.gpu[n.id];
+    if (atk && atk.active) {
+      f.push(`⚠ GPU under attack, level ${atk.level} of 3` +
+             (atk.mem_frac != null ? `, GPU memory ${pct(atk.mem_frac)}` : "") + (atk.mem_full ? " (full)" : ""));
+    } else if (gpu) {
+      f.push(`GPU memory ${pct(gpu.frac)} of ${gpu.total_gb} GB`);
+    }
+    const btn = el.querySelector('button[data-act="attack"]');
+    const onGpu = s.devices && s.devices[n.id] && s.devices[n.id] !== "cpu";
+    btn.disabled = !onGpu;
+    btn.textContent = atk && atk.active ? "Stop attack" : "Overload GPU";
+    btn.title = onGpu ? "Run a real GPU overload on this machine, climbing towards a crash"
+                      : "This node trains on the CPU; start it on a GPU to use the attack";
     el.querySelector(".m-faults").textContent = f.join(". ");
     drawTrace(el.querySelector(".m-trace"), timeline, n.id, s.t, COLOR[st] || COLOR.muted);
   });

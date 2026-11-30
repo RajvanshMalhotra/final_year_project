@@ -129,3 +129,35 @@ def test_stacked_network_faults_never_make_a_step_look_like_a_crash():
     e = Emulator(link_s=0.05)
     e.bandwidth = 0.36 * 0.07 * 0.36          # overlapping chaos faults: about 1% of normal
     assert e.link_wait() < GROUP_TIMEOUT_S / 2
+
+
+def test_out_of_gpu_memory_ends_the_epoch_as_oom():
+    from demo.node import is_oom
+    assert is_oom(RuntimeError("MPS backend out of memory (MPS allocated: 5 GB)"))
+    assert is_oom(torch.OutOfMemoryError("CUDA out of memory. Tried to allocate 2 GiB"))
+    assert not is_oom(RuntimeError("Connection closed by peer"))
+    port = _free_port()
+    store = dist.TCPStore("127.0.0.1", port, is_master=True, wait_for_workers=False)
+    tr = Trainer(ctx=32, text=TEXT)
+
+    def boom(*a, **k):
+        raise torch.OutOfMemoryError("CUDA out of memory")
+    tr.compute = boom
+    sent = []
+    msg = {"epoch": 1, "rank": 0, "world": 1, "members": ["n0"], "B": 4, "shares": {"n0": 1.0}, "version": 1}
+    reason, _ = run_epoch(tr, Emulator(enabled=False), msg, store, Inbox(), sent.append, cap=4)
+    assert reason == "oom"
+    assert sent[-1] == {"type": "left", "epoch": 1, "reason": "out of GPU memory", "step": 0}
+
+
+def test_trainer_on_the_mac_gpu_matches_the_cpu():
+    import pytest
+    if not torch.backends.mps.is_available():
+        pytest.skip("no Apple GPU")
+    cpu, gpu = Trainer(ctx=32, text=TEXT), Trainer(ctx=32, text=TEXT, device="mps")
+    assert cpu.checksum() == gpu.checksum()                  # same start
+    for t in (cpu, gpu):
+        l, c, _ = t.compute(6, [6], 0, cap=4)
+        t.apply(t.pack(l, c, 6))
+    assert (cpu.params() - gpu.params()).abs().max() < 1e-4  # same maths, tiny float differences
+    assert gpu.state().device.type == "cpu"                  # state travels over gloo on the CPU

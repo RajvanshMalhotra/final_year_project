@@ -85,7 +85,7 @@ class TinyGPT(nn.Module):
         self.ln, self.head = nn.LayerNorm(d), nn.Linear(d, vocab_size)
 
     def forward(self, idx: torch.Tensor) -> torch.Tensor:
-        x = self.tok(idx) + self.pos(torch.arange(idx.shape[1]))
+        x = self.tok(idx) + self.pos(torch.arange(idx.shape[1], device=idx.device))
         for b in self.blocks:
             x = b(x)
         return self.head(self.ln(x))
@@ -135,5 +135,5 @@ def checksum(model: nn.Module) -> str:
     """First 12 hex digits of sha1 over all float32 parameters: equal => identical weights."""
     h = hashlib.sha1()
     for p in model.parameters():
-        h.update(p.detach().to(torch.float32).contiguous().numpy().tobytes())
+        h.update(p.detach().to("cpu", torch.float32).contiguous().numpy().tobytes())
     return h.hexdigest()[:12]

@@ -38,6 +38,11 @@ def test_commands_map_to_api_calls():
     assert request_for(parse(["chaos", "off"])) == ("POST", "/api/chaos", {"on": False})
     assert request_for(parse(["agent", "rule"])) == ("POST", "/api/agent", {"mode": "rule"})
     assert request_for(parse(["status"])) == ("GET", "/api/state", None)
+    assert request_for(parse(["attack", "win-gpu-0"])) == \
+        ("POST", "/api/attack", {"node": "win-gpu-0", "level": None, "ramp_s": 20.0, "duration": 90.0})
+    assert request_for(parse(["attack", "win-gpu-0", "--level", "3", "--for", "30", "--mem-cap", "0.8"])) == \
+        ("POST", "/api/attack", {"node": "win-gpu-0", "level": 3, "ramp_s": 20.0, "duration": 30.0, "mem_cap": 0.8})
+    assert request_for(parse(["attack", "mac-m2", "--stop"])) == ("POST", "/api/attack", {"node": "mac-m2", "stop": True})
 
 
 def test_status_table_shows_every_node_and_the_cluster_line():
