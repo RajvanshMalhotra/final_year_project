@@ -111,7 +111,7 @@ def main():
 
     import torch
     gpu = torch.cuda.get_device_name() if torch.cuda.is_available() else "unknown"
-    gpu_desc = f"{gpu} (no TF32; fp32 inputs)" if "T4" in gpu else gpu
+    gpu_desc = f"{gpu} (strict FP32: TF32 is disabled and not allowed; inputs are float32)"
     ids = {"eval": EVAL_TASKS, "train": [t.name.split("_")[0] for t in train_tasks()]}.get(a.tasks, a.tasks.split(","))
     RUNS.mkdir(parents=True, exist_ok=True)
     log_path = RUNS / f"{a.experiment}.jsonl"

@@ -12,7 +12,8 @@ docs/research/2026-11-30-checker-lessons.md):
   5. same dtype       no silent precision downgrade
   6. tolerance        allclose(atol=rtol=1e-3) for fp32, never loosened
   7. coverage         share of GPU time spent in our Triton kernels (lazy-kernel check)
-  8. timing           triton.testing.do_bench median (warm-up, L2 flush) vs eager AND torch.compile
+  8. timing           triton.testing.do_bench median (warm-up, L2 flush) vs eager AND torch.compile,
+                      strict FP32 on both sides (no TF32 anywhere)
   9. memory           peak memory vs the PyTorch reference
 The result JSON keeps the hidden values out of the feedback text: the agent learns which
 KIND of test failed (e.g. "negative inputs"), never the data.
@@ -30,6 +31,10 @@ import sys
 import time
 import traceback
 
+import os
+
+os.environ.setdefault("TRITON_F32_DEFAULT", "ieee")   # strict fp32 in tl.dot (no silent TF32 on Ampere/Ada)
+
 import torch
 
 from kernel_agent.tasks import get_task
@@ -44,7 +49,8 @@ BANNED = [
     (r"triton\.testing|do_bench", "touches the timing code"),
     (r"setattr\(\s*(torch|triton|F)\b|torch\.\w+\s*=\s*", "monkey-patches torch/triton"),
     (r"open\(|pickle|torch\.load|torch\.save", "reads or writes files"),
-    (r"\.half\(\)|float16|bfloat16|\.to\(torch\.(half|float16|bfloat16)\)", "lowers precision"),
+    (r"\.half\(\)|float16|bfloat16|\.to\(torch\.(half|float16|bfloat16)\)|tf32|allow_tf32|input_precision",
+     "lowers precision"),
 ]
 SEED_TEST = 1234          # different from any seed the LLM could guess from the task file
 
@@ -172,8 +178,10 @@ def _baselines(task, cache_path: pathlib.Path | None):
     cache = json.loads(cache_path.read_text()) if cache_path and cache_path.exists() else {}
     if key in cache:
         return cache[key]
-    torch.backends.cuda.matmul.allow_tf32 = True          # fair baseline (KernelBench-Verified); no-op on T4
-    torch.backends.cudnn.allow_tf32 = True
+    # Strict FP32 for BOTH sides: TF32 off here, and candidates can't use TF32 (banned + TRITON_F32_DEFAULT=ieee).
+    # (KernelBench-Verified instead gives the baseline TF32; same-precision on both sides is the fair alternative.)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
     mod = task.module()
     torch.manual_seed(SEED_TEST)
     inputs = _to_cuda(mod.get_inputs())
@@ -189,8 +197,6 @@ def _baselines(task, cache_path: pathlib.Path | None):
         except Exception as e:  # some ops don't compile; record, don't fail
             out["compile_error"] = f"{type(e).__name__}: {str(e)[:200]}"
     out["ref_peak_mem"] = _peak_mem(ref, inputs)
-    torch.backends.cuda.matmul.allow_tf32 = False
-    torch.backends.cudnn.allow_tf32 = False
     if cache_path:
         cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
         cache[key] = out
