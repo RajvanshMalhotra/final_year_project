@@ -237,7 +237,7 @@ def check(task_id: str, candidate: pathlib.Path, timing: bool = True,
         for shape_name, second in (("main shape", False), ("second shape", True)):
             mod = task.module(second_shape=second)
             ref, new = _make_models(mod, cand)
-            tests = HIDDEN_TESTS if not second else {"normal": 1.0}
+            tests = HIDDEN_TESTS          # every value test on BOTH shapes (found by the planted shape cheat)
             for mode in ("eval", "train"):
                 ref.train(mode == "train"); new.train(mode == "train")
                 for test_name, factor in tests.items():
