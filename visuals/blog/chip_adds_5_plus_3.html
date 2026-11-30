@@ -1,0 +1,347 @@
+<title>When a Chip Adds 5 + 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a classic single-column blog post on warm paper, ~68ch measure; tables, formulas and diagrams set into the flow. Single light look by request (cream, Blogspot-style). */
+:root {
+  --paper: #fbf7ee;
+  --ink: #2a2622;
+  --muted: #6b6258;
+  --rule: #e4dbc9;
+  --card: #f4eee1;
+  --link: #2f5d9e;
+  --hi: #c9821c;
+  --good: #2d7a4c;
+  --bad: #a33a2f;
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 19px; line-height: 1.72;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+article { max-width: 690px; margin: 0 auto; }
+header.post { border-bottom: 1px solid var(--rule); padding-bottom: 22px; margin-bottom: 30px; }
+.kicker { font: 600 13px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--hi); margin: 0 0 10px; }
+h1 { font: 700 clamp(32px, 5.4vw, 46px)/1.12 var(--sans); letter-spacing: -0.015em; margin: 0 0 14px; text-wrap: balance; }
+.meta { font: 500 15px var(--sans); color: var(--muted); margin: 0; }
+nav.toc { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 20px; margin: 0 0 30px; font: 500 15px/1.6 var(--sans); }
+nav.toc p { margin: 0 0 6px; font-weight: 600; }
+nav.toc ol { margin: 0; padding-left: 1.3em; }
+nav.toc li { margin: 0; }
+h2 { font: 700 27px/1.25 var(--sans); margin: 50px 0 12px; text-wrap: balance; scroll-margin-top: 16px; }
+h3 { font: 600 20px/1.3 var(--sans); margin: 30px 0 8px; }
+p { margin: 0 0 18px; }
+.lead { font-size: 21px; line-height: 1.65; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+strong { font-weight: 600; }
+code { font: 500 0.84em var(--mono); background: var(--card); padding: 1px 5px; border-radius: 4px; }
+.tablewrap { overflow-x: auto; margin: 6px 0 22px; }
+table { border-collapse: collapse; font: 500 16px/1.45 var(--sans); min-width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 2px solid var(--ink); }
+td.on { font-weight: 700; color: var(--hi); }
+td.bad { color: var(--bad); font-weight: 600; }
+td.good { color: var(--good); font-weight: 600; }
+.note { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px; margin: 4px 0 24px; font-size: 17px; }
+.note p:last-child { margin: 0; }
+.formula { font: 600 clamp(16px, 2.5vw, 20px)/1.6 var(--mono); text-align: center; background: var(--card); border-radius: 8px; padding: 16px 12px; margin: 8px 0 24px; overflow-x: auto; }
+figure { margin: 10px 0 28px; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption { font: 500 14px/1.5 var(--sans); color: var(--muted); margin-top: 8px; }
+ol, ul { padding-left: 1.3em; margin: 0 0 20px; }
+li { margin-bottom: 8px; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 44px 0; }
+.climax { border-top: 3px solid var(--ink); margin-top: 56px; padding-top: 8px; }
+.sources { font-size: 16px; }
+.sources li { margin-bottom: 6px; }
+footer { font: 500 14px var(--sans); color: var(--muted); margin-top: 36px; }
+svg text { font-family: "IBM Plex Sans", Arial, sans-serif; }
+</style>
+
+<article>
+  <header class="post">
+    <p class="kicker">Computer architecture · GPUs · AI systems</p>
+    <h1>What Really Happens When a Chip Adds 5 + 3</h1>
+    <p class="meta">By Rajvansh Malhotra · 28 November 2026 · 20 min read</p>
+  </header>
+
+  <p class="lead">An RTX 3090 graphics card is rated at <strong>35.6 trillion calculations a second</strong>. Real AI training never gets there. To understand why, we'll start from almost nothing: a vibrating crystal, a switch, a sum as small as 5 + 3. Then we'll build up, one honest step at a time, to the matrix multiplications that train neural networks, and to the very real gap between what a GPU promises and what it delivers.</p>
+
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#crystal">The heartbeat: a vibrating crystal</a></li>
+      <li><a href="#switches">Switches: where 1s and 0s live</a></li>
+      <li><a href="#gates">From switches to maths</a></li>
+      <li><a href="#add">Adding 5 + 3, all the way down</a></li>
+      <li><a href="#clock">Why a chip needs a clock at all</a></li>
+      <li><a href="#heat">Why faster means hotter</a></li>
+      <li><a href="#gpu">CPU vs GPU, and the inside of an RTX 3090</a></li>
+      <li><a href="#matmul">From 5 + 3 to matrix multiplication</a></li>
+      <li><a href="#memory">Memory: the real bottleneck</a></li>
+      <li><a href="#roofline">The roofline: maths-limited or memory-limited?</a></li>
+      <li><a href="#boost">The clock that changes its own speed</a></li>
+      <li><a href="#links">Many GPUs: the slowest link wins</a></li>
+      <li><a href="#floats">One more twist: decimals</a></li>
+      <li><a href="#us">Where our work comes in</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="crystal">1. The heartbeat: a vibrating crystal</h2>
+  <p>Every chip in your computer moves to a beat, and that beat starts with a tiny slice of <strong>quartz</strong>, the mineral sand is made of, sealed in a little metal can on the circuit board.</p>
+  <p>Quartz has an odd property. <strong>Squeeze it, and it makes a small voltage. Put a voltage on it, and it bends.</strong> This is the <strong>piezoelectric effect</strong>, discovered by the brothers Pierre and Jacques Curie in 1880. A year later the reverse direction (voltage in, bending out) was predicted mathematically and the Curies confirmed it.</p>
+  <p>Now put the two directions in a loop. A small circuit pushes a voltage onto the crystal, so it bends. It springs back, and that movement makes a voltage. The circuit amplifies that voltage and pushes again. The crystal ends up ringing like a tuning fork, and like a tuning fork it rings at one very steady rate, set by its size and cut.</p>
+  <p>You probably own one. The crystal in a quartz watch rings <strong>32,768 times a second</strong>. That's 2<sup>15</sup>, so a tiny circuit can halve it fifteen times and get exactly one tick per second.</p>
+  <p>A computer needs far more beats than a crystal can make, so a second circuit, a <strong>phase-locked loop (PLL)</strong>, does the multiplying. It runs its own fast oscillator and keeps nudging it so that it stays locked to an exact multiple of the crystal. Change the multiple, and the chip changes speed. On an RTX 3090 the result is a boost clock of <strong>1,695 MHz</strong>: about 1.7 billion beats every second.</p>
+  <figure>
+    <svg viewBox="0 0 680 170" role="img" aria-label="A slow crystal wave feeds a phase-locked loop, which outputs a fast on-off clock">
+      <path d="M20 85 C 45 35, 70 35, 95 85 S 145 135, 170 85" fill="none" stroke="#c9821c" stroke-width="3"/>
+      <text x="20" y="22" font-size="14" font-weight="600" fill="#2a2622">Crystal: steady but slow</text>
+      <line x1="185" y1="85" x2="240" y2="85" stroke="#6b6258" stroke-width="1.5"/>
+      <path d="M232 79 L242 85 L232 91 Z" fill="#6b6258"/>
+      <rect x="245" y="55" width="120" height="60" rx="8" fill="#f4eee1" stroke="#2a2622" stroke-width="1.5"/>
+      <text x="305" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#2a2622">PLL</text>
+      <text x="305" y="100" text-anchor="middle" font-size="13" fill="#6b6258">× a fixed multiple</text>
+      <line x1="370" y1="85" x2="410" y2="85" stroke="#6b6258" stroke-width="1.5"/>
+      <path d="M402 79 L412 85 L402 91 Z" fill="#6b6258"/>
+      <path d="M420 115 V55 H436 V115 H452 V55 H468 V115 H484 V55 H500 V115 H516 V55 H532 V115 H548 V55 H564 V115 H580 V55 H596 V115 H612 V55 H628 V115 H644 V55 H660 V115" fill="none" stroke="#2f5d9e" stroke-width="2.5"/>
+      <text x="420" y="22" font-size="14" font-weight="600" fill="#2a2622">Clock: fast on-off beat</text>
+      <text x="420" y="145" font-size="13" fill="#6b6258">each off→on jump is one beat (a cycle)</text>
+    </svg>
+    <figcaption>The crystal gives steadiness; the PLL gives speed. (Drawn with far fewer beats than the real thing.)</figcaption>
+  </figure>
+
+  <h2 id="switches">2. Switches: where 1s and 0s live</h2>
+  <p>The beat by itself does nothing. The work is done by <strong>transistors</strong>: switches with no moving parts. A transistor has three connections. Two are the "pipe" current can flow through, and the third, the <strong>gate</strong>, is the tap. Voltage on the gate opens the tap, and current flows; no voltage closes it. That's the whole trick: <strong>a voltage on one wire decides whether another wire carries a voltage</strong>. Switches controlling switches.</p>
+  <p>On means 1. Off means 0. Binary isn't a design choice made for elegance; it's simply what a switch can say. And there are a lot of them: the RTX 3090's main chip packs <strong>28.3 billion</strong> transistors onto 628 square millimetres of silicon.</p>
+  <p>With four wires, the places are worth 8, 4, 2 and 1, so our two numbers are:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Number</th><th>8</th><th>4</th><th>2</th><th>1</th><th>Binary</th></tr>
+    <tr><td>5</td><td>off</td><td class="on">on</td><td>off</td><td class="on">on</td><td>0101</td></tr>
+    <tr><td>3</td><td>off</td><td>off</td><td class="on">on</td><td class="on">on</td><td>0011</td></tr>
+  </table></div>
+
+  <h2 id="gates">3. From switches to maths</h2>
+  <p>A few switches wired together make a <strong>logic gate</strong>, a tiny rule about 1s and 0s. NOT flips its input. AND outputs 1 only if both inputs are 1. OR outputs 1 if either is. XOR outputs 1 if the inputs differ.</p>
+  <p>Real chips are built mostly from one gate, <strong>NAND</strong> ("not and"), because every other gate can be made from it. A standard NAND is just four switches. Two of them connect the output to power, side by side, and each turns on when its input is 0. The other two sit in a line down to ground, and each turns on when its input is 1. Only when <em>both</em> inputs are 1 do both lower switches close and pull the output to 0. Every other time, a top switch holds it at 1.</p>
+  <div class="tablewrap"><table>
+    <tr><th>A</th><th>B</th><th>Path to ground (both must be on)</th><th>NAND output</th></tr>
+    <tr><td>0</td><td>0</td><td>closed off</td><td>1</td></tr>
+    <tr><td>0</td><td>1</td><td>closed off</td><td>1</td></tr>
+    <tr><td>1</td><td>0</td><td>closed off</td><td>1</td></tr>
+    <tr><td>1</td><td>1</td><td><strong>open: output pulled to 0</strong></td><td>0</td></tr>
+  </table></div>
+  <p>Gates combine into an <strong>adder</strong>. To add one column of bits you need two answers: the bit to write, and whether to carry. Look at the possibilities and the gates fall out on their own:</p>
+  <div class="tablewrap"><table>
+    <tr><th>A</th><th>B</th><th>Write (A XOR B)</th><th>Carry (A AND B)</th></tr>
+    <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+    <tr><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+    <tr><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+  </table></div>
+  <p>That last row is binary 1 + 1 = 10: write 0, carry 1. Add a third input for a carry coming in from the right and you have a <strong>full adder</strong>, about five gates. Chain them side by side and you can add numbers of any width. Multiplying is just many additions arranged cleverly.</p>
+  <p>The unit that matters most for AI is the <strong>fused multiply-add (FMA)</strong>: <code>a × b + c</code> in one step. Remember it, because one FMA counts as <strong>two calculations</strong>, and that's where the "35.6 trillion" will come from.</p>
+
+  <h2 id="add">4. Adding 5 + 3, all the way down</h2>
+  <p>Let's follow <code>c = 5 + 3</code> from the code you'd type to the switches that answer it.</p>
+  <ol>
+    <li><strong>Python.</strong> The line becomes a few bytecode instructions: load 5, load 3, add, store.</li>
+    <li><strong>The interpreter.</strong> That "add" runs a few hundred CPU instructions: check that both are integers, read their values, check for overflow, build a brand-new object for the result. Exactly one of those instructions does the actual addition. (This is why a Python loop adding a million numbers is slow, and one NumPy or PyTorch call adding them all at once is fast: you pay the overhead once instead of a million times.)</li>
+    <li><strong>One CPU instruction.</strong> Something like <code>ADD eax, ebx</code>, with 5 and 3 already sitting in two registers. The CPU fetches it, decodes it, executes it and writes back the result, one stage after another like an assembly line.</li>
+    <li><strong>The adder</strong>, column by column, exactly like paper:</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <tr><th>Column</th><th>5</th><th>3</th><th>Carry in</th><th>Total</th><th>Write</th><th>Carry out</th></tr>
+    <tr><td>worth 1</td><td>1</td><td>1</td><td>0</td><td>2</td><td class="on">0</td><td>1</td></tr>
+    <tr><td>worth 2</td><td>0</td><td>1</td><td>1</td><td>2</td><td class="on">0</td><td>1</td></tr>
+    <tr><td>worth 4</td><td>1</td><td>0</td><td>1</td><td>2</td><td class="on">0</td><td>1</td></tr>
+    <tr><td>worth 8</td><td>0</td><td>0</td><td>1</td><td>1</td><td class="on">1</td><td>0</td></tr>
+  </table></div>
+  <p>Read the written bits from the bottom up: <strong>1000, which is 8</strong>. Underneath, a few dozen switches flipped, each one moving a tiny puff of electric charge. Keep that thought; it comes back when we talk about heat.</p>
+
+  <h2 id="clock">5. Why a chip needs a clock at all</h2>
+  <p>If transistors do the work, why have a beat at all? Because <strong>signals don't arrive at the same time</strong>. Each gate takes a few trillionths of a second to react, and the carry has to ripple from the right-hand column to the left. While it travels, the output wires show wrong answers:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Moment</th><th>Output wires</th><th>Reads as</th></tr>
+    <tr><td>No carries have arrived</td><td>0110</td><td class="bad">6 ✗</td></tr>
+    <tr><td>Carry reaches column 2</td><td>0100</td><td class="bad">4 ✗</td></tr>
+    <tr><td>Carry reaches column 3</td><td>0000</td><td class="bad">0 ✗</td></tr>
+    <tr><td>Carry reaches column 4</td><td>1000</td><td class="good">8 ✓</td></tr>
+  </table></div>
+  <p>(This is a simplified ripple adder; real adders work out carries with faster tricks. But every circuit still needs a moment to settle.)</p>
+  <p>The clock solves this with one rule: <strong>only read on the beat</strong>. Chips are full of <strong>registers</strong>, rows of tiny memory cells that copy whatever is on their wires at the exact instant of a beat and then hold it perfectly still. So one addition takes one beat: on beat 1, registers grab 5 and 3 and hold them steady; between beats, the adder flickers and settles; on beat 2, another register grabs 8. Nobody ever reads a half-finished answer.</p>
+  <p>The clock also solves a second problem. Programs are chains of steps, each using the last one's result. Without registers, an adder feeding its own output back in (<code>x = x + 1</code>) would race around uncontrollably. With them, exactly one step happens per beat.</p>
+  <p>So the clock's job, in one word, is <strong>synchronization</strong>: billions of parts move together, half-finished answers are never read, and values hold still between steps. Think of a rowing crew. The rowers do the work; the person calling "stroke!" doesn't row at all, but without them the boat goes in circles.</p>
+  <div class="note"><p><strong>Why not just beat faster?</strong> The beat can't come before the <em>slowest</em> path through the chip has settled, or the registers grab garbage. If the longest chain of gates needs 0.5 nanoseconds, beats can come at most every 0.5 ns: 2 GHz. Engineers shorten those chains by cutting long jobs into stages, like an assembly line (pipelining). And clockless chips do exist, where each part signals "done" to the next like a relay baton, but they're rare because they're much harder to design.</p></div>
+
+  <h2 id="heat">6. Why faster means hotter</h2>
+  <p>Every time a transistor flips, it fills or empties a tiny bucket of electric charge on the wires around it, and moving that charge turns into heat. The rule of thumb for this switching power is:</p>
+  <div class="formula">power ≈ C × V² × f</div>
+  <p>C is how much charge gets moved, V is the voltage, and f is the clock speed. The catch is that switches only flip faster at a higher voltage, so a faster clock usually needs more V as well, and V is <em>squared</em>. Power climbs much faster than speed. Run that the other way and you see why a power limit works so well: lower the clock a little, and power drops a lot.</p>
+  <p>Heat has to leave through the heat sink and fans. If it comes in faster than it leaves, the chip warms up, and a hot chip leaks even more current. So past a point, the chip protects itself by slowing down. We'll come back to that.</p>
+
+  <h2 id="gpu">7. CPU vs GPU, and the inside of an RTX 3090</h2>
+  <p>A CPU is a handful of expert chefs: a few big cores, each very clever, guessing which way your code will branch, shuffling instructions to keep busy, finishing one complicated dish as fast as possible. A GPU is a huge kitchen of helpers: thousands of simple cores, all chopping onions at the same time. Training a neural network is mostly the same simple maths on enormous piles of numbers, so the kitchen wins.</p>
+  <p>Here's how the RTX 3090 organises its kitchen, straight from NVIDIA's architecture whitepaper:</p>
+  <figure>
+    <svg viewBox="0 0 680 250" role="img" aria-label="An RTX 3090 has 82 workshops of 128 lanes each; lanes run in teams of 32">
+      <rect x="10" y="20" width="200" height="200" rx="10" fill="#f4eee1" stroke="#2a2622" stroke-width="1.5"/>
+      <g fill="#2a2622">
+        <rect x="26" y="40" width="20" height="14" rx="2"/><rect x="50" y="40" width="20" height="14" rx="2"/><rect x="74" y="40" width="20" height="14" rx="2"/><rect x="98" y="40" width="20" height="14" rx="2"/><rect x="122" y="40" width="20" height="14" rx="2"/><rect x="146" y="40" width="20" height="14" rx="2"/><rect x="170" y="40" width="20" height="14" rx="2"/>
+        <rect x="26" y="60" width="20" height="14" rx="2"/><rect x="50" y="60" width="20" height="14" rx="2"/><rect x="74" y="60" width="20" height="14" rx="2"/><rect x="98" y="60" width="20" height="14" rx="2"/><rect x="122" y="60" width="20" height="14" rx="2"/><rect x="146" y="60" width="20" height="14" rx="2"/><rect x="170" y="60" width="20" height="14" rx="2"/>
+        <rect x="26" y="80" width="20" height="14" rx="2"/><rect x="50" y="80" width="20" height="14" rx="2"/><rect x="74" y="80" width="20" height="14" rx="2"/><rect x="98" y="80" width="20" height="14" rx="2"/><rect x="122" y="80" width="20" height="14" rx="2"/><rect x="146" y="80" width="20" height="14" rx="2"/><rect x="170" y="80" width="20" height="14" rx="2"/>
+        <rect x="26" y="100" width="20" height="14" rx="2"/><rect x="50" y="100" width="20" height="14" rx="2"/><rect x="74" y="100" width="20" height="14" rx="2"/><rect x="98" y="100" width="20" height="14" rx="2"/><rect x="122" y="100" width="20" height="14" rx="2"/><rect x="146" y="100" width="20" height="14" rx="2"/><rect x="170" y="100" width="20" height="14" rx="2"/>
+      </g>
+      <rect x="26" y="40" width="20" height="14" rx="2" fill="#c9821c"/>
+      <text x="110" y="150" text-anchor="middle" font-size="15" font-weight="600" fill="#2a2622">The GPU</text>
+      <text x="110" y="172" text-anchor="middle" font-size="13" fill="#6b6258">82 workshops (SMs)</text>
+      <text x="110" y="190" text-anchor="middle" font-size="13" fill="#6b6258">(a few shown)</text>
+      <path d="M46 47 C 160 30, 220 40, 250 60" fill="none" stroke="#c9821c" stroke-width="1.5"/>
+      <rect x="250" y="20" width="250" height="200" rx="10" fill="#fbf7ee" stroke="#c9821c" stroke-width="1.5"/>
+      <g fill="#6b6258">
+        <rect x="266" y="44" width="218" height="20" rx="3" fill="#c9821c"/>
+        <rect x="266" y="70" width="218" height="20" rx="3"/>
+        <rect x="266" y="96" width="218" height="20" rx="3"/>
+        <rect x="266" y="122" width="218" height="20" rx="3"/>
+      </g>
+      <text x="375" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#fbf7ee">a team of 32 lanes (a warp)</text>
+      <text x="375" y="172" text-anchor="middle" font-size="15" font-weight="600" fill="#2a2622">One workshop</text>
+      <text x="375" y="192" text-anchor="middle" font-size="13" fill="#6b6258">128 lanes + 4 tensor cores</text>
+      <text x="520" y="80" font-size="14" font-weight="600" fill="#2a2622">82 × 128</text>
+      <text x="520" y="102" font-size="14" font-weight="600" fill="#c9821c">= 10,496 lanes</text>
+      <text x="520" y="140" font-size="13" fill="#6b6258">a team does the</text>
+      <text x="520" y="158" font-size="13" fill="#6b6258">same step on 32</text>
+      <text x="520" y="176" font-size="13" fill="#6b6258">different numbers</text>
+    </svg>
+    <figcaption>NVIDIA calls the workshops streaming multiprocessors (SMs), the lanes CUDA cores, and the teams warps.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>82 workshops (SMs).</strong> Each has 128 lanes (CUDA cores), 4 <strong>tensor cores</strong> (special units that multiply a whole small matrix in one go), a 256 KB register file (each lane's private scratch paper) and 128 KB of fast shared memory (the workshop's shared bench).</li>
+    <li><strong>Teams of 32 (warps).</strong> All 32 lanes in a team do the <em>same</em> instruction at the same moment, each on its own numbers, like 32 helpers all told "chop" at once, each with their own onion.</li>
+    <li><strong>4 foremen per workshop.</strong> Each workshop is split into four parts, each with its own warp scheduler. Every beat, a foreman picks a team that's ready and runs its next step.</li>
+  </ul>
+  <p>Now the famous number is just arithmetic. Every beat, every lane can do one multiply-add, which is two calculations:</p>
+  <div class="formula">10,496 lanes × 2 × 1.695 GHz ≈ 35.6 trillion / second</div>
+  <p>That's exactly NVIDIA's published peak for ordinary 32-bit maths. The tensor cores go further: 71 trillion a second for 16-bit inputs with 32-bit sums.</p>
+
+  <h2 id="matmul">8. From 5 + 3 to matrix multiplication</h2>
+  <p>Here's the bridge from our tiny sum to AI. Write 5 + 3 slightly differently:</p>
+  <div class="formula">5 × 1 + 3 × 1 = 8</div>
+  <p>That's a <strong>dot product</strong>: multiply pairs, add up the results. Change the 1s to other numbers, <strong>weights</strong>, and you have exactly what an artificial neuron computes: inputs times weights, summed. With weights 0.5 and 2, the same inputs give 5 × 0.5 + 3 × 2 = 8.5. Each step of that is one multiply-add.</p>
+  <p>A layer of a neural network is thousands of neurons looking at the same inputs, which is thousands of dot products. Stack them and you have a <strong>matrix multiplication</strong>: every row of one matrix dotted with every column of another. A tiny example:</p>
+  <div class="formula">[5 3] · [1 0.5 ; 1 2] = [5×1+3×1  5×0.5+3×2] = [8  8.5]</div>
+  <p>The first output is our old friend 8. Real networks do the same thing at an enormous scale. Multiplying two 4096 × 4096 matrices takes 4096 × 4096 × 4096 multiply-adds, which is about <strong>137 billion calculations</strong>. At the 3090's 35.6 trillion a second, that's under 4 milliseconds. With the tensor cores, about half that. A large model's training run is mostly this, repeated billions of times.</p>
+  <p>Notice what the matrix multiply does with its numbers: each one gets <em>reused</em>. One row of the first matrix is used against every column of the second. Hold on to that word, reuse, because it decides everything in the next section.</p>
+
+  <h2 id="memory">9. Memory: the real bottleneck</h2>
+  <p>Numbers have to come from somewhere, and the GPU's storage is a ladder: tiny and fast near the lanes, big and slow far away.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Level</th><th>Size on an RTX 3090</th><th>Think of it as</th></tr>
+    <tr><td>Registers</td><td>256 KB per workshop</td><td>In your hand</td></tr>
+    <tr><td>L1 / shared memory</td><td>128 KB per workshop</td><td>On your desk</td></tr>
+    <tr><td>L2 cache</td><td>6 MB for the whole chip</td><td>In the next room</td></tr>
+    <tr><td>Main memory (GDDR6X)</td><td>24 GB</td><td>In a warehouse across town</td></tr>
+  </table></div>
+  <p>Main memory moves <strong>936 GB a second</strong>, which sounds enormous until you compare it with the maths:</p>
+  <div class="formula">35.6 trillion calculations ÷ 936 billion bytes ≈ 38 calculations per byte</div>
+  <p>For every byte that arrives from the warehouse, the GPU could have done 38 calculations. Any job that does less work per byte than that leaves the lanes standing around.</p>
+  <p>The GPU has a clever answer to waiting: it keeps <strong>many teams</strong> in each workshop. When one team is stuck waiting for data, a foreman instantly switches to another that's ready. Like a cook with twenty pots, stirring one while another boils. But that only works when there's plenty of work to switch between, which is one reason small batches leave a GPU underused.</p>
+
+  <h2 id="roofline">10. The roofline: maths-limited or memory-limited?</h2>
+  <p>Engineers capture all of this in one picture. Measure a job's <strong>arithmetic intensity</strong>, the calculations it does per byte it moves. Below 38, the job is limited by memory; above 38, by maths. Compare two jobs:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Job</th><th>Calculations</th><th>Bytes moved</th><th>Per byte</th><th>Limited by</th></tr>
+    <tr><td>Add two lists of 1 million numbers</td><td>1 million</td><td>12 MB</td><td>≈ 0.08</td><td class="bad">memory</td></tr>
+    <tr><td>Multiply two 4096 × 4096 matrices</td><td>≈ 137 billion</td><td>≈ 201 MB</td><td>≈ 680</td><td class="good">maths</td></tr>
+  </table></div>
+  <figure>
+    <svg viewBox="0 0 680 300" role="img" aria-label="Roofline chart: performance rises with arithmetic intensity until 38 calculations per byte, then flattens at 35.6 trillion per second">
+      <line x1="70" y1="250" x2="650" y2="250" stroke="#2a2622" stroke-width="1.2"/>
+      <line x1="70" y1="250" x2="70" y2="20" stroke="#2a2622" stroke-width="1.2"/>
+      <g fill="#6b6258" font-size="12" text-anchor="middle">
+        <text x="70" y="268">0.01</text><text x="186" y="268">0.1</text><text x="302" y="268">1</text><text x="418" y="268">10</text><text x="534" y="268">100</text><text x="650" y="268">1000</text>
+      </g>
+      <text x="360" y="292" text-anchor="middle" font-size="13" fill="#2a2622">calculations per byte (log scale)</text>
+      <g fill="#6b6258" font-size="12" text-anchor="end">
+        <text x="62" y="254">0.01</text><text x="62" y="197">0.1</text><text x="62" y="140">1</text><text x="62" y="83">10</text><text x="62" y="26">100</text>
+      </g>
+      <text x="16" y="135" font-size="13" fill="#2a2622" transform="rotate(-90 16 135)" text-anchor="middle">trillion / second (log)</text>
+      <path d="M70 251.6 L485.3 47.6 L650 47.6" fill="none" stroke="#2f5d9e" stroke-width="3"/>
+      <line x1="485.3" y1="47.6" x2="485.3" y2="250" stroke="#c9821c" stroke-dasharray="4 4"/>
+      <text x="492" y="240" font-size="12" fill="#c9821c">38</text>
+      <text x="560" y="42" font-size="13" font-weight="600" fill="#2f5d9e">peak 35.6</text>
+      <text x="230" y="130" font-size="13" font-weight="600" fill="#2f5d9e" transform="rotate(-25.7 230 130)">memory: 936 GB/s</text>
+      <circle cx="176.6" cy="199.2" r="7" fill="#a33a2f"/>
+      <text x="190" y="215" font-size="13" fill="#a33a2f">adding two lists</text>
+      <circle cx="630.8" cy="47.6" r="7" fill="#2d7a4c"/>
+      <text x="625" y="80" text-anchor="end" font-size="13" fill="#2d7a4c">4096² matrix multiply</text>
+    </svg>
+    <figcaption>The roofline for an RTX 3090, drawn to scale. A job can't go above the line. Adding two lists sits on the slope, at about 0.08 trillion a second; the big matrix multiply reaches the flat roof.</figcaption>
+  </figure>
+  <p>The list addition is tragic: 12.8 microseconds of memory traffic against 0.028 microseconds of actual maths. The adders sit idle <strong>99.8% of the time</strong>. The matrix multiply is the opposite, thanks to reuse: each number fetched gets used hundreds of times.</p>
+  <p>This is what good GPU code, the <strong>kernels</strong>, are really about:</p>
+  <ul>
+    <li><strong>Memory-limited job?</strong> Move less data. "Fuse" several steps into one pass, so the numbers make one trip to the warehouse instead of several. FlashAttention, the famous speed-up for language models, is mostly this: keep blocks of numbers in the fast shared memory instead of writing them back to main memory.</li>
+    <li><strong>Maths-limited job?</strong> Keep the lanes busy. Load a block (a "tile") of each matrix into shared memory once and reuse it many times, and hand the multiply to the tensor cores.</li>
+  </ul>
+
+  <h2 id="boost">11. The clock that changes its own speed</h2>
+  <p>Remember the PLL that multiplies the crystal? A modern GPU keeps changing that multiple by itself, many times a second. It keeps a table of safe pairs of clock speed and voltage, and checks three things: its <strong>temperature</strong>, its <strong>power</strong> (the RTX 3090's limit is 350 W) and how much headroom its particular chip has. Cool and below the limit? Speed up. Hot or at the limit? Slow down. This is why the 1,695 MHz "boost clock" is a typical speed, not a fixed one.</p>
+  <p>So the same job can take noticeably longer ten minutes into training than in the first minute, with nothing broken. The GPU just got warm. It's also why careful benchmarks warm the card up first and record its clock, temperature and power while they run.</p>
+  <p>Not every job feels it equally. A maths-limited matrix multiply slows almost one-for-one with the clock. A memory-limited job barely notices, because memory runs on its own, separate clock.</p>
+
+  <h2 id="links">12. Many GPUs: the slowest link wins</h2>
+  <p>Big models train on many GPUs at once. Each GPU works on part of the data, and after every step they must share and average their results before anyone can continue. That sharing travels over links much slower than each GPU's own memory:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Connection</th><th>Speed, one direction</th></tr>
+    <tr><td>An RTX 3090's own memory</td><td>936 GB/s</td></tr>
+    <tr><td>NVLink between two GA102 GPUs</td><td>56.25 GB/s</td></tr>
+    <tr><td>A normal PCIe 4.0 x16 slot</td><td>about 32 GB/s</td></tr>
+  </table></div>
+  <p>And because everyone waits for everyone, <strong>every step runs at the speed of the slowest GPU</strong>. One card that's hot, busy or slow holds back all the others.</p>
+
+  <h2 id="floats">13. One more twist: decimals</h2>
+  <p>AI doesn't use whole numbers like 5 and 3; it uses <strong>floating-point</strong> numbers, stored like scientific notation in binary: a sign, some digits, and a power of two. Adding them means lining up the powers, adding, tidying up, and <strong>rounding</strong> to the bits available. 5.0 + 3.0 comes out exact. Most sums don't.</p>
+  <p>Rounding has a surprising side effect: <strong>(a + b) + c isn't always exactly equal to a + (b + c)</strong>. Add the same numbers in a different order and the last digit can differ. Two GPUs adding the same gradients in a different order can end up with very slightly different results. Systems that train across machines have to plan for that, for example by making sure every machine applies the exact same update.</p>
+
+  <h2 id="us" class="climax">14. Where our work comes in</h2>
+  <p>Put the whole story together. The 35.6 trillion on the spec sheet assumes every lane is busy, on every beat, never waiting. Real training waits all the time:</p>
+  <ul>
+    <li>for <strong>memory</strong>, when the code moves more data than it needs to;</li>
+    <li>for a <strong>hot GPU</strong> that has quietly slowed its own clock;</li>
+    <li>for the <strong>slowest machine</strong> in the group, and for a machine that crashes outright.</li>
+  </ul>
+  <p>Now picture training on a cluster of identical GPUs. Same model, same spec sheet, and still they don't behave the same: one sits in a hotter spot and slows its clock, one shares a slower link, and sometimes one simply drops out. Every problem in this post gets worse, and mostly, nobody is watching.</p>
+  <p>That's what our final-year project is about. We call it <strong>SCOOBY</strong>: a <strong>S</strong>elf-<strong>C</strong>orrecting <strong>O</strong>rchestrator <strong>O</strong>ptimizing <strong>B</strong>atch <strong>Y</strong>ield. Like the cartoon gang, its job is to unmask the culprit (the slow, hot or crashed GPU) and fix the problem. It has two helpers.</p>
+  <ul>
+    <li><strong>A recovery agent</strong> that watches every GPU against <em>its own</em> normal speed, notices when one slows down or crashes, and decides in a fraction of a millisecond what to do: wait it out, move work away from it, or take it out of the group and bring it back later. It's trained with reinforcement learning, and in our simulations it beat simple fixed rules when faults were frequent.</li>
+    <li><strong>A kernel agent</strong> that writes faster GPU code for the slow, memory-limited parts of a model, checked strictly against the original so it can't cheat, to push real speed closer to the roof.</li>
+  </ul>
+  <p>We're now rebuilding SCOOBY's simulator from real GPU measurements, clock speeds, heat and all, so the agent learns the real world rather than a tidy imitation of it. The question underneath all of it is the one this post started with: not how fast a chip <em>could</em> add 5 + 3, but how close we can get, on real machines, on a bad day.</p>
+
+  <hr>
+  <h3>Sources</h3>
+  <ul class="sources">
+    <li><a href="https://images.nvidia.com/aem-dam/en-zz/Solutions/geforce/ampere/pdf/NVIDIA-ampere-GA102-GPU-Architecture-Whitepaper-V1.pdf">NVIDIA Ampere GA102 GPU Architecture Whitepaper</a>: 28.3 billion transistors, 628.4 mm² die, 82 SMs, 128 CUDA cores and 4 tensor cores per SM, 10,496 CUDA cores, 1,695 MHz boost, 35.6 peak FP32 TFLOPS, 71 FP16-tensor TFLOPS with FP32 accumulate, 936 GB/s, 24 GB GDDR6X, 256 KB register file and 128 KB L1/shared memory per SM, 6,144 KB L2, 350 W (Table 9 and SM description); NVLink 56.25 GB/s per direction.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Piezoelectricity">Wikipedia: Piezoelectricity</a>: the Curies' 1880 discovery and the 1881 converse effect.</li>
+    <li><a href="https://museum.seiko.co.jp/en/knowledge/Quartz01/">Seiko Museum</a>: 32,768 Hz as the standard watch crystal.</li>
+    <li>PCIe 4.0 x16: about 32 GB/s per direction, from the PCI-SIG standard (16 GT/s per lane).</li>
+  </ul>
+  <h3>Further reading</h3>
+  <ul class="sources">
+    <li>Horace He, "Making Deep Learning Go Brrrr From First Principles": compute vs memory vs overhead.</li>
+    <li>Williams, Waterman and Patterson, "Roofline: an insightful visual performance model" (Communications of the ACM, 2009).</li>
+    <li>Patterson and Hennessy, <em>Computer Organization and Design</em>.</li>
+    <li>Kirk and Hwu, <em>Programming Massively Parallel Processors</em>.</li>
+    <li>NVIDIA, <em>CUDA C++ Programming Guide</em>.</li>
+  </ul>
+  <footer>Worked-out numbers in this post (35.6 trillion, 38 calculations per byte, 12.8 µs vs 0.028 µs, 137 billion calculations, the roofline points) are calculated from NVIDIA's published figures. The 0.5 ns example in section 5 is an illustration, not a measurement.</footer>
+</article>

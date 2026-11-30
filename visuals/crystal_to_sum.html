@@ -1,0 +1,556 @@
+<title>Crystal to 5 + 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a picture book. One scene at a time; each scene moves a little, stops, and labels what just happened right on the drawing. You press Next. */
+:root {
+  --bg: #f4f6fb; --panel: #ffffff; --ink: #1b2140; --muted: #5a6283; --line: #d6dbea;
+  --clock: #2f5bd3; --crystal: #b8650f; --on: #e08a1e; --off: #c9cfe0; --carry: #b8336f;
+  --ok: #1f8a55; --bad: #c23b2e; --soft: rgba(47, 91, 211, 0.07); --note: #fff6d8; --noteline: #d9a62b;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11141d; --panel: #181c28; --ink: #e6e9f4; --muted: #9aa2c2; --line: #2c3246;
+    --clock: #7f9dff; --crystal: #e7a04a; --on: #f2a33a; --off: #3a4157; --carry: #ec6fa4;
+    --ok: #48c088; --bad: #f07063; --soft: rgba(127, 157, 255, 0.09); --note: #2e2a18; --noteline: #c9a240; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11141d; --panel: #181c28; --ink: #e6e9f4; --muted: #9aa2c2; --line: #2c3246;
+  --clock: #7f9dff; --crystal: #e7a04a; --on: #f2a33a; --off: #3a4157; --carry: #ec6fa4;
+  --ok: #48c088; --bad: #f07063; --soft: rgba(127, 157, 255, 0.09); --note: #2e2a18; --noteline: #c9a240; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 44px;
+}
+.wrap { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.top h1 { font: 800 20px var(--display); margin: 0; }
+.count { font: 600 13px var(--mono); color: var(--muted); }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dot { width: 28px; height: 6px; border-radius: 3px; background: var(--off); border: 0; padding: 0; cursor: pointer; }
+.dot.on { background: var(--clock); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h2 { font: 800 clamp(22px, 3.6vw, 30px) var(--display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.pic { background: var(--soft); border-radius: 10px; padding: 10px; overflow-x: auto; }
+.pic svg { width: 100%; max-width: 660px; height: auto; display: block; margin: 0 auto; }
+.say { font: 600 clamp(18px, 2.6vw, 21px) var(--body); min-height: 2.6em; display: flex; align-items: center; gap: 12px; }
+.say .k { font: 600 13px var(--mono); color: var(--muted); white-space: nowrap; }
+.pips { display: flex; gap: 5px; }
+.pip { width: 10px; height: 10px; border-radius: 50%; background: var(--off); }
+.pip.on { background: var(--clock); }
+.real { font-size: 14px; color: var(--muted); margin: 0; }
+.nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+.nav .mid { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+button {
+  font: 600 15px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 18px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--clock); }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible, .dot:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--clock); outline-offset: 2px; }
+button.primary { background: var(--clock); border-color: var(--clock); color: var(--panel); }
+label { font-size: 14px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+select { font: 500 14px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.act { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.waiting { animation: pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .waiting { animation: none; } }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>From a crystal to 5 + 3</h1>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="dots" id="dots" aria-label="Scenes"></div>
+  <section class="card">
+    <h2 id="title"></h2>
+    <div class="pic" id="pic"></div>
+    <div class="say"><div class="pips" id="pips"></div><span id="say" aria-live="polite"></span></div>
+    <p class="real" id="real"></p>
+  </section>
+  <div class="nav">
+    <button id="back">‹ Back</button>
+    <div class="mid">
+      <label for="speed">Speed
+        <select id="speed"><option value="0.5">Slow</option><option value="0.8" selected>Calm</option><option value="1.2">Normal</option></select>
+      </label>
+      <label><input type="checkbox" id="auto"> Auto (pauses 6 s on each step)</label>
+    </div>
+    <button id="next" class="primary">Next ›</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const ease = (x) => { x = clamp(x); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+  let svg = null;
+  const mk = (tag, a = {}, txt, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in a) n.setAttribute(k, a[k]);
+    if (txt != null) n.textContent = txt;
+    (parent || svg).appendChild(n);
+    return n;
+  };
+  const T = (x, y, s, a = {}) => mk("text", Object.assign({ x, y, "font-family": "var(--body)", "font-size": 14, fill: "var(--ink)" }, a), s);
+  const attr = (n, a) => { for (const k in a) n.setAttribute(k, a[k]); };
+  const lamp = (x, y, size = 40) => {
+    const r = mk("rect", { x, y, width: size, height: size, rx: 7 });
+    const t = mk("text", { x: x + size / 2, y: y + size * 0.66, "text-anchor": "middle", "font-family": "var(--mono)", "font-size": size * 0.48, "font-weight": 600 });
+    return (v, flash) => {
+      if (v == null) { attr(r, { fill: "var(--panel)", stroke: "var(--line)", "stroke-width": 2, "stroke-dasharray": "5 4" }); t.textContent = "?"; t.setAttribute("fill", "var(--muted)"); }
+      else { attr(r, { fill: v ? "var(--on)" : "var(--off)", stroke: flash ? "var(--clock)" : (v ? "var(--on)" : "var(--off)"), "stroke-width": flash ? 4 : 2, "stroke-dasharray": "none" }); t.textContent = v; t.setAttribute("fill", v ? "#1b1405" : "var(--ink)"); }
+    };
+  };
+  const tri = (x, y, col) => mk("path", { d: `M${x - 7},${y - 9}L${x + 7},${y - 9}L${x},${y}Z`, fill: col });
+
+  // Each scene: h = drawing height (a label strip is added below it).
+  // steps: [playUntil, label, [pointX, pointY], boxX]  → plays to playUntil, stops, shows the label with an arrow.
+  const scenes = [
+    {
+      title: "1. A crystal that wiggles", h: 230, dur: 7.5,
+      steps: [
+        [0.5, "A voltage pushes the quartz → it bends", [196, 40], 20],
+        [1.5, "It springs back the other way…", [124, 40], 20],
+        [2.5, "…and bending makes its own voltage (+ / −)", [160, 56], 40],
+        [7.5, "A circuit keeps pushing → a steady wiggle", [580, 115], 330],
+      ],
+      real: "This is the piezoelectric effect. A quartz watch's crystal wiggles exactly 32,768 times a second.",
+      build() {
+        mk("rect", { x: 60, y: 14, width: 200, height: 10, rx: 2, fill: "var(--muted)" });
+        mk("rect", { x: 60, y: 206, width: 200, height: 10, rx: 2, fill: "var(--muted)" });
+        this.slab = mk("polygon", { fill: "var(--crystal)", "fill-opacity": 0.25, stroke: "var(--crystal)", "stroke-width": 2.5 });
+        T(160, 122, "quartz", { "text-anchor": "middle", "font-family": "var(--display)", "font-weight": 600 });
+        this.qt = T(160, 54, "", { "text-anchor": "middle", "font-family": "var(--mono)", "font-size": 24, "font-weight": 700 });
+        this.qb = T(160, 192, "", { "text-anchor": "middle", "font-family": "var(--mono)", "font-size": 24, "font-weight": 700 });
+        T(330, 30, "voltage it makes", { fill: "var(--muted)", "font-size": 13 });
+        mk("line", { x1: 330, x2: 580, y1: 115, y2: 115, stroke: "var(--line)" });
+        this.trace = mk("path", { fill: "none", stroke: "var(--crystal)", "stroke-width": 3 });
+        this.pen = mk("circle", { r: 6, fill: "var(--crystal)" });
+      },
+      render(t) {
+        const v = Math.sin(t * Math.PI), s = 24 * v;
+        attr(this.slab, { points: `${110 + s},26 ${210 + s},26 ${210 - s},204 ${110 - s},204` });
+        const show = Math.abs(v) > 0.15;
+        this.qt.textContent = show ? (v > 0 ? "+" : "−") : ""; this.qb.textContent = show ? (v > 0 ? "−" : "+") : "";
+        this.qt.setAttribute("fill", v > 0 ? "var(--on)" : "var(--clock)"); this.qb.setAttribute("fill", v > 0 ? "var(--clock)" : "var(--on)");
+        let d = ""; const n = Math.floor(clamp(t / 7.5) * 250);
+        for (let i = 0; i <= n; i++) { const tt = i / 250 * 7.5; d += (i ? "L" : "M") + (330 + i).toFixed(1) + "," + (115 - 70 * Math.sin(tt * Math.PI)).toFixed(1); }
+        this.trace.setAttribute("d", d);
+        attr(this.pen, { cx: 330 + n, cy: 115 - 70 * Math.sin(n / 250 * 7.5 * Math.PI) });
+      },
+    },
+    {
+      title: "2. The wiggle becomes a beat", h: 240, dur: 7,
+      steps: [
+        [2.4, "The crystal: steady, but slow", [300, 40], 230],
+        [5.0, "The PLL makes a fast on-off signal, locked to it", [250, 172], 260],
+        [7.0, "Each ▼ is one beat: 6 per wiggle here (≈63 real)", [480, 152], 300],
+      ],
+      real: "Real numbers: crystal ≈ 27 million wiggles a second → clock ≈ 1.7 billion beats a second.",
+      build() {
+        T(14, 24, "Crystal (slow)", { fill: "var(--crystal)", "font-weight": 600 });
+        T(14, 134, "Clock (fast, from the PLL)", { fill: "var(--clock)", "font-weight": 600 });
+        this.cw = mk("path", { fill: "none", stroke: "var(--crystal)", "stroke-width": 3 });
+        this.ck = mk("path", { fill: "none", stroke: "var(--clock)", "stroke-width": 3 });
+        this.marks = []; for (let k = 0; k < 6; k++) { const m = tri(30 + k * 90, 162, "var(--clock)"); m.setAttribute("opacity", 0); this.marks.push(m); }
+        this.cnt = T(586, 134, "", { "text-anchor": "end", "font-family": "var(--mono)", "font-weight": 600, fill: "var(--clock)" });
+      },
+      render(t) {
+        const p = clamp(t / 2.4), X = 30 + p * 540;
+        let d = ""; for (let x = 30; x <= X; x += 3) d += (x === 30 ? "M" : "L") + x + "," + (72 - 32 * Math.sin((x - 30) / 540 * 2 * Math.PI)).toFixed(1);
+        this.cw.setAttribute("d", d || "M30,72");
+        const show = t > 2.4; let c = "M30,222", beats = 0;
+        if (show) {
+          const q = clamp((t - 2.4) / 4.6), Xc = 30 + q * 540;
+          for (let k = 0; k < 6; k++) {
+            const x0 = 30 + k * 90, x1 = x0 + 45, x2 = x0 + 90;
+            if (Xc < x0) break;
+            c += `L${x0},222L${x0},172`; beats++;
+            if (Xc < x1) { c += `L${Xc},172`; break; }
+            c += `L${x1},172L${x1},222`;
+            if (Xc < x2) { c += `L${Xc},222`; break; }
+          }
+        }
+        this.ck.setAttribute("d", show ? c : "");
+        this.marks.forEach((m, k) => m.setAttribute("opacity", k < beats ? 1 : 0));
+        this.cnt.textContent = show ? `beats: ${beats}` : "";
+      },
+    },
+    {
+      title: "3. Numbers are just switches", h: 220, dur: 7.6,
+      steps: [
+        [0.6, "No digits inside a chip: only wires, on (1) or off (0)", [270, 70], 150],
+        [4.0, "5 = 4 + 1  →  0 1 0 1", [440, 74], 330],
+        [7.6, "3 = 2 + 1  →  0 0 1 1", [440, 164], 330],
+      ],
+      real: "Each 1 is a wire with voltage on it, switched on by transistors. An RTX 3090 has ~28 billion of them.",
+      build() {
+        ["8", "4", "2", "1"].forEach((s, j) => T(201 + j * 70, 28, s, { "text-anchor": "middle", fill: "var(--muted)", "font-family": "var(--mono)", "font-weight": 600 }));
+        T(14, 28, "place value", { fill: "var(--muted)", "font-size": 12 });
+        T(40, 82, "5 =", { "font-size": 22, "font-weight": 700, "font-family": "var(--mono)" });
+        T(40, 172, "3 =", { "font-size": 22, "font-weight": 700, "font-family": "var(--mono)" });
+        this.a = [0, 1, 2, 3].map((j) => lamp(180 + j * 70, 50, 42));
+        this.b = [0, 1, 2, 3].map((j) => lamp(180 + j * 70, 140, 42));
+        this.sa = T(470, 80, "", { "font-family": "var(--mono)", "font-size": 18, "font-weight": 600 });
+        this.sb = T(470, 170, "", { "font-family": "var(--mono)", "font-size": 18, "font-weight": 600 });
+      },
+      render(t) {
+        const A = [0, 1, 0, 1], B = [0, 0, 1, 1], W = [8, 4, 2, 1];
+        const sum = (bits, n) => bits.slice(0, n).reduce((s, b, j) => s + b * W[j], 0);
+        const na = clamp(Math.floor((t - 0.8) / 0.75) + 1, 0, 4), nb = clamp(Math.floor((t - 4.4) / 0.75) + 1, 0, 4);
+        this.a.forEach((f, j) => f(j < na ? A[j] : null)); this.b.forEach((f, j) => f(j < nb ? B[j] : null));
+        this.sa.textContent = na ? `= ${sum(A, na)}${na === 4 ? " ✓" : ""}` : "";
+        this.sb.textContent = nb ? `= ${sum(B, nb)}${nb === 4 ? " ✓" : ""}` : "";
+      },
+    },
+    {
+      title: "4. Beat 1: the register grabs the numbers", h: 250, dur: 5.5,
+      steps: [
+        [2.6, "5 and 3 wait on the wires. The register ignores them…", [220, 126], 250],
+        [3.4, "BEAT! The register copies them in that instant", [300, 16], 330],
+        [5.5, "…and holds them still until the next beat", [210, 214], 290],
+      ],
+      real: "A register is a row of tiny memory cells (flip-flops) that only listen at the beat. That's the clock's job: saying when to grab.",
+      build() {
+        T(20, 26, "clock", { fill: "var(--clock)", "font-weight": 600 });
+        mk("path", { d: "M80,52L300,52L300,22L420,22L420,52L560,52", fill: "none", stroke: "var(--clock)", "stroke-width": 3 });
+        tri(300, 16, "var(--clock)"); T(300, 70, "beat 1", { "text-anchor": "middle", fill: "var(--clock)", "font-size": 12, "font-weight": 600 });
+        this.dot = mk("circle", { r: 8, fill: "var(--ink)" });
+        T(20, 132, "wires", { fill: "var(--muted)" });
+        this.w = T(130, 134, "0101   0011", { "font-family": "var(--mono)", "font-size": 22, "font-weight": 600, fill: "var(--muted)" });
+        T(20, 196, "register A", { "font-weight": 600 }); T(20, 236, "register B", { "font-weight": 600 });
+        this.ra = [0, 1, 2, 3].map((j) => lamp(130 + j * 46, 170, 38)); this.rb = [0, 1, 2, 3].map((j) => lamp(130 + j * 46, 210, 38));
+      },
+      render(t) {
+        const x = 80 + clamp(t / 5.5) * 480;
+        attr(this.dot, { cx: x, cy: x < 300 ? 52 : (x < 420 ? 22 : 52) });
+        const got = t >= 3, flash = t >= 3 && t < 3.6;
+        [0, 1, 0, 1].forEach((v, j) => this.ra[j](got ? v : null, flash)); [0, 0, 1, 1].forEach((v, j) => this.rb[j](got ? v : null, flash));
+        this.w.setAttribute("fill", got ? "var(--ink)" : "var(--muted)");
+      },
+    },
+    {
+      title: "5. The adder works one column at a time", h: 250, dur: 11,
+      steps: [
+        [1.2, "It adds like you do on paper, from the right", [450, 150], 300],
+        [3.6, "1 + 1 = 2 → write 0, carry 1", [450, 232], 320],
+        [6.0, "0 + 1 + carry 1 = 2 → write 0, carry 1", [380, 232], 280],
+        [8.4, "1 + 0 + carry 1 = 2 → write 0, carry 1", [310, 232], 240],
+        [11, "0 + 0 + carry 1 = 1 → answer 1000 = 8 ✓", [240, 232], 180],
+      ],
+      real: "In the chip each carry is a signal travelling along a wire to the next column. One column ≈ 5 gates ≈ 28 transistors.",
+      build() {
+        this.X = [240, 310, 380, 450];
+        const big = { "text-anchor": "middle", "font-family": "var(--mono)", "font-size": 34, "font-weight": 600 };
+        this.hl = mk("rect", { y: 76, width: 56, height: 166, rx: 8, fill: "var(--soft)", stroke: "var(--carry)", "stroke-width": 2.5, opacity: 0 });
+        [0, 1, 0, 1].forEach((b, j) => T(this.X[j], 120, b, big));
+        T(180, 172, "+", big); [0, 0, 1, 1].forEach((b, j) => T(this.X[j], 172, b, big));
+        mk("line", { x1: 170, x2: 480, y1: 188, y2: 188, stroke: "var(--ink)", "stroke-width": 2.5 });
+        T(180, 228, "=", big);
+        this.sum = [0, 1, 2, 3].map((j) => T(this.X[j], 228, "", big));
+        this.carries = [0, 1, 2].map(() => T(0, 60, "1", { "text-anchor": "middle", "font-family": "var(--mono)", "font-size": 24, "font-weight": 700, fill: "var(--carry)", opacity: 0 }));
+        T(560, 60, "carry", { "text-anchor": "end", fill: "var(--carry)", "font-size": 13 });
+      },
+      render(t) {
+        const starts = [1.4, 3.8, 6.2, 8.6], S = [1, 0, 0, 0];
+        let col = -1; starts.forEach((s, k) => { if (t >= s) col = k; });
+        if (col >= 0) attr(this.hl, { x: this.X[3 - col] - 28, opacity: 1 }); else this.hl.setAttribute("opacity", 0);
+        this.sum.forEach((n, j) => { const k = 3 - j; n.textContent = t >= starts[k] + 0.6 ? S[j] : ""; });
+        this.carries.forEach((n, k) => {
+          const s = starts[k] + 0.9, p = ease((t - s) / 1.0);
+          if (t < s) { n.setAttribute("opacity", 0); return; }
+          const x0 = this.X[3 - k], x1 = this.X[2 - k];
+          attr(n, { x: x0 + (x1 - x0) * p, y: 60 - 18 * Math.sin(p * Math.PI), opacity: 1 });
+        });
+      },
+    },
+    {
+      title: "6. While it works, the answer is wrong", h: 210, dur: 8.4,
+      steps: [
+        [1.8, "No carries yet: the wires read 6 ✗", [330, 46], 320],
+        [3.8, "Carry reaches column 2: reads 4 ✗", [250, 46], 270],
+        [5.8, "Carry reaches column 3: reads 0 ✗", [170, 46], 200],
+        [8.4, "Carry reaches column 4: reads 8 ✓, so read only at the next beat", [520, 70], 260],
+      ],
+      real: "All 4 columns start at once, but each waits for its carry. In a real chip this whole scene takes less than a billionth of a second.",
+      build() {
+        this.X = [170, 250, 330, 410];
+        T(20, 70, "output", { fill: "var(--muted)" }); T(20, 88, "wires", { fill: "var(--muted)" });
+        this.w = [0, 1, 2, 3].map((j) => lamp(this.X[j] - 24, 46, 48));
+        this.read = T(470, 78, "", { "font-family": "var(--mono)", "font-size": 20, "font-weight": 700 });
+        mk("line", { x1: 150, x2: 440, y1: 160, y2: 160, stroke: "var(--line)", "stroke-width": 3 });
+        T(20, 165, "carry", { fill: "var(--carry)" });
+        this.cd = mk("circle", { r: 9, fill: "var(--carry)", opacity: 0 });
+      },
+      render(t) {
+        const steps = [[1.0, [0, 1, 1, 0], 6], [3.0, [0, 1, 0, 0], 4], [5.0, [0, 0, 0, 0], 0], [7.0, [1, 0, 0, 0], 8]];
+        let cur = null; steps.forEach((s) => { if (t >= s[0]) cur = s; });
+        this.w.forEach((f, j) => f(cur ? cur[1][j] : null));
+        if (cur) { this.read.textContent = `reads ${cur[2]} ${cur[2] === 8 ? "✓" : "✗"}`; this.read.setAttribute("fill", cur[2] === 8 ? "var(--ok)" : "var(--bad)"); }
+        else this.read.textContent = "";
+        if (t >= 1 && t < 7.1) attr(this.cd, { cx: this.X[3] - clamp((t - 1) / 6) * (this.X[3] - this.X[0]), cy: 160, opacity: 1 });
+        else this.cd.setAttribute("opacity", 0);
+      },
+    },
+    {
+      title: "7. Beat 2: grab the answer", h: 230, dur: 6,
+      steps: [
+        [2.6, "The wires settled on 1000. The register is still empty", [240, 196], 280],
+        [3.4, "BEAT! It grabs the settled answer: 8", [300, 16], 330],
+        [6.0, "One addition = one beat: grab, settle, grab", [430, 196], 300],
+      ],
+      real: "A GPU does this on ~10,000 adders at once, about 1.7 billion times a second.",
+      build() {
+        T(20, 26, "clock", { fill: "var(--clock)", "font-weight": 600 });
+        mk("path", { d: "M80,52L300,52L300,22L420,22L420,52L560,52", fill: "none", stroke: "var(--clock)", "stroke-width": 3 });
+        tri(300, 16, "var(--clock)"); T(300, 70, "beat 2", { "text-anchor": "middle", fill: "var(--clock)", "font-size": 12, "font-weight": 600 });
+        this.dot = mk("circle", { r: 8, fill: "var(--ink)" });
+        T(20, 128, "wires", { fill: "var(--muted)" });
+        [1, 0, 0, 0].forEach((v, j) => lamp(130 + j * 46, 104, 38)(v));
+        T(330, 130, "settled ✓", { fill: "var(--ok)", "font-weight": 600 });
+        T(20, 196, "output register", { "font-weight": 600 });
+        this.ro = [0, 1, 2, 3].map((j) => lamp(170 + j * 46, 172, 38));
+        this.res = T(370, 198, "", { "font-family": "var(--mono)", "font-size": 22, "font-weight": 700, fill: "var(--ok)" });
+      },
+      render(t) {
+        const x = 80 + clamp(t / 6) * 480;
+        attr(this.dot, { cx: x, cy: x < 300 ? 52 : (x < 420 ? 22 : 52) });
+        const got = t >= 3, flash = t >= 3 && t < 3.6;
+        [1, 0, 0, 0].forEach((v, j) => this.ro[j](got ? v : null, flash));
+        this.res.textContent = got ? "= 8 ✓" : "";
+      },
+    },
+    {
+      title: "8. Why not beat faster?", h: 260, dur: 10,
+      steps: [
+        [1.5, "Same addition on two chips. Bottom one beats faster", [60, 200], 160],
+        [5.6, "Too fast: beat 2 hits mid-carry → grabs 0 ✗", [420, 248], 300],
+        [7.4, "Normal: beat 2 after settling → grabs 8 ✓", [550, 136], 300],
+        [10, "Faster beat needs more voltage → much more heat", [550, 90], 230],
+      ],
+      real: "The beat speed is limited by the slowest path in the chip. That's why a hot GPU slows its own beat down.",
+      build() {
+        const lane = (y, label, col, beat2x) => {
+          T(20, y - 30, label, { fill: col, "font-weight": 600 });
+          mk("line", { x1: 60, x2: 580, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 3 });
+          tri(90, y - 6, "var(--clock)"); T(90, y + 20, "beat 1", { "text-anchor": "middle", "font-size": 12, fill: "var(--clock)" });
+          tri(beat2x, y - 6, col); T(beat2x, y + 20, "beat 2", { "text-anchor": "middle", "font-size": 12, fill: col });
+          return T(250, y - 12, "", { "text-anchor": "middle", "font-family": "var(--mono)", "font-weight": 600, "font-size": 16 });
+        };
+        this.X = (t) => 90 + (t - 1) * 75;
+        this.b2n = this.X(7.0) + 10; this.b2f = this.X(5.4);
+        this.vn = lane(90, "Normal", "var(--ok)", this.b2n);
+        this.vf = lane(200, "Too fast", "var(--bad)", this.b2f);
+        this.gn = T(this.b2n, 140, "", { "text-anchor": "middle", "font-family": "var(--mono)", "font-size": 18, "font-weight": 700, fill: "var(--ok)" });
+        this.gf = T(this.b2f, 246, "", { "text-anchor": "middle", "font-family": "var(--mono)", "font-size": 18, "font-weight": 700, fill: "var(--bad)" });
+        this.head = mk("line", { y1: 40, y2: 226, stroke: "var(--ink)", "stroke-width": 1.5 });
+      },
+      render(t) {
+        const val = (tt) => tt < 1.6 ? "…" : tt < 3.2 ? "wires: 6" : tt < 4.8 ? "wires: 4" : tt < 6.4 ? "wires: 0" : "wires: 8";
+        const x = Math.min(this.X(Math.max(1, t)), 580);
+        attr(this.head, { x1: x, x2: x });
+        [this.vn, this.vf].forEach((n) => { n.textContent = t >= 1 ? val(t) : ""; n.setAttribute("fill", t >= 6.4 ? "var(--ok)" : "var(--muted)"); });
+        this.gf.textContent = x >= this.b2f ? "grabs 0 ✗" : "";
+        this.gn.textContent = x >= this.b2n ? "grabs 8 ✓" : "";
+      },
+    },
+    {
+      title: "9. Inside one column: switches", h: 300, dur: 9.4,
+      steps: [
+        [0.4, "A gate is made of 4 switches (transistors)", [290, 128], 330],
+        [2.2, "A=0, B=0: top switches close → output = 1", [230, 66], 330],
+        [4.6, "A=0, B=1: one top switch still closed → 1", [230, 66], 330],
+        [7.0, "A=1, B=0: the other top switch closed → 1", [350, 66], 330],
+        [9.4, "A=1, B=1: both bottom switches close → output = 0", [290, 214], 330],
+      ],
+      real: "This is a NAND gate: output 0 only when both inputs are 1. Every other gate can be built from NANDs. Use the buttons to flip A and B yourself.",
+      build() {
+        const o = 120;
+        mk("line", { x1: o + 40, x2: o + 300, y1: 24, y2: 24, stroke: "var(--on)", "stroke-width": 3 });
+        T(o + 40, 16, "power = 1", { "font-size": 12, fill: "var(--muted)" });
+        mk("line", { x1: o + 40, x2: o + 300, y1: 282, y2: 282, stroke: "var(--clock)", "stroke-width": 3 });
+        T(o + 40, 298, "ground = 0", { "font-size": 12, fill: "var(--muted)" });
+        const sw = (x, y1, y2, tag) => {
+          mk("line", { x1: x, x2: x, y1, y2: y1 + 14, stroke: "var(--ink)", "stroke-width": 3 });
+          mk("line", { x1: x, x2: x, y1: y2 - 14, y2, stroke: "var(--ink)", "stroke-width": 3 });
+          T(x + 12, (y1 + y2) / 2 + 4, tag, { "font-size": 11, fill: "var(--muted)", "font-family": "var(--mono)" });
+          return { x, y1, y2, bar: mk("line", { "stroke-width": 3.5, "stroke-linecap": "round" }) };
+        };
+        this.sw = [sw(o + 110, 24, 110, "on if A=0"), sw(o + 230, 24, 110, "on if B=0"), sw(o + 170, 150, 214, "on if A=1"), sw(o + 170, 214, 282, "on if B=1")];
+        mk("line", { x1: o + 110, x2: o + 110, y1: 110, y2: 128, stroke: "var(--ink)", "stroke-width": 3 });
+        mk("line", { x1: o + 230, x2: o + 230, y1: 110, y2: 128, stroke: "var(--ink)", "stroke-width": 3 });
+        this.node = mk("line", { x1: o + 110, x2: o + 285, y1: 128, y2: 128, "stroke-width": 3 });
+        this.drop = mk("line", { x1: o + 170, x2: o + 170, y1: 128, y2: 150, "stroke-width": 3 });
+        this.out = mk("circle", { cx: o + 300, cy: 128, r: 15 });
+        this.outT = T(o + 300, 134, "", { "text-anchor": "middle", "font-family": "var(--mono)", "font-size": 16, "font-weight": 700 });
+        T(o + 262, 114, "output", { "font-size": 12, fill: "var(--muted)" });
+        this.inT = T(20, 140, "", { "font-family": "var(--mono)", "font-size": 18, "font-weight": 600 });
+        this.manual = null;
+        const box = document.createElement("div"); box.className = "act";
+        box.innerHTML = `<button id="ga">Flip A</button><button id="gb">Flip B</button>`;
+        $("pic").appendChild(box);
+        const cur = () => this.manual || this.auto;
+        $("ga").addEventListener("click", () => { const [a, b] = cur(); this.manual = [a ^ 1, b]; this.draw(); hideNote(); });
+        $("gb").addEventListener("click", () => { const [a, b] = cur(); this.manual = [a, b ^ 1]; this.draw(); hideNote(); });
+      },
+      draw() {
+        const [A, B] = this.manual || this.auto, outv = A && B ? 0 : 1;
+        const on = [A === 0, B === 0, A === 1, B === 1];
+        this.sw.forEach((s, k) => attr(s.bar, { stroke: on[k] ? "var(--ok)" : "var(--bad)", x1: s.x, y1: s.y1 + 14, x2: on[k] ? s.x : s.x + 14, y2: on[k] ? s.y2 - 14 : s.y2 - 18 }));
+        const col = outv ? "var(--on)" : "var(--clock)";
+        this.node.setAttribute("stroke", col); this.drop.setAttribute("stroke", col); this.out.setAttribute("fill", col);
+        this.outT.textContent = outv; this.outT.setAttribute("fill", outv ? "#1b1405" : "var(--panel)");
+        this.inT.textContent = `A=${A}  B=${B}`;
+      },
+      render(t) {
+        const combos = [[0, 0], [0, 1], [1, 0], [1, 1]];
+        this.auto = combos[clamp(Math.floor((t - 1) / 2.4), 0, 3)];
+        this.draw();
+      },
+    },
+    {
+      title: "10. So what is the clock for?", h: 240, dur: 7,
+      steps: [
+        [2.0, "Job 1: everyone moves together (scene 2)", [300, 56], 300],
+        [3.6, "Job 2: says when the answer is finished (scenes 6, 8)", [300, 122], 300],
+        [5.2, "Job 3: holds values still between steps (scenes 4, 7)", [300, 188], 300],
+        [7.0, "Synchronization. Transistors do the work; the clock decides when it counts", [300, 226], 140],
+      ],
+      real: "Clockless chips exist: each part sends a \"done!\" signal to the next, like a relay baton. They're rare because they're much harder to design.",
+      build() {
+        this.rows = [["Everyone moves together", 1.4], ["Says when it's finished", 3.0], ["Holds things still", 4.6]].map(([s, at], k) => ({
+          r: mk("rect", { x: 40, y: 30 + k * 66, width: 520, height: 52, rx: 10, fill: "var(--soft)", stroke: "var(--clock)", "stroke-width": 2, opacity: 0 }),
+          t: T(64, 63 + k * 66, `${k + 1}. ${s}`, { "font-family": "var(--display)", "font-size": 20, "font-weight": 600, opacity: 0 }), at,
+        }));
+        this.fin = T(300, 230, "SYNCHRONIZATION", { "text-anchor": "middle", fill: "var(--clock)", "font-family": "var(--display)", "font-size": 22, "font-weight": 800, opacity: 0 });
+      },
+      render(t) {
+        this.rows.forEach((g) => { const o = clamp((t - g.at) / 0.5); g.r.setAttribute("opacity", o); g.t.setAttribute("opacity", o); });
+        this.fin.setAttribute("opacity", clamp((t - 6) / 0.5));
+      },
+    },
+  ];
+
+  // ---------------------------------------------------------------- the on-picture label (callout)
+  let noteG = null;
+  function wrap(s, n) {
+    const words = s.split(" "), out = []; let line = "";
+    words.forEach((w) => { if ((line + " " + w).trim().length > n) { out.push(line.trim()); line = w; } else line += " " + w; });
+    if (line.trim()) out.push(line.trim());
+    return out;
+  }
+  function showNote(step, h) {
+    hideNote();
+    const [, text, [px, py], bx0] = step;
+    noteG = mk("g", { class: reduce ? "" : "" });
+    const lines = wrap(text, 34), W = 290, H = 22 + lines.length * 20;
+    const bx = clamp(bx0, 6, 600 - W - 6), by = h + 16;
+    // arrow from the box's top edge (nearest x) up to the target
+    const ax = clamp(px, bx + 20, bx + W - 20);
+    mk("line", { x1: ax, y1: by, x2: px, y2: py + 6, stroke: "var(--noteline)", "stroke-width": 2.5 }, null, noteG);
+    const ang = Math.atan2((py + 6) - by, px - ax), L = 12;
+    const tip = [px, py + 6], a1 = [tip[0] - L * Math.cos(ang - 0.45), tip[1] - L * Math.sin(ang - 0.45)], a2 = [tip[0] - L * Math.cos(ang + 0.45), tip[1] - L * Math.sin(ang + 0.45)];
+    mk("path", { d: `M${tip}L${a1}L${a2}Z`, fill: "var(--noteline)" }, null, noteG);
+    mk("circle", { cx: px, cy: py + 6, r: 18, fill: "none", stroke: "var(--noteline)", "stroke-width": 2, "stroke-dasharray": "4 3", class: reduce ? "" : "waiting" }, null, noteG);
+    mk("rect", { x: bx, y: by, width: W, height: H, rx: 10, fill: "var(--note)", stroke: "var(--noteline)", "stroke-width": 2 }, null, noteG);
+    lines.forEach((l, k) => mk("text", { x: bx + 14, y: by + 26 + k * 20, "font-family": "var(--body)", "font-size": 15, "font-weight": 600, fill: "var(--ink)" }, l, noteG));
+  }
+  function hideNote() { if (noteG) { noteG.remove(); noteG = null; } }
+
+  // ---------------------------------------------------------------- player
+  let i = 0, k = 0, t = 0, target = 0, raf = null, last = null, autoTimer = null;
+  const dots = $("dots");
+  scenes.forEach((s, n) => {
+    const b = document.createElement("button");
+    b.className = "dot"; b.setAttribute("aria-label", s.title);
+    b.addEventListener("click", () => openScene(n));
+    dots.appendChild(b);
+  });
+  const speed = () => +$("speed").value;
+  const auto = () => $("auto").checked;
+
+  function openScene(n) {
+    stop();
+    i = (n + scenes.length) % scenes.length; k = 0; t = 0;
+    const s = scenes[i];
+    $("title").textContent = s.title;
+    $("count").textContent = `scene ${i + 1} of ${scenes.length}`;
+    $("pic").innerHTML = "";
+    svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 600 ${s.h + 100}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", s.title);
+    $("pic").appendChild(svg);
+    s.build();
+    $("real").textContent = s.real || "";
+    [...dots.children].forEach((d, n2) => d.classList.toggle("on", n2 <= i));
+    $("pips").innerHTML = s.steps.map(() => `<span class="pip"></span>`).join("");
+    s.render(0); noteG = null;
+    playStep();
+  }
+  function playStep() {
+    const s = scenes[i];
+    target = s.steps[k][0];
+    hideNote();
+    $("say").textContent = "";
+    [...$("pips").children].forEach((p, n) => p.classList.toggle("on", n <= k));
+    $("back").disabled = i === 0 && k === 0;
+    $("next").textContent = "…";
+    if (reduce) { t = target; s.render(t); arrive(); return; }
+    last = null; raf = requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    raf = null;
+    const dt = last == null ? 0 : Math.min(0.1, (now - last) / 1000); last = now;
+    t = Math.min(target, t + dt * speed());
+    scenes[i].render(t);
+    if (t >= target) { arrive(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function arrive() {
+    const s = scenes[i];
+    showNote(s.steps[k], s.h);
+    $("say").textContent = s.steps[k][1];
+    const lastStep = k === s.steps.length - 1;
+    $("next").textContent = lastStep ? (i === scenes.length - 1 ? "Start again ↺" : "Next scene ›") : "Next ›";
+    if (auto()) autoTimer = setTimeout(next, 6000);
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = null; if (autoTimer) clearTimeout(autoTimer); autoTimer = null; }
+  function next() {
+    stop();
+    const s = scenes[i];
+    if (t < target) { t = target; s.render(t); arrive(); return; }      // skip the movement, show the label now
+    if (k < s.steps.length - 1) { k++; playStep(); }
+    else openScene(i + 1);
+  }
+  function back() {
+    stop();
+    const s = scenes[i];
+    if (k > 0) { k--; t = s.steps[k][0]; s.render(t); target = t; [...$("pips").children].forEach((p, n) => p.classList.toggle("on", n <= k)); arrive(); }
+    else if (i > 0) { openScene(i - 1); const p = scenes[i]; stop(); k = p.steps.length - 1; t = target = p.steps[k][0]; p.render(t); [...$("pips").children].forEach((x) => x.classList.add("on")); arrive(); }
+    $("back").disabled = i === 0 && k === 0;
+  }
+  $("next").addEventListener("click", next);
+  $("back").addEventListener("click", back);
+  $("auto").addEventListener("change", () => { if (auto() && !raf && t >= target) autoTimer = setTimeout(next, 6000); if (!auto() && autoTimer) { clearTimeout(autoTimer); autoTimer = null; } });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
+    if (e.key === "ArrowLeft") back();
+  });
+  openScene(0);
+})();
+</script>

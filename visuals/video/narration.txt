@@ -1,0 +1,19 @@
+This graphics card promises thirty-five point six trillion calculations a second. Real programs get far less. Let's see why, with one tiny sum. Five plus three.
+
+Inside a chip there are no digits, only switches called transistors. On is one. Off is zero. Five is zero one zero one. Three is zero zero one one.
+
+An adder adds them like you do on paper, column by column, carrying the one. Each column is just a few logic gates.
+
+But carries take time to travel. For a moment the wires read six, then four, then zero, before they settle on eight. So the chip uses a clock. A quartz crystal's steady vibration, multiplied up to one point seven billion beats a second. Registers only grab the answer on a beat, so nobody reads a half-finished result. That's synchronization.
+
+Now scale it up. This GPU has ten thousand four hundred and ninety-six lanes, grouped into eighty-two workshops. Lanes work in teams of thirty-two, all doing the same step on different numbers.
+
+Every beat, each lane can multiply and add. Lanes, times two, times the clock. Thirty-five point six trillion. That's the theory.
+
+Reality is slower, for three reasons. First, memory. For every byte memory delivers, the GPU could do about thirty-eight calculations. Add two lists of a million numbers, and the adders sit idle more than ninety-nine percent of the time, waiting for data.
+
+Second, heat. The clock isn't fixed. As the chip warms up, or hits its three hundred and fifty watt limit, it slows its own beat.
+
+Third, teamwork. GPUs training together share results over links far slower than their own memory, and every step waits for the slowest.
+
+So the theoretical number is a ceiling. Every lane busy, every beat, never waiting. Real speed is how close you get.

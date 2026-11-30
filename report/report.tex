@@ -1,0 +1,580 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue}
+\setlength{\parskip}{4pt}
+
+\title{Autonomous GPU Cluster Optimization}
+\author{Rajvansh Malhotra \and Abhisek Kumar Sah \and Sachin Kumar}
+\date{Mid-semester report, October 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\centering
+{\large DEPARTMENT OF COMPUTER ENGINEERING}\\[2em]
+{\LARGE\bfseries AUTONOMOUS GPU CLUSTER OPTIMIZATION}\\[2em]
+Bachelor of Technology\\ in\\ Computer Engineering\\[2em]
+Submitted by\\[0.5em]
+RAJVANSH MALHOTRA (123302005)\\
+ABHISEK KUMAR SAH (123102044)\\
+SACHIN KUMAR (123102066)\\[1em]
+Group No.: CO-45\\[2em]
+Project Mentor\\ Dr.\ Shweta Sharma\\[3em]
+NATIONAL INSTITUTE OF TECHNOLOGY KURUKSHETRA\\
+Kurukshetra 136119, India
+\end{titlepage}
+
+% ---------------------------------------------------------------- front matter
+\chapter*{Undertaking}
+We, the undersigned, declare that the project report entitled \emph{Autonomous GPU Cluster Optimization} submitted to the Department of Computer Engineering, National Institute of Technology Kurukshetra, in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Engineering, is our own work carried out under the guidance of Dr.\ Shweta Sharma. The work has not been submitted elsewhere for any other degree or diploma. Wherever the work of others has been used, it has been duly acknowledged and cited.
+
+\medskip
+\begin{tabular}{ll}
+Rajvansh Malhotra (123302005) & Signature: \\
+Abhisek Kumar Sah (123102044) & Signature: \\
+Sachin Kumar (123102066) & Signature: \\
+\end{tabular}
+
+\chapter*{Certificate}
+This is to certify that the project report entitled ``Autonomous GPU Cluster Optimization'', submitted by the students of Group CO-45, namely Rajvansh Malhotra (123302005), Abhisek Kumar Sah (123102044) and Sachin Kumar (123102066), in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Engineering at the National Institute of Technology, Kurukshetra, during the academic year 2026--27, is an authentic record of bona fide work carried out by them under my supervision and guidance. To the best of my knowledge, the work has not been submitted elsewhere for the award of any other degree or diploma.
+
+\bigskip
+Date:\\ Place: Kurukshetra
+
+\bigskip
+Dr.\ Shweta Sharma\\ Project Supervisor / Guide\\ Department of Computer Engineering\\ NIT Kurukshetra
+
+\chapter*{Acknowledgements}
+We are thankful to our project mentor, Dr.\ Shweta Sharma, for her constant support, guidance and patience throughout the duration of this work. Her continuous feedback shaped the quality of this project.
+
+We also acknowledge that our department offered academic support, which enabled us to understand advanced concepts in distributed systems and machine learning more effectively.
+
+Lastly, we extend our heartfelt thanks to our families and friends for their constant motivation and unconditional support, which helped us stay focused and complete this project.
+
+\chapter*{Preface}
+This report describes \emph{Autonomous GPU Cluster Optimization}: a self-healing agent that keeps AI model training running on a small cluster of mismatched computers, specifically one Apple Mac (M2, 8~GB) and two NVIDIA-GPU Windows laptops. When one machine crashes, slows down or loses network speed, the agent decides on its own whether to wait, rebalance the work, switch the machine to a lighter mode, remove it, or bring it back, without human help and without changing the training result.
+
+Large technology companies train on thousands of identical accelerators and build custom infrastructure to handle failures. Students, researchers and small labs often have only a few unlike machines. On such clusters one overheating laptop slows every other machine, and restarting from the last checkpoint throws away work and often does not fix the slow machine. This project treats crashes, slowdowns and network problems as one problem: the effective speeds of the machines have changed, so the work must be redistributed or the group must change.
+
+Since the design stage, the project has moved from plan to working software. A calibrated simulator, a reinforcement-learning agent trained in it, a benchmark against eight other policies, real measurements on the Mac, a test kit for the NVIDIA laptops and the core of a live multi-process demonstration now exist. This mid-semester report therefore presents measured results from the simulator, the real measurements we have, and the status of each remaining part. The report follows the standard order: introduction, literature survey, research gaps, dataset, proposed work, experimental setup and hyperparameters, experimental results, and conclusion with future work.
+
+\chapter*{Abstract}
+When several computers train one AI model together, a single faulty machine wastes everyone's time. Every synchronous training step waits for the slowest participant, a crashed machine freezes the all-reduce in which gradients are combined, and mismatched hardware makes ``normal'' behaviour different for every machine. Meta reported 419 unexpected interruptions in 54 days while training Llama~3~\cite{llama3}.
+
+We present a self-healing manager for a three-laptop cluster (one Apple M2 Mac, two NVIDIA laptops). At every training step it reads per-machine measurements (speed relative to the machine's own normal speed, heartbeat age, share of the batch, network speed) and chooses one of eleven actions: wait, rebalance, or compensate, evict or readmit a specific machine. The decision policy is a small neural network trained with reinforcement learning (Maskable PPO) in a simulator whose fault durations follow published production data and whose machine speeds are calibrated from our own measurements. Work is split in proportion to speed and gradients are weighted by each machine's share, so the training result equals that of one large computer.
+
+In the simulator, over 30 unseen test scenarios per difficulty level and three independent training runs, the agent ties the best fixed rule under mild faults (97.1\% vs.\ 97.9\% of an all-knowing Oracle) and beats it under heavy faults: $+3.3$ points at the hard level (95\% CI $[+1.5,+5.3]$) and $+12.2$ points in chaos ($[+8.6,+16.2]$), at 0.17~ms per decision. Real measurements on the Mac (108.9 tokens/s for QLoRA on Qwen2.5-1.5B; the 3B model swaps on 8~GB) show that over 5~MB/s Wi-Fi the 20~MB of gradients per step dominate, so deciding \emph{when to shrink the group} becomes the key decision. We also describe the planned cross-framework training (MLX on the Mac, PyTorch on NVIDIA, gloo all-reduce) and a live demonstration in which three real processes train together while the trained agent heals the cluster.
+
+\medskip
+\noindent\textbf{Keywords:} Distributed Training, Data Parallelism, Fail-Slow Detection, Self-Healing Systems, Heterogeneous GPUs, Goodput, Reinforcement Learning, PPO, QLoRA, MLX, PyTorch.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ---------------------------------------------------------------- 1
+\chapter{Introduction}
+
+\section{Statistics and Motivation}
+\begin{itemize}
+\item Training on several computers is only as fast as its slowest member: every synchronous step waits for all machines, and a crashed machine freezes the all-reduce step in which gradients are combined~\cite{pytorchddp}.
+\item Failures at scale are routine. Meta reported 419 unexpected interruptions in 54 days while training Llama~3~\cite{llama3}.
+\item Two fault types matter: \emph{fail-stop} (the machine crashes) and \emph{fail-slow} (it keeps running, slowly, because of heat, low battery or memory swapping). In production, fail-slows last from under a minute to about ten hours~\cite{greyhound}.
+\end{itemize}
+
+\section{Problem with Existing Work}
+\begin{itemize}
+\item Fault-tolerance systems~\cite{greyhound,minder,bytedance,unicron,recycle,sailor} target large clusters of identical accelerators; detectors such as Minder compare machines with each other, which fails when a healthy Mac is legitimately slower than a healthy NVIDIA laptop.
+\item Heterogeneous-GPU planners~\cite{qsync,poplar,metis} fix the plan once at the start and do not react to faults while training runs.
+\item The usual remedy, restarting from the last checkpoint, discards recent work and often does not cure a slow machine.
+\item To our knowledge, no published system trains one model with Apple MLX and NVIDIA PyTorch machines both computing gradients every step~\cite{mlx,autonomousgrid,macfleet}.
+\end{itemize}
+
+\section{Our Work}
+\begin{itemize}
+\item A \textbf{calibrated simulator} of the three-laptop cluster with four difficulty levels, measurement noise, heartbeat-based crash detection, action costs and an Oracle upper bound.
+\item A \textbf{reinforcement-learning agent} (Maskable PPO) that maps 33 per-machine and cluster measurements to one of 11 actions, benchmarked against eight other policies with confidence intervals.
+\item \textbf{Real measurements} on the Mac and a \textbf{test kit} that measures the NVIDIA laptops and the Wi-Fi with PyTorch.
+\item A \textbf{live demonstration system}: three real processes train a small language model together with PyTorch's gloo all-reduce, a controller injects faults (a crash is a real process kill), and the trained agent heals the cluster; a terminal tool and a web page show it.
+\item A design for \textbf{cross-framework data-parallel QLoRA}: MLX on the Mac and PyTorch on the NVIDIA laptops, with an identical frozen base model on every machine.
+\end{itemize}
+
+\section{Objectives}
+\begin{enumerate}
+\item Build a simulator of three mixed laptops that injects crashes and slowdowns of random length. \textbf{Done.}
+\item Implement a per-machine detector that judges each machine against its own normal speed. \textbf{Done.}
+\item Build an agent that chooses its action in under one millisecond. \textbf{Done: 0.17~ms.}
+\item Split each batch by speed, within memory limits, while keeping the training result exact. \textbf{Done, with tests.}
+\item Show that the agent beats restart-on-any-problem and simple rules on goodput, over several random seeds, with zero human interventions. \textbf{Done in the simulator (Chapter~\ref{ch:results}).}
+\item Measure the real machines and calibrate the simulator. \textbf{Mac done; NVIDIA laptops and Wi-Fi pending.}
+\item Run the agent on real processes, then on the three real laptops. \textbf{In progress.}
+\end{enumerate}
+
+\section{Scope and Limitations}
+This phase targets data-parallel fine-tuning on three laptops. The agent is trained and evaluated in a simulator whose parameters come from our measurements where available; every unmeasured value is labelled as an assumption. Only the Mac has been measured so far: its 8~GB of memory cannot hold the 3B model without swapping (4.2 tokens/s), so the 1.5B model is our working size. Splitting the model itself across machines, silent data corruption and wide-area networks are future work.
+
+% ---------------------------------------------------------------- 2
+\chapter{Literature Survey}
+Table~\ref{tab:survey} surveys ten closely related papers on failure detection, self-healing training, goodput-aware scheduling and heterogeneous-GPU training.
+
+\begin{longtable}{p{2.6cm}p{2.8cm}p{3.6cm}p{4.6cm}}
+\caption{Literature survey of ten related papers}\label{tab:survey}\\
+\toprule
+Paper (venue) & Focus & Approach & Limitation for our setting\\
+\midrule
+GREYHOUND~\cite{greyhound} (ATC 2025) & Fail-slows in hybrid-parallel training & Detects and mitigates slow nodes at scale & No estimate of remaining slowdown; no wait-vs-act decision by goodput\\
+Minder~\cite{minder} (NSDI 2025) & Faulty-machine detection & Compares machines with each other & Assumes alike machines; fails on a mixed Mac + NVIDIA cluster\\
+ByteDance infrastructure~\cite{bytedance} (2025) & Production training infrastructure & Monitoring, diagnosis, automatic recovery & Large homogeneous clusters; heavy infrastructure\\
+Unicron~\cite{unicron} (2024) & Self-healing LLM training & Chooses recovery plans by cost & Large clusters of identical GPUs\\
+ReCycle~\cite{recycle} (SOSP 2024) & Resilient pipeline training & Adapts the pipeline when a node fails & Pipeline parallelism at scale\\
+Sailor~\cite{sailor} (SOSP 2025) & Dynamic, heterogeneous training & Re-plans when resources change & No fault diagnosis; not for small consumer clusters\\
+Pollux~\cite{pollux} (OSDI 2021) & Goodput-optimised scheduling & Co-adapts resources and settings & Not fault-aware\\
+QSync~\cite{qsync} (IPDPS 2024) & Hybrid-device synchronous training & Minimises quantisation across devices & Plan set once; no live reaction to faults\\
+Poplar~\cite{poplar} (AAAI 2025) & Heterogeneous GPU clusters & Scales training across unlike GPUs & Plan set once at the start\\
+Metis~\cite{metis} (ATC 2024) & Parallelism on heterogeneous GPUs & Searches the best plan offline & Offline plan; no fault handling\\
+\bottomrule
+\end{longtable}
+
+\textbf{Supporting work.} LoRA~\cite{lora} trains small low-rank adapters on a frozen model, and QLoRA~\cite{qlora} also stores the frozen model in 4 bits. MLX~\cite{mlx} supports distributed training between Apple devices. torchft~\cite{torchft} rebuilds PyTorch process groups when replicas join or leave, using gloo because it fails fast. DiLoCo~\cite{diloco,opendiloco} synchronises data-parallel workers every $H$ steps instead of every step, cutting communication by up to 500 times. The closest systems to our cross-framework goal are autonomous-grid~\cite{autonomousgrid}, which converts LoRA adapters between PEFT and MLX for a single trainer, and MacFleet~\cite{macfleet}, which synchronises gradients across Macs only. PPO~\cite{ppo} with invalid-action masking~\cite{masking} and its Stable-Baselines3 implementation~\cite{sb3} is our learning method.
+
+% ---------------------------------------------------------------- 3
+\chapter{Research Gaps}
+From the survey, five gaps remain open for small, mixed clusters.
+\begin{itemize}
+\item \textbf{Mixed-hardware detection:} detectors compare machines with each other~\cite{minder}, which fails when ``normal'' differs per machine.
+\item \textbf{Wait or act:} no work weighs waiting against acting using how long a slowdown has already lasted~\cite{greyhound,unicron}.
+\item \textbf{Live compensation:} heterogeneous planners are static~\cite{qsync,poplar,metis}; none switch a struggling machine to faster code and move work off it in reaction to a fault.
+\item \textbf{Small clusters:} recovery systems target big identical clusters~\cite{bytedance,unicron,recycle,sailor}, not three consumer laptops.
+\item \textbf{Cross-framework training:} adapter conversion between MLX and PyTorch exists~\cite{autonomousgrid}, but not Apple and NVIDIA machines both computing gradients in one synchronous job.
+\end{itemize}
+These gaps correspond to our claimed novelties (Table~\ref{tab:novelty}). They are stated ``to our knowledge'' because they rest on our own searches. Our prior-art search found runtime MLX$\leftrightarrow$PEFT adapter conversion in autonomous-grid~\cite{autonomousgrid}; we therefore no longer claim the format conversion itself, only joint gradient computation every step.
+
+\begin{table}[h]
+\centering
+\caption{Claimed novelties and closest existing work}\label{tab:novelty}
+\begin{tabular}{p{2.8cm}p{4.2cm}p{3.2cm}p{3.8cm}}
+\toprule
+Novelty & In plain words & Closest work & What they do not do\\
+\midrule
+N1: Wait or act? & Use how long a slowdown has lasted to decide whether to wait or act & GREYHOUND, Guard, CCL-D & Weigh wait vs.\ fix by goodput online\\
+N2: Compensate, don't evict & Switch a struggling machine to faster code and move work off it, in one decision & QSync, Poplar & Do it live in reaction to faults\\
+N10: Cross-framework data parallelism & A Mac (MLX) and NVIDIA laptops (PyTorch) compute gradients for one model every step & autonomous-grid, MacFleet, MLX distributed & Both vendors computing gradients in one synchronous job\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- 4
+\chapter{Dataset}
+This is a systems project, so its data is made of fault scenarios, the agent's own experience, measurements and a text corpus rather than labelled images. Table~\ref{tab:data} lists what is used.
+
+\begin{table}[h]
+\centering
+\caption{Data used in the project}\label{tab:data}
+\begin{tabular}{p{2.8cm}p{3.6cm}p{4.6cm}p{3cm}}
+\toprule
+Data & Source & Contents & Use\\
+\midrule
+Fault scenarios & Generated by \texttt{scenarios.py}; seeds $\geq$1000 for training, 500--505 for model selection, 0--29 for testing & Crashes (some transient), slowdowns with log-normal durations, gradual thermal ramps, network slowdowns, flapping; 4 difficulty levels & Train and test the agent\\
+Agent experience & Generated online during PPO training, about $10^6$ steps per run & Per step: 33 observed numbers, allowed actions, chosen action, reward & Train the policy\\
+Mac measurements & Measured on the M2 with our test kit & Tokens/s, step time, peak memory for 0.5B, 1.5B and 3B 4-bit models & Calibrate the simulator\\
+NVIDIA and Wi-Fi measurements & Test kit (\texttt{torch\_train.py}, \texttt{gloo\_test.py}, \texttt{net\_bench.py}) & Tokens/s, dedicated VRAM, all-reduce time for 20~MB, link speed & Calibration (pending)\\
+Tiny Shakespeare & char-rnn corpus~\cite{charrnn}, 1.1~MB & Plain text & Live demo training\\
+Fine-tuning corpus & To be chosen & Instruction text & 1.5B QLoRA run across laptops\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The agent's training data.} There is no fixed dataset: the agent creates its own data by playing rounds in the simulator. Each step produces one row (what it saw, what it did, its reward); PPO uses batches of these rows to update the network and then discards them. For transparency we export one complete round to a CSV file (\texttt{results/rl\_experience\_sample.csv}, 1000 rows). Table~\ref{tab:sample} shows the rows around a crash: the machine's last speed reading stays at its old value because a dead machine reports nothing new; only the heartbeat age grows, and when it passes 3~s the agent evicts the machine in the same step.
+
+\begin{table}[h]
+\centering
+\caption{Six consecutive rows of the agent's experience (realistic level, seed 3)}\label{tab:sample}
+\begin{tabular}{rlrrrll}
+\toprule
+Step & Hidden truth & Speed now & HB age (s) & Looks dead & Action & Reward\\
+\midrule
+688 & healthy & 0.929 & 0.00 & 0 & WAIT & 0.000\\
+689 & win-gpu-0 crashed & 1.000 & 0.16 & 0 & REBALANCE & $-0.926$\\
+690 & win-gpu-0 crashed & 1.000 & 1.66 & 0 & REBALANCE & $-0.618$\\
+691 & win-gpu-0 crashed & 1.000 & 2.66 & 0 & REBALANCE & $-0.618$\\
+692 & win-gpu-0 crashed & 1.000 & 3.66 & 1 & EVICT win-gpu-0 & $-1.902$\\
+693 & win-gpu-0 crashed & 1.000 & 6.90 & 0 & REBALANCE & $-0.050$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- 5
+\chapter{Proposed Work}
+
+\section{Overview}
+The system is a closed loop that runs at every training step (Figure~\ref{fig:loop}): measure each machine, turn the measurements into a fixed vector, mask actions that would change nothing, let the policy choose, and apply the action. There is no human in the loop; a person is alerted only if every machine is dead.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/agent_loop.png}
+\caption{The self-healing loop executed at every training step}\label{fig:loop}
+\end{figure}
+
+\section{Module 1: Batch Split and Exact Gradient Combination}
+\subsection{Proportional shares}
+Let the global batch contain $B$ examples and machine $i$ have measured speed $v_i$ and memory limit $m_i$. Its share is
+\begin{equation}
+s_i = \min\left(m_i, \left\lfloor \frac{B\, v_i}{\sum_j v_j} \right\rfloor\right), \qquad \sum_i s_i = B,
+\end{equation}
+where leftover examples after rounding go to the largest remainders (ties broken by a fixed machine order, so every machine computes the same split). With shares proportional to speed, all machines finish together:
+\begin{equation}
+T_{\text{step}} = \max_i \frac{s_i}{v_i} + t_{\text{comm}}.
+\end{equation}
+If a machine's share does not fit in memory at once, it uses \emph{gradient accumulation}: micro-batches of at most $m_i$ examples whose gradients are added. The result is identical; only time grows.
+
+\subsection{Weighted combine}
+If machine $i$ computes the mean gradient $g_i$ over its slice $S_i$, a plain average is wrong when shares differ. Weighting by the share of the batch,
+\begin{equation}
+g = \sum_i \frac{s_i}{B}\, g_i = \frac{1}{B}\sum_i \sum_{x \in S_i} \nabla \ell(x),
+\end{equation}
+gives exactly the full-batch gradient of one large computer. Each machine multiplies its gradient by $s_i/B$ and a sum all-reduce combines them. A unit test checks that accumulation over micro-batches equals the full-batch gradient within $10^{-6}$.
+
+\section{Module 2: Cluster Simulator and Fault Injection}
+The simulator (\texttt{simulator.py}, \texttt{scenarios.py}) advances one training step per tick. Each machine has a normal speed (the Mac at 0.34 of an NVIDIA laptop), a memory cap and a price. A fault schedule injects crashes (some come back after a log-normal time), slowdowns (some ramp up gradually like thermal throttling), network slowdowns on one machine or the whole Wi-Fi, and ``flapping''. The observation is noisy (5--15\% speed noise and occasional false spikes), a crash becomes visible only when the heartbeat is older than 3~s, and every action costs time (rebalance 0.5~s, compensate 2~s, evict 3~s, readmit 5~s, restart 30~s). Table~\ref{tab:levels} lists the four levels.
+
+\begin{table}[h]
+\centering
+\caption{Difficulty levels of the simulator}\label{tab:levels}
+\begin{tabular}{lp{11cm}}
+\toprule
+Level & One 1000-step round\\
+\midrule
+easy & 1 permanent crash, 2--3 slowdowns, exact measurements, no network cost\\
+realistic & 1--2 crashes (half transient), 3--5 heavy-tailed slowdowns, 1--2 network slowdowns, 5\% noise, Mac capped at 30\% of a batch\\
+hard & 2--3 crashes, 5--8 overlapping slowdowns, Wi-Fi-wide slowdowns, 10\% noise\\
+chaos & 3--5 crashes (some simultaneous), 8--14 slowdowns, 4--6 network faults, 15\% noise\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Goodput.} Let $U$ be the training progress that counts toward the final model (work rolled back by a restart or lost while frozen is excluded) and $T$ the wall-clock time; goodput is $G = U/T$. Results are reported as a percentage of the Oracle's goodput on the same scenario.
+
+\textbf{Oracle.} Because the simulator knows the future schedule, the Oracle evaluates every action by a short look-ahead rollout and picks the best. It is an upper bound in most levels; in the calibrated chaos level a learned policy can exceed it, because a short look-ahead is not optimal there.
+
+\textbf{Calibration.} \texttt{calibration.py} reads the test-kit results, converts tokens/s into batches/s for a 2048-token global batch, sets the all-reduce time from the gradient size and the link speed, and records for every number whether it was measured or assumed (\texttt{calibration.json}).
+
+\section{Module 3: Per-Machine Fault Detector}
+Because normal behaviour differs per machine, each machine is judged against its own normal speed $\mu_i$. A moving average smooths the noisy speed,
+\begin{equation}
+\bar{v}_{i,t} = \alpha\, v_{i,t} + (1-\alpha)\, \bar{v}_{i,t-1}, \qquad \alpha = 0.5,
+\end{equation}
+and a fail-slow is flagged when $\bar{v}_{i,t}/\mu_i < 0.85$ for two consecutive steps after a five-step warm-up. A fail-stop is flagged when the heartbeat is older than 3~s or the speed falls below a floor. The baseline is the machine's normal speed rather than a moving average, so the detector cannot ``get used to'' a long slowdown. The RL agent receives the same signals as features (smoothed and raw speed ratio, heartbeat age, steps spent slow).
+
+\section{Module 4: Decision Engine}
+\subsection{Action list}
+The only actions are \textsc{Wait}, \textsc{Rebalance}, and for each machine \textsc{Compensate}, \textsc{Evict} and \textsc{Readmit}: eleven in total. An action that would change nothing (for example readmitting a machine that was never evicted, or evicting the last machine) is masked out.
+
+\subsection{Reinforcement-learning policy}
+The policy is a multilayer perceptron with two hidden layers of 128 units, trained with Maskable PPO~\cite{ppo,masking} from \texttt{sb3-contrib}~\cite{sb3}. Its input is 33 numbers: 9 per machine (smoothed and raw speed ratio, heartbeat age, share, evicted, compensated, bandwidth, steps spent slow, presumed dead) and 6 for the cluster (share imbalance, active machines, steps since the last action, all-reduce time, slowest link, a readmit-ready flag). The reward of each step is
+\begin{equation}
+r_t = 0.1\left[\Delta U_t - \rho\, \Delta T_t\right],
+\end{equation}
+where $\Delta U_t$ is the progress made, $\Delta T_t$ the time used and $\rho$ the healthy cluster's progress rate. A perfect step earns 0; stalls, slow steps and action overheads earn less. Training samples difficulty levels at random, and the checkpoint kept is the one that scores best on six fixed validation scenarios.
+
+\subsection{Other decision engines (baselines)}
+The design stage proposed an imitation-trained decision model with an MPC fallback when it is less than 70\% sure. We implemented it (behavioural cloning on Oracle labels with one DAgger round, temperature calibration, and an MPC planner that scores each action by predicted seconds per batch) and kept it as a baseline, together with the MPC planner alone.
+
+\section{Module 5: Wait or Act (Novelty N1)}
+Many slowdowns pass by themselves, so acting at once can cost more than waiting. With elapsed slowdown duration $\tau$ and total duration $D$, the expected remaining duration is $\hat{R}(\tau) = \mathbb{E}[D-\tau \mid D>\tau]$; acting pays when
+\begin{equation}
+\Delta\, \hat{R}(\tau) > c_a + \Delta_a\, \hat{R}(\tau),
+\end{equation}
+with loss rate $\Delta$ while the fault lasts, residual loss $\Delta_a<\Delta$ after acting, and one-time cost $c_a$. The RL policy sees $\tau$ through the ``steps spent slow'' feature and learns this trade-off from heavy-tailed durations; the fixed rules ``wait 10 / 60 steps, then act'' are the baselines.
+
+\section{Module 6: Compensate, Don't Evict (Novelty N2)}
+A degraded machine can be evicted, rebalanced away from, or compensated: switched to a lighter, faster kernel (a 1.25$\times$ speed-up in the simulator) and rebalanced in one action. In a three-machine cluster, evicting one machine removes a third of the capacity, so keeping a partly working machine can pay.
+
+\section{Module 7: Cross-Framework Data Parallelism (Novelty N10)}
+\textbf{Parallelism choice.} The model fits on each machine, and our links are the slowest possible (Wi-Fi), so we use data parallelism. FSDP or tensor parallelism would split the model to save memory we do not need and would move about 2.3~GB per step over Wi-Fi instead of 20~MB. Pipeline parallelism is the natural next step only for a model that no laptop can hold (phase~2). For slow links, a ``sync every $H$ steps'' setting turns the same code into DiLoCo~\cite{diloco}.
+
+\textbf{One step} (Figure~\ref{fig:dp}): every machine loads the identical frozen 4-bit model (the NVIDIA side reads the Mac's MLX file through a small PyTorch layer, so the base weights match exactly); the global batch is dealt by shares; each machine computes the LoRA gradient on its slice; gradients are converted to one shared layout (MLX stores each adapter matrix transposed compared with PyTorch and names it differently); a gloo all-reduce sums the share-weighted gradients; and every machine runs the same AdamW code, so the copies stay identical, checked by a checksum.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/dp_step.png}
+\caption{One data-parallel step across MLX and PyTorch machines}\label{fig:dp}
+\end{figure}
+
+The LoRA settings are written out on both sides because the libraries' defaults differ (mlx-lm: scale 20 on all linear layers of the last 16 blocks; PEFT: $\alpha/r$ on two projections of every block). MLX's Adam also omits bias correction by default, which a single shared optimizer avoids.
+
+\section{Module 8: Live Demonstration System}
+To test the agent on real processes before the real laptops, we are building a live system (Figure~\ref{fig:demo}). Three node processes train a 0.83M-parameter character-level GPT on Tiny Shakespeare with gloo all-reduce. A FastAPI controller hosts the rendezvous store, grows the workload in random jumps (6 to 48 sequences per step), injects faults, turns live measurements into the agent's 33-number observation, and carries out its decisions. A crash is a real \texttt{SIGKILL}; survivors' collectives time out after 5~s; after an eviction the controller forms a new group (``epoch'') and one survivor broadcasts the model and optimizer state, and every node reports a checksum. In a spike test, survivors noticed a killed process within 5~s and rebuilt the group in about 20~ms. Because the three nodes share one Mac, hardware speed differences, slowdowns and slow links are emulated from the measured or published values in one configuration file; on the three real laptops nothing is emulated.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/demo_architecture.png}
+\caption{Architecture of the live demonstration system}\label{fig:demo}
+\end{figure}
+
+\section{Interfaces Between the Parts}
+The parts meet through fixed interfaces (Table~\ref{tab:interfaces}), so each can be tested on its own.
+
+\begin{table}[h]
+\centering
+\caption{Interfaces between the parts}\label{tab:interfaces}
+\begin{tabular}{p{4.6cm}p{9.6cm}}
+\toprule
+Interface & What it is\\
+\midrule
+\texttt{proportional\_shares(speeds, caps)} & Speed-proportional shares within memory caps\\
+\texttt{split\_counts(B, shares, members)} & Whole examples per machine; always sums to $B$\\
+\texttt{Observation} / \texttt{MachineObs} & Time, step, all-reduce constant; per machine: heartbeat age, normal and measured speed, share, evicted, compensated, bandwidth\\
+\texttt{policy.decide(observation)} & Every policy (RL, rules, MPC, Oracle) behind one call\\
+\texttt{build\_observation(state)} & Live measurements $\to$ the same \texttt{Observation} the agent was trained on\\
+\texttt{calibration.json} & Measured or assumed value for every speed and link, with its source\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Algorithm: One Step of the Agent}
+\begin{enumerate}
+\item Read each machine's latest step report and heartbeat; update its speed ratio against its own normal speed.
+\item Build the 33-number feature vector (with memory: smoothed speeds, steps spent slow, steps since the last action).
+\item Compute the action mask: keep \textsc{Wait} and every action that would change the cluster.
+\item Run the policy network on the features with the mask; take the most likely action (0.17~ms).
+\item Apply it: new shares for \textsc{Rebalance}/\textsc{Compensate}; a new group for \textsc{Evict}/\textsc{Readmit}.
+\item If every machine is dead, keep the last state and alert the team.
+\end{enumerate}
+
+% ---------------------------------------------------------------- 6
+\chapter{Experimental Setup and Hyperparameters}
+
+\section{Hardware and Software Setup}
+\begin{table}[h]
+\centering
+\caption{Technologies and libraries used}\label{tab:tech}
+\begin{tabular}{p{4cm}p{5cm}p{5cm}}
+\toprule
+Component & Tool / library & Notes\\
+\midrule
+Language & Python 3.13 & All modules\\
+Training on the Mac & Apple MLX 0.32.4, mlx-lm & M2, 8~GB unified memory\\
+Training on NVIDIA & PyTorch 2.14, CUDA, Transformers, PEFT, bitsandbytes & Windows laptops\\
+Communication & torch.distributed (gloo) & Mac, Windows, Linux\\
+Fine-tuning & LoRA / QLoRA & 4-bit frozen base\\
+RL & gymnasium, Stable-Baselines3, sb3-contrib (Maskable PPO) & CPU training\\
+Demo backend & FastAPI, uvicorn, websockets & Controller, REST, WebSocket\\
+Testing, versioning & pytest, git, GitHub & 162 tests (32 of them for the demo)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hyperparameters}
+\begin{table}[h]
+\centering
+\caption{Experimental setup and hyperparameters}\label{tab:hparams}
+\begin{tabular}{p{4.6cm}p{5cm}p{4.4cm}}
+\toprule
+Item & Value & Note\\
+\midrule
+PPO & $n_{\text{steps}}$ 1024, batch 512, 10 epochs, $\gamma$ 0.995, GAE $\lambda$ 0.95, clip 0.2, entropy 0.01 & sb3-contrib defaults adjusted\\
+Learning rate & $3\times10^{-4}$, linear decay to 0 & \\
+Network & MLP 128--128 & 33 inputs, 11 actions\\
+Training length & $10^6$ steps per run, 3 runs (seeds 0--2) & Keep-best on validation seeds 500--505\\
+Episode & 1000 steps & One simulated round\\
+Test set & 30 unseen scenarios per level & Seeds 0--29\\
+Detector & $\alpha=0.5$, threshold 0.85, confirm 2 steps & Per machine\\
+Crash signal & Heartbeat older than 3~s & Heartbeat every 0.5~s\\
+LoRA & rank 8, scale 20, dropout 0, last 16 blocks, all linear layers & Same on MLX and PyTorch\\
+Model & Qwen2.5-1.5B-Instruct, 4-bit & 3B swaps on the 8~GB Mac\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Baselines}
+\begin{itemize}
+\item \textbf{Do nothing:} never reacts.
+\item \textbf{Restart on crash:} restarts from the last checkpoint on any crash (common practice).
+\item \textbf{Act at once:} evicts dead machines and rebalances at the first sign of a slowdown.
+\item \textbf{Reactive (+readmit):} the strongest simple rule: evict dead machines, readmit healthy ones, rebalance when shares are off.
+\item \textbf{Wait 10 / Wait 60, then act:} fixed waiting rules for N1.
+\item \textbf{MPC only:} scores each action by predicted seconds per batch.
+\item \textbf{BC + DAgger hybrid:} the imitation-trained model with MPC fallback from the design stage.
+\item \textbf{Oracle:} knows the future schedule; upper bound.
+\end{itemize}
+
+\section{Metrics and Experiments}
+The main metric is goodput as a percentage of the Oracle on the same scenario, averaged over 30 test scenarios per level. We also report the worst scenario, the number of scenarios below 80\%, goodput per hour and decision time. The difference between the RL agent (averaged over its three training runs) and the best simple rule is reported with a paired bootstrap 95\% confidence interval over the same scenarios.
+
+\section{Testing Methodology}
+Every module has its own tests, written before the code: share split sums and ties, weighted-gradient equality, accumulation equivalence, simulator mechanics and realism (noise, heartbeats, overheads), detector timing, Oracle correctness, the RL environment and masks, calibration, and the demo's group logic (crash, stall, evict, reboot, readmit, stale messages). All 162 tests currently pass, 32 of them for the live demo. A fuzzing harness (\texttt{stress\_test.py}) feeds random and adversarial scenarios to every policy to find exploits; it found and we fixed a ``stall tick'' exploit in which a stalled step was cheaper than a healthy one.
+
+\section{Team Organisation and Work Plan}
+\begin{table}[h]
+\centering
+\caption{Ownership of the parts}\label{tab:team}
+\begin{tabular}{p{3.4cm}p{4cm}p{6.8cm}}
+\toprule
+Part & Owns & Main deliverables\\
+\midrule
+A: Research and agent & Literature, novelty, RL agent, cross-framework design & Prior-art search, calibration, RL training and benchmark, live demo, MLX/PyTorch test kit\\
+B: Simulator and testing & Simulated cluster and scoreboard & Simulator, scenarios, baselines, Oracle, stress tests, results tables\\
+C: Real hardware & Laptop measurements and next steps & NVIDIA and Wi-Fi measurements, three-laptop runs\\
+\bottomrule
+\end{tabular}
+\end{table}
+Working rules: test first, then code; nothing merges with a failing test; one git branch per feature.
+
+% ---------------------------------------------------------------- 7
+\chapter{Experimental Results}\label{ch:results}
+
+\section{Agent vs.\ Baselines in the Simulator}
+Table~\ref{tab:results} gives goodput as a percentage of the Oracle for every policy and level (uncalibrated simulator, 30 unseen scenarios each). Figure~\ref{fig:results} compares the RL agent with the best simple rule.
+
+\begin{table}[h]
+\centering
+\caption{Goodput as \% of the Oracle, mean of 30 test scenarios per level}\label{tab:results}
+\begin{tabular}{lrrrr}
+\toprule
+Policy & easy & realistic & hard & chaos\\
+\midrule
+Do nothing & 10.2 & 36.6 & 27.1 & 25.1\\
+Restart on crash & 75.5 & 70.2 & 68.5 & 33.1\\
+Act at once & 97.9 & 90.1 & 86.8 & 45.5\\
+Wait 10, then act & 97.2 & 91.3 & 89.0 & 46.2\\
+Wait 60, then act & 95.0 & 89.4 & 87.9 & 46.0\\
+Reactive (+readmit) & \textbf{97.9} & \textbf{95.3} & 92.9 & 83.3\\
+MPC only & 97.5 & 90.9 & 83.5 & 82.8\\
+BC + DAgger hybrid & 97.4 & 91.7 & 83.5 & 83.5\\
+\textbf{RL agent (mean of 3 runs)} & 97.1 & 94.7 & \textbf{96.1} & \textbf{95.5}\\
+Oracle & 100.0 & 100.0 & 100.0 & 100.0\\
+\midrule
+RL $-$ best rule (95\% CI) & $-0.8$ $[-1.0,-0.6]$ & $-0.5$ $[-2.0,+1.2]$ & $+3.3$ $[+1.5,+5.3]$ & $+12.2$ $[+8.6,+16.2]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/results_v2.png}
+\caption{RL agent vs.\ the best simple rule by difficulty level}\label{fig:results}
+\end{figure}
+
+\textbf{Findings.}
+\begin{itemize}
+\item Under mild faults the agent ties the best simple rule (within one point). Under heavy faults it is clearly better: $+3.3$ points at hard and $+12.2$ in chaos, both with confidence intervals above zero.
+\item Restarting on every crash keeps only 33--76\% of the achievable goodput; doing nothing keeps 10--37\%.
+\item Waiting 10 steps before acting beats acting at once by 0.7 to 2.2 points at the realistic, hard and chaos levels, and waiting 60 steps is worse at easy and realistic: the best fixed delay depends on the fault mix. Both trail the reactive rule and the agent, which also bring recovered machines back.
+\item Worst single scenario for the RL agent: 70--76\% of the Oracle at realistic, hard and chaos; decision time 0.17~ms.
+\item An earlier single-seed run (v1) looked better than it was; repeating with three seeds and confidence intervals (v2) corrected that, which is why all claims above use three runs.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/crash_replay.png}
+\caption{Replay of one chaos-level test round: training progress of the agent, the best simple rule, doing nothing and the Oracle (``perfect player'')}\label{fig:replay}
+\end{figure}
+
+\section{Calibrated Simulator: What the Real Numbers Change}
+With the Mac's measured speed and an assumed 5~MB/s Wi-Fi, the 20~MB of LoRA gradients per step take about 4~s, longer than the compute. One NVIDIA laptop alone is then faster than all three together, and the Oracle evicts the Mac and one NVIDIA laptop. The simple rules, which never shrink the group, drop to 33--76\% of the Oracle; the MPC planner, which predicts step times, stays at 90--112\%. An agent retrained on these numbers reaches 98.0\% (realistic) and 96.8\% (hard), $+3.3$ and $+6.4$ points over MPC, but only 53.7\% at the easy level, where it never learned to evict a healthy machine to save network time. We trace this to its network-time input being in absolute seconds; normalising it by step time is the next fix. The NVIDIA speed (2.92$\times$ the Mac) and the Wi-Fi speed are assumptions until the test kit runs on the Windows laptops.
+
+\section{Real Measurements}
+\begin{table}[h]
+\centering
+\caption{Measured QLoRA training on the Mac M2 (8~GB), MLX 0.32.4, batch 1 $\times$ 256 tokens}\label{tab:mac}
+\begin{tabular}{lrrrl}
+\toprule
+Model (4-bit) & Tokens/s & Step time (s) & Peak memory (GB) & Note\\
+\midrule
+Qwen2.5-0.5B & 873.6 & 0.29 & 1.30 & \\
+Qwen2.5-1.5B & 108.9 & 2.35 & 2.30 & Working size\\
+Qwen2.5-3B & 4.2 & 61.6 & 3.33 & Swaps to disk\\
+\bottomrule
+\end{tabular}
+\end{table}
+The test kit for the NVIDIA laptops (PyTorch route) is complete and was checked on the Mac: the gloo test averaged 20~MB between two processes correctly, and the QLoRA script trained a 0.5B model with falling loss.
+
+\section{Progress Achieved}
+\begin{table}[h]
+\centering
+\caption{Current status of the project}\label{tab:status}
+\begin{tabular}{p{9cm}l}
+\toprule
+Item & Status\\
+\midrule
+Problem framing, literature survey, novelty search & Done\\
+Simulator with 4 levels, noise, heartbeats, Oracle & Done\\
+Per-machine detector, MPC planner, BC + DAgger hybrid & Done\\
+RL agent (Maskable PPO), 3 runs, benchmark with CIs & Done\\
+Mac measurements and calibration & Done\\
+Test kit for NVIDIA laptops and Wi-Fi (PyTorch, gloo) & Done; runs pending\\
+Live demo: model, share split, sourced config, group logic, agent adapter & Done (with tests)\\
+Live demo: node process, controller server, CLI, web page & In progress\\
+Cross-framework MLX + PyTorch training & Designed; next\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Risks and Fallbacks}
+\begin{table}[h]
+\centering
+\caption{Risks and fallback plans}\label{tab:risks}
+\begin{tabular}{p{6cm}p{8.2cm}}
+\toprule
+Risk & Plan B\\
+\midrule
+Wi-Fi too slow for three laptops to beat one & Measure it; use DiLoCo (sync every $H$ steps); the agent can shrink the group\\
+Agent trained in simulation fails on real measurements (sim-to-real) & The live demo tests this first; fix features (relative network time), retrain on calibrated numbers; the simple rule remains a safe fallback\\
+gloo on Windows is labelled ``prototype'' by PyTorch & Tested by \texttt{gloo\_test.py}; fallback: our own exchange over ZeroMQ\\
+The Mac cannot fit 3B & Use 1.5B on all three (measured)\\
+MLX and PyTorch differ in hidden details & Explicit LoRA settings, identical base file, one shared optimizer, checksums\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- 8
+\chapter{Conclusion and Future Work}
+\section{Conclusion}
+We built and evaluated a self-healing manager for a small, mismatched GPU cluster. Its main parts are a per-machine view of ``normal'', exact speed-proportional batch splitting, a calibrated simulator with an Oracle, and a reinforcement-learning policy that decides in 0.17~ms. In simulation the agent matches the best fixed rule when faults are mild and beats it by 3 to 12 points when they are heavy, with confidence intervals above zero. Real measurements show that on a slow network the decisive question becomes when to shrink the group, which the next training run will target. The remaining work is to measure the NVIDIA laptops and Wi-Fi, finish the live demonstration, and run real cross-framework training on the three laptops.
+
+\section{Future Work}
+\begin{enumerate}
+\item \textbf{Measure the NVIDIA laptops and Wi-Fi} with the test kit, then recalibrate and retrain.
+\item \textbf{Fix two agent issues} found in our own analysis: express network time relative to step time, and charge a small cost for a rebalance that changes nothing (the agent presses it on 71\% of steps because it is free in the simulator).
+\item \textbf{Finish and run the live demonstration}, first on one Mac, then on the three laptops with physical faults (closing a lid, unplugging, heavy background load).
+\item \textbf{Cross-framework QLoRA} with MLX on the Mac and PyTorch on NVIDIA, and DiLoCo for slow links.
+\item \textbf{Phase 2:} pipeline parallelism for a model no single laptop can hold, with the agent moving layers when a machine dies.
+\end{enumerate}
+
+% ---------------------------------------------------------------- references
+\begin{thebibliography}{99}
+\bibitem{llama3} A. Grattafiori et al., ``The Llama 3 Herd of Models,'' Meta, arXiv:2407.21783, 2024.
+\bibitem{greyhound} ``GREYHOUND: Hunting Fail-Slows in Hybrid-Parallel Training at Scale,'' in \emph{USENIX ATC}, 2025.
+\bibitem{minder} ``Minder: Faulty Machine Detection for Large-scale Distributed Model Training,'' in \emph{USENIX NSDI}, 2025.
+\bibitem{bytedance} ``Robust LLM Training Infrastructure at ByteDance,'' 2025.
+\bibitem{unicron} ``Unicron: Economizing Self-Healing LLM Training at Scale,'' 2024.
+\bibitem{recycle} ``ReCycle: Resilient Training of Large DNNs using Pipeline Adaptation,'' in \emph{ACM SOSP}, 2024.
+\bibitem{sailor} ``Sailor: Automating Distributed Training over Dynamic, Heterogeneous, and Geo-distributed Clusters,'' in \emph{ACM SOSP}, 2025.
+\bibitem{pollux} A. Qiao et al., ``Pollux: Co-adaptive Cluster Scheduling for Goodput-Optimized Deep Learning,'' in \emph{USENIX OSDI}, 2021.
+\bibitem{qsync} ``QSync: Quantization-Minimized Synchronous Distributed Training Across Hybrid Devices,'' in \emph{IEEE IPDPS}, 2024.
+\bibitem{poplar} ``Poplar: Efficient Scaling of Distributed DNN Training on Heterogeneous GPU Clusters,'' in \emph{AAAI}, 2025.
+\bibitem{metis} ``Metis: Fast Automatic Distributed Training on Heterogeneous GPUs,'' in \emph{USENIX ATC}, 2024.
+\bibitem{mlx} Apple ml-explore, ``MLX and mlx-lm,'' open-source software, \url{https://github.com/ml-explore}.
+\bibitem{lora} E. J. Hu et al., ``LoRA: Low-Rank Adaptation of Large Language Models,'' in \emph{ICLR}, 2022.
+\bibitem{qlora} T. Dettmers, A. Pagnoni, A. Holtzman and L. Zettlemoyer, ``QLoRA: Efficient Finetuning of Quantized LLMs,'' in \emph{NeurIPS}, 2023.
+\bibitem{pytorchddp} S. Li et al., ``PyTorch Distributed: Experiences on Accelerating Data Parallel Training,'' \emph{Proc. VLDB Endowment}, vol. 13, 2020.
+\bibitem{ppo} J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, ``Proximal Policy Optimization Algorithms,'' arXiv:1707.06347, 2017.
+\bibitem{masking} S. Huang and S. Onta\~n\'on, ``A Closer Look at Invalid Action Masking in Policy Gradient Algorithms,'' arXiv:2006.14171, 2020.
+\bibitem{sb3} A. Raffin et al., ``Stable-Baselines3: Reliable Reinforcement Learning Implementations,'' \emph{JMLR}, vol. 22, 2021.
+\bibitem{diloco} A. Douillard et al., ``DiLoCo: Distributed Low-Communication Training of Language Models,'' arXiv:2311.08105, 2023.
+\bibitem{opendiloco} S. Jaghouar, J. M. Ong and J. Hagemann, ``OpenDiLoCo: An Open-Source Framework for Globally Distributed Low-Communication Training,'' arXiv:2407.07852, 2024.
+\bibitem{torchft} Meta PyTorch, ``torchft: fault-tolerant training,'' \url{https://github.com/meta-pytorch/torchft}.
+\bibitem{autonomousgrid} autonomous-ai, ``autonomous-grid,'' \url{https://github.com/autonomous-ai/autonomous-grid}.
+\bibitem{macfleet} V. Reddimasu, ``MacFleet,'' \url{https://github.com/vikranthreddimasu/MacFleet}.
+\bibitem{charrnn} A. Karpathy, ``char-rnn: Tiny Shakespeare dataset,'' \url{https://github.com/karpathy/char-rnn}.
+\end{thebibliography}
+
+\end{document}

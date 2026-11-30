@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>render</title>
+<style>
+  html, body { margin: 0; overflow: hidden; }
+  #stage { position: relative; width: var(--w); height: var(--h); overflow: hidden;
+           background: linear-gradient(#7fb3d5, #a8cce0); font-family: "Helvetica Neue", Arial, sans-serif; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #layer { position: absolute; inset: 0; pointer-events: none; }
+  .label { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+  .label .plate { background: rgba(20, 24, 31, 0.88); color: #fff; padding: calc(var(--u) * 0.45) calc(var(--u) * 0.8);
+                  border-radius: calc(var(--u) * 0.5); font-size: calc(var(--u) * 1.05); font-weight: 600; white-space: nowrap; }
+  .label .leader { width: 1.5px; background: rgba(255, 255, 255, 0.85); }
+  .label.year .plate { background: rgba(20, 24, 31, 0.7); font-size: calc(var(--u) * 0.9); }
+  .label.small .plate { background: none; color: #dfe6f2; font-size: calc(var(--u) * 0.95); padding: 0; }
+  .label.small .leader { display: none; }
+  .label.row { transform: translate(-50%, -50%); }
+  .label.row .leader { display: none; }
+  .label.row.right { transform: translate(-100%, -50%); }
+  .label.good .plate { background: rgba(23, 110, 66, 0.92); }
+  .label.bad .plate { background: rgba(160, 40, 34, 0.92); }
+  .label.note .plate { background: rgba(255, 255, 255, 0.9); color: #1b2140; font-weight: 500; }
+  .card { position: absolute; color: #fff; text-align: center; }
+  .card .big { font-weight: 800; letter-spacing: 0.02em; text-shadow: 0 2px 12px rgba(0,0,0,0.35); }
+  .job { background: rgba(20, 24, 31, 0.86); border-radius: calc(var(--u) * 0.6); padding: calc(var(--u) * 0.7) calc(var(--u) * 1.1);
+         font-size: calc(var(--u) * 1.3); font-weight: 600; margin: calc(var(--u) * 0.4) 0; text-align: left; }
+  #cap { position: absolute; left: 8%; right: 8%; bottom: calc(var(--u) * 1.2); text-align: center; color: #fff;
+         font-size: calc(var(--u) * 1.15); font-weight: 500; text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 2px #000; }
+  #clock { position: absolute; right: calc(var(--u) * 1.2); top: calc(var(--u) * 1.0); display: flex; align-items: center; gap: calc(var(--u) * 0.5);
+           color: #fff; font-size: calc(var(--u) * 0.85); font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+  #clock i { width: calc(var(--u) * 0.9); height: calc(var(--u) * 0.9); border-radius: 50%; background: #5b8cff; display: block; }
+  #draft { position: absolute; left: calc(var(--u) * 1.0); top: calc(var(--u) * 0.9); color: rgba(255,255,255,0.85);
+           font-size: calc(var(--u) * 0.8); font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+  table.lanes { border-collapse: collapse; font-size: calc(var(--u) * 1.05); }
+  table.lanes td { padding: calc(var(--u) * 0.35) calc(var(--u) * 0.7); }
+</style></head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div id="layer"></div>
+  <div id="clock"><i id="dot"></i>clock</div><div id="draft"></div><div id="cap"></div></div>
+<script type="module" src="./main.js"></script>
+</body></html>

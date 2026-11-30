@@ -1,0 +1,66 @@
+This graphics card can perform around thirty-five trillion floating-point operations every second.
+That's thirty-five trillion calculations. Every second.
+But here's the interesting part.
+Real AI training rarely gets anywhere near that number.
+To understand why, let's start with something much smaller than a GPU.
+
+A tiny quartz crystal.
+When electricity is applied, it vibrates at an incredibly stable frequency.
+A circuit called a phase-locked loop uses that reference to generate much faster clock signals.
+On the R T X thirty ninety, the advertised boost clock is around one point seven billion cycles per second.
+That's the heartbeat coordinating billions of operations inside the chip.
+
+Inside the chip are twenty-eight point three billion transistors.
+Think of them as microscopic electronic switches.
+Connect these switches together and you get logic gates. Combine those gates and you can build circuits that perform arithmetic.
+So when a computer calculates five plus three, electrical signals travel through these circuits to produce:
+One. Zero. Zero. Zero.
+Eight.
+That's the foundation of every calculation happening inside your processor.
+
+Now imagine performing that operation millions of times.
+A CPU has a relatively small number of powerful cores, designed to handle many different kinds of tasks.
+A GPU takes a different approach.
+It uses thousands of processing cores to perform similar operations in parallel.
+The R T X thirty ninety has ten thousand four hundred and ninety-six CUDA cores, organised into eighty-two streaming multiprocessors.
+And that's why GPUs are so effective at the matrix multiplications behind neural networks.
+
+Here's the connection.
+An artificial neuron takes inputs, multiplies them by weights, and adds the results.
+That's essentially a collection of multiply-add operations.
+Stack thousands of neurons together and you get matrix multiplication.
+Modern AI models repeat these operations on enormous amounts of data.
+But there's a catch.
+The processor can only calculate when the data actually reaches it.
+
+The R T X thirty ninety has twenty-four gigabytes of G D D R six X memory, with a theoretical peak bandwidth of nine hundred and thirty-six gigabytes per second.
+That sounds enormous.
+Yet moving data can still take longer than doing the actual mathematics.
+This is the difference between being memory-bound and compute-bound.
+Adding two huge lists of numbers moves lots of data for very little computation.
+Matrix multiplication reuses the same numbers again and again, making much better use of the GPU.
+The secret is simple: move less data and reuse more of it.
+
+And there's another problem.
+GPUs don't always run at their advertised clock speeds.
+As temperature and power limits change, the chip adjusts its own clock.
+Now connect multiple GPUs.
+They need to communicate and synchronise. Every machine has to keep up with the others.
+One slow, overheated, or crashed GPU can hold back the entire training run.
+And identical GPUs don't behave identically. One sits in a hotter spot, one shares a slower link, and any of them can crash.
+
+This is the problem we're tackling with Scooby. Self-Correcting Orchestrator Optimizing Batch Yield.
+It's designed around two agents. The first one is built. The second comes next.
+First, the recovery agent.
+It monitors every GPU against its own normal performance. If a GPU slows down or crashes, it decides whether to wait, move work away, or temporarily remove that GPU and bring it back later.
+It's trained using reinforcement learning. In our simulations, it beat simple fixed rules when faults were frequent, and roughly tied them when things were calm.
+In one live test on a Mac, we deliberately overloaded a GPU during real training. With the agent, training kept seventy-eight percent of its speed. Without it, fifty-four.
+It isn't perfect yet. A planner that can see into the future still beats it in the heaviest chaos.
+Second, the kernel agent, which we're building next.
+It will work on the code running inside the GPU, finding memory-limited operations and generating more efficient kernels.
+And every optimisation will be checked against the original implementation, so the results stay correct.
+Today, parts of our simulator still rely on guessed numbers. So next, we're rebuilding it from real GPU measurements, including clock speeds, temperatures, and performance, so Scooby learns from actual hardware behaviour.
+
+Because the real challenge isn't how fast a chip can calculate.
+It's how close we can get to that speed in the real world.
+Scooby. Making every GPU count.

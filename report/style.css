@@ -1,0 +1,16 @@
+@page { size: A4; margin: 22mm 20mm; }
+body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; line-height: 1.45; color: #111; max-width: none; margin: 0; }
+h1 { font-size: 20pt; margin-top: 0; page-break-before: always; border-bottom: 1px solid #999; padding-bottom: 4pt; }
+h2 { font-size: 14pt; margin-top: 16pt; } h3 { font-size: 12pt; }
+table { border-collapse: collapse; margin: 8pt auto; font-size: 9.5pt; width: 100%; page-break-inside: avoid; }
+th, td { border-top: 1px solid #bbb; border-bottom: 1px solid #bbb; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+th { border-top: 1.5px solid #333; }
+caption { caption-side: top; font-size: 9.5pt; font-style: italic; margin-bottom: 3pt; }
+figure { text-align: center; margin: 10pt 0; page-break-inside: avoid; }
+figure img { max-width: 100%; } figcaption { font-size: 9.5pt; font-style: italic; }
+code { font-family: Menlo, monospace; font-size: 9pt; }
+math[display=block] { margin: 6pt 0; }
+#title-block-header { display: none; }
+.titlepage { text-align: center; padding-top: 60pt; }
+a { color: #1a4fa0; text-decoration: none; }
+nav#TOC ul { list-style: none; padding-left: 14pt; }

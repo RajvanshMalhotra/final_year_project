@@ -1,0 +1,46 @@
+HOW TO READ THE TAGS
+[tone]        how this part should sound, until the next tone tag
+[pause 0.3s]  a short silence
+*word*        lean on this word
+Pace: brisk and curious, like showing a friend something cool. Target under 2 minutes.
+The spoken words are identical to narration.txt.
+
+------------------------------------------------------------
+
+[punchy, confident] This graphics card promises *thirty-five point six trillion* calculations a second. [pause 0.3s] [knowing] Real programs get *far less*. [pause 0.2s] [curious] Let's see why, with one tiny sum. [pause 0.2s] [playful] Five plus three.
+
+[pause 0.4s]
+
+[clear, teaching] Inside a chip there are no digits, only switches called *transistors*. [pause 0.2s] On is one. [pause 0.1s] Off is zero. [pause 0.2s] Five is zero one zero one. [pause 0.1s] Three is zero zero one one.
+
+[pause 0.4s]
+
+[friendly] An adder adds them like you do on paper, column by column, *carrying the one*. [pause 0.2s] Each column is just a few logic gates.
+
+[pause 0.4s]
+
+[suspense] But carries take time to travel. [pause 0.2s] For a moment the wires read [staccato] six, [pause 0.15s] then four, [pause 0.15s] then zero, [pause 0.2s] [relieved] before they settle on *eight*. [pause 0.3s] [clear] So the chip uses a *clock*. [pause 0.2s] A quartz crystal's steady vibration, multiplied up to *one point seven billion* beats a second. [pause 0.2s] Registers only grab the answer *on a beat*, so nobody reads a half-finished result. [pause 0.2s] [strong] That's *synchronization*.
+
+[pause 0.5s]
+
+[energetic, building] Now scale it up. [pause 0.2s] This GPU has *ten thousand four hundred and ninety-six* lanes, grouped into eighty-two workshops. [pause 0.2s] Lanes work in teams of thirty-two, all doing the *same step* on different numbers.
+
+[pause 0.4s]
+
+[confident] Every beat, each lane can multiply *and* add. [pause 0.2s] [quick] Lanes, times two, times the clock. [pause 0.2s] [big] *Thirty-five point six trillion*. [pause 0.2s] [knowing] That's the *theory*.
+
+[pause 0.5s]
+
+[serious, clear] Reality is slower, for three reasons. [pause 0.3s] First, *memory*. [pause 0.2s] For every byte memory delivers, the GPU could do about *thirty-eight* calculations. [pause 0.2s] [amazed] Add two lists of a million numbers, and the adders sit idle more than *ninety-nine percent* of the time, [pause 0.1s] waiting for data.
+
+[pause 0.4s]
+
+[clear] Second, *heat*. [pause 0.2s] The clock isn't fixed. [pause 0.2s] As the chip warms up, or hits its three hundred and fifty watt limit, it *slows its own beat*.
+
+[pause 0.4s]
+
+[clear] Third, *teamwork*. [pause 0.2s] GPUs training together share results over links far slower than their own memory, [pause 0.1s] and every step waits for the *slowest*.
+
+[pause 0.5s]
+
+[warm, slower, closing] So the theoretical number is a *ceiling*. [pause 0.3s] Every lane busy, every beat, never waiting. [pause 0.3s] [soft, confident] Real speed is how close you get.

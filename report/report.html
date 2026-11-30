@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Rajvansh Malhotra" />
+  <meta name="author" content="Abhisek Kumar Sah" />
+  <meta name="author" content="Sachin Kumar" />
+  <title>Autonomous GPU Cluster Optimization</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="style.css" />
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Autonomous GPU Cluster Optimization</h1>
+<p class="author">Rajvansh Malhotra</p>
+<p class="author">Abhisek Kumar Sah</p>
+<p class="author">Sachin Kumar</p>
+<p class="date">Mid-semester report, October 2026</p>
+</header>
+
+<div class="titlepage">
+<p><span>DEPARTMENT OF COMPUTER ENGINEERING</span><br />
+<span><strong>AUTONOMOUS GPU CLUSTER OPTIMIZATION</strong></span><br />
+Bachelor of Technology<br />
+in<br />
+Computer Engineering<br />
+Submitted by<br />
+RAJVANSH MALHOTRA (123302005)<br />
+ABHISEK KUMAR SAH (123102044)<br />
+SACHIN KUMAR (123102066)<br />
+Group No.: CO-45<br />
+Project Mentor<br />
+Dr. Shweta Sharma<br />
+NATIONAL INSTITUTE OF TECHNOLOGY KURUKSHETRA<br />
+Kurukshetra 136119, India</p>
+</div>
+<h1 class="unnumbered" id="undertaking">Undertaking</h1>
+<p>We, the undersigned, declare that the project report entitled <em>Autonomous GPU Cluster Optimization</em> submitted to the Department of Computer Engineering, National Institute of Technology Kurukshetra, in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Engineering, is our own work carried out under the guidance of Dr. Shweta Sharma. The work has not been submitted elsewhere for any other degree or diploma. Wherever the work of others has been used, it has been duly acknowledged and cited.</p>
+<table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Rajvansh Malhotra (123302005)</td>
+<td style="text-align: left;">Signature:</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Abhisek Kumar Sah (123102044)</td>
+<td style="text-align: left;">Signature:</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sachin Kumar (123102066)</td>
+<td style="text-align: left;">Signature:</td>
+</tr>
+</tbody>
+</table>
+<h1 class="unnumbered" id="certificate">Certificate</h1>
+<p>This is to certify that the project report entitled “Autonomous GPU Cluster Optimization”, submitted by the students of Group CO-45, namely Rajvansh Malhotra (123302005), Abhisek Kumar Sah (123102044) and Sachin Kumar (123102066), in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Engineering at the National Institute of Technology, Kurukshetra, during the academic year 2026–27, is an authentic record of bona fide work carried out by them under my supervision and guidance. To the best of my knowledge, the work has not been submitted elsewhere for the award of any other degree or diploma.</p>
+<p>Date:<br />
+Place: Kurukshetra</p>
+<p>Dr. Shweta Sharma<br />
+Project Supervisor / Guide<br />
+Department of Computer Engineering<br />
+NIT Kurukshetra</p>
+<h1 class="unnumbered" id="acknowledgements">Acknowledgements</h1>
+<p>We are thankful to our project mentor, Dr. Shweta Sharma, for her constant support, guidance and patience throughout the duration of this work. Her continuous feedback shaped the quality of this project.</p>
+<p>We also acknowledge that our department offered academic support, which enabled us to understand advanced concepts in distributed systems and machine learning more effectively.</p>
+<p>Lastly, we extend our heartfelt thanks to our families and friends for their constant motivation and unconditional support, which helped us stay focused and complete this project.</p>
+<h1 class="unnumbered" id="preface">Preface</h1>
+<p>This report describes <em>Autonomous GPU Cluster Optimization</em>: a self-healing agent that keeps AI model training running on a small cluster of mismatched computers, specifically one Apple Mac (M2, 8 GB) and two NVIDIA-GPU Windows laptops. When one machine crashes, slows down or loses network speed, the agent decides on its own whether to wait, rebalance the work, switch the machine to a lighter mode, remove it, or bring it back, without human help and without changing the training result.</p>
+<p>Large technology companies train on thousands of identical accelerators and build custom infrastructure to handle failures. Students, researchers and small labs often have only a few unlike machines. On such clusters one overheating laptop slows every other machine, and restarting from the last checkpoint throws away work and often does not fix the slow machine. This project treats crashes, slowdowns and network problems as one problem: the effective speeds of the machines have changed, so the work must be redistributed or the group must change.</p>
+<p>Since the design stage, the project has moved from plan to working software. A calibrated simulator, a reinforcement-learning agent trained in it, a benchmark against eight other policies, real measurements on the Mac, a test kit for the NVIDIA laptops and the core of a live multi-process demonstration now exist. This mid-semester report therefore presents measured results from the simulator, the real measurements we have, and the status of each remaining part. The report follows the standard order: introduction, literature survey, research gaps, dataset, proposed work, experimental setup and hyperparameters, experimental results, and conclusion with future work.</p>
+<h1 class="unnumbered" id="abstract">Abstract</h1>
+<p>When several computers train one AI model together, a single faulty machine wastes everyone’s time. Every synchronous training step waits for the slowest participant, a crashed machine freezes the all-reduce in which gradients are combined, and mismatched hardware makes “normal” behaviour different for every machine. Meta reported 419 unexpected interruptions in 54 days while training Llama 3 [1].</p>
+<p>We present a self-healing manager for a three-laptop cluster (one Apple M2 Mac, two NVIDIA laptops). At every training step it reads per-machine measurements (speed relative to the machine’s own normal speed, heartbeat age, share of the batch, network speed) and chooses one of eleven actions: wait, rebalance, or compensate, evict or readmit a specific machine. The decision policy is a small neural network trained with reinforcement learning (Maskable PPO) in a simulator whose fault durations follow published production data and whose machine speeds are calibrated from our own measurements. Work is split in proportion to speed and gradients are weighted by each machine’s share, so the training result equals that of one large computer.</p>
+<p>In the simulator, over 30 unseen test scenarios per difficulty level and three independent training runs, the agent ties the best fixed rule under mild faults (97.1% vs. 97.9% of an all-knowing Oracle) and beats it under heavy faults: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.3</mn></mrow><annotation encoding="application/x-tex">+3.3</annotation></semantics></math> points at the hard level (95% CI <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>+</mo><mn>1.5</mn><mo>,</mo><mo>+</mo><mn>5.3</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[+1.5,+5.3]</annotation></semantics></math>) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>12.2</mn></mrow><annotation encoding="application/x-tex">+12.2</annotation></semantics></math> points in chaos (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>+</mo><mn>8.6</mn><mo>,</mo><mo>+</mo><mn>16.2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[+8.6,+16.2]</annotation></semantics></math>), at 0.17 ms per decision. Real measurements on the Mac (108.9 tokens/s for QLoRA on Qwen2.5-1.5B; the 3B model swaps on 8 GB) show that over 5 MB/s Wi-Fi the 20 MB of gradients per step dominate, so deciding <em>when to shrink the group</em> becomes the key decision. We also describe the planned cross-framework training (MLX on the Mac, PyTorch on NVIDIA, gloo all-reduce) and a live demonstration in which three real processes train together while the trained agent heals the cluster.</p>
+<p><strong>Keywords:</strong> Distributed Training, Data Parallelism, Fail-Slow Detection, Self-Healing Systems, Heterogeneous GPUs, Goodput, Reinforcement Learning, PPO, QLoRA, MLX, PyTorch.</p>
+<section class="toc"><h1 class="unnumbered">Contents</h1><nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#undertaking">Undertaking</a></li>
+<li><a href="#certificate">Certificate</a></li>
+<li><a href="#acknowledgements">Acknowledgements</a></li>
+<li><a href="#preface">Preface</a></li>
+<li><a href="#abstract">Abstract</a></li>
+<li><a href="#introduction"><span class="toc-section-number">1</span> Introduction</a>
+<ul>
+<li><a href="#statistics-and-motivation"><span class="toc-section-number">1.1</span> Statistics and Motivation</a></li>
+<li><a href="#problem-with-existing-work"><span class="toc-section-number">1.2</span> Problem with Existing Work</a></li>
+<li><a href="#our-work"><span class="toc-section-number">1.3</span> Our Work</a></li>
+<li><a href="#objectives"><span class="toc-section-number">1.4</span> Objectives</a></li>
+<li><a href="#scope-and-limitations"><span class="toc-section-number">1.5</span> Scope and Limitations</a></li>
+</ul></li>
+<li><a href="#literature-survey"><span class="toc-section-number">2</span> Literature Survey</a></li>
+<li><a href="#research-gaps"><span class="toc-section-number">3</span> Research Gaps</a></li>
+<li><a href="#dataset"><span class="toc-section-number">4</span> Dataset</a></li>
+<li><a href="#proposed-work"><span class="toc-section-number">5</span> Proposed Work</a>
+<ul>
+<li><a href="#overview"><span class="toc-section-number">5.1</span> Overview</a></li>
+<li><a href="#module-1-batch-split-and-exact-gradient-combination"><span class="toc-section-number">5.2</span> Module 1: Batch Split and Exact Gradient Combination</a></li>
+<li><a href="#module-2-cluster-simulator-and-fault-injection"><span class="toc-section-number">5.3</span> Module 2: Cluster Simulator and Fault Injection</a></li>
+<li><a href="#module-3-per-machine-fault-detector"><span class="toc-section-number">5.4</span> Module 3: Per-Machine Fault Detector</a></li>
+<li><a href="#module-4-decision-engine"><span class="toc-section-number">5.5</span> Module 4: Decision Engine</a></li>
+<li><a href="#module-5-wait-or-act-novelty-n1"><span class="toc-section-number">5.6</span> Module 5: Wait or Act (Novelty N1)</a></li>
+<li><a href="#module-6-compensate-dont-evict-novelty-n2"><span class="toc-section-number">5.7</span> Module 6: Compensate, Don’t Evict (Novelty N2)</a></li>
+<li><a href="#module-7-cross-framework-data-parallelism-novelty-n10"><span class="toc-section-number">5.8</span> Module 7: Cross-Framework Data Parallelism (Novelty N10)</a></li>
+<li><a href="#module-8-live-demonstration-system"><span class="toc-section-number">5.9</span> Module 8: Live Demonstration System</a></li>
+<li><a href="#interfaces-between-the-parts"><span class="toc-section-number">5.10</span> Interfaces Between the Parts</a></li>
+<li><a href="#algorithm-one-step-of-the-agent"><span class="toc-section-number">5.11</span> Algorithm: One Step of the Agent</a></li>
+</ul></li>
+<li><a href="#experimental-setup-and-hyperparameters"><span class="toc-section-number">6</span> Experimental Setup and Hyperparameters</a>
+<ul>
+<li><a href="#hardware-and-software-setup"><span class="toc-section-number">6.1</span> Hardware and Software Setup</a></li>
+<li><a href="#hyperparameters"><span class="toc-section-number">6.2</span> Hyperparameters</a></li>
+<li><a href="#baselines"><span class="toc-section-number">6.3</span> Baselines</a></li>
+<li><a href="#metrics-and-experiments"><span class="toc-section-number">6.4</span> Metrics and Experiments</a></li>
+<li><a href="#testing-methodology"><span class="toc-section-number">6.5</span> Testing Methodology</a></li>
+<li><a href="#team-organisation-and-work-plan"><span class="toc-section-number">6.6</span> Team Organisation and Work Plan</a></li>
+</ul></li>
+<li><a href="#ch:results"><span class="toc-section-number">7</span> Experimental Results</a>
+<ul>
+<li><a href="#agent-vs.-baselines-in-the-simulator"><span class="toc-section-number">7.1</span> Agent vs. Baselines in the Simulator</a></li>
+<li><a href="#calibrated-simulator-what-the-real-numbers-change"><span class="toc-section-number">7.2</span> Calibrated Simulator: What the Real Numbers Change</a></li>
+<li><a href="#real-measurements"><span class="toc-section-number">7.3</span> Real Measurements</a></li>
+<li><a href="#progress-achieved"><span class="toc-section-number">7.4</span> Progress Achieved</a></li>
+<li><a href="#risks-and-fallbacks"><span class="toc-section-number">7.5</span> Risks and Fallbacks</a></li>
+</ul></li>
+<li><a href="#conclusion-and-future-work"><span class="toc-section-number">8</span> Conclusion and Future Work</a>
+<ul>
+<li><a href="#conclusion"><span class="toc-section-number">8.1</span> Conclusion</a></li>
+<li><a href="#future-work"><span class="toc-section-number">8.2</span> Future Work</a></li>
+</ul></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav></section>
+<h1 data-number="1" id="introduction"><span class="header-section-number">1</span> Introduction</h1>
+<h2 data-number="1.1" id="statistics-and-motivation"><span class="header-section-number">1.1</span> Statistics and Motivation</h2>
+<ul>
+<li><p>Training on several computers is only as fast as its slowest member: every synchronous step waits for all machines, and a crashed machine freezes the all-reduce step in which gradients are combined [15].</p></li>
+<li><p>Failures at scale are routine. Meta reported 419 unexpected interruptions in 54 days while training Llama 3 [1].</p></li>
+<li><p>Two fault types matter: <em>fail-stop</em> (the machine crashes) and <em>fail-slow</em> (it keeps running, slowly, because of heat, low battery or memory swapping). In production, fail-slows last from under a minute to about ten hours [2].</p></li>
+</ul>
+<h2 data-number="1.2" id="problem-with-existing-work"><span class="header-section-number">1.2</span> Problem with Existing Work</h2>
+<ul>
+<li><p>Fault-tolerance systems [2, 3, 4, 5, 6, 7] target large clusters of identical accelerators; detectors such as Minder compare machines with each other, which fails when a healthy Mac is legitimately slower than a healthy NVIDIA laptop.</p></li>
+<li><p>Heterogeneous-GPU planners [9, 10, 11] fix the plan once at the start and do not react to faults while training runs.</p></li>
+<li><p>The usual remedy, restarting from the last checkpoint, discards recent work and often does not cure a slow machine.</p></li>
+<li><p>To our knowledge, no published system trains one model with Apple MLX and NVIDIA PyTorch machines both computing gradients every step [12, 22, 23].</p></li>
+</ul>
+<h2 data-number="1.3" id="our-work"><span class="header-section-number">1.3</span> Our Work</h2>
+<ul>
+<li><p>A <strong>calibrated simulator</strong> of the three-laptop cluster with four difficulty levels, measurement noise, heartbeat-based crash detection, action costs and an Oracle upper bound.</p></li>
+<li><p>A <strong>reinforcement-learning agent</strong> (Maskable PPO) that maps 33 per-machine and cluster measurements to one of 11 actions, benchmarked against eight other policies with confidence intervals.</p></li>
+<li><p><strong>Real measurements</strong> on the Mac and a <strong>test kit</strong> that measures the NVIDIA laptops and the Wi-Fi with PyTorch.</p></li>
+<li><p>A <strong>live demonstration system</strong>: three real processes train a small language model together with PyTorch’s gloo all-reduce, a controller injects faults (a crash is a real process kill), and the trained agent heals the cluster; a terminal tool and a web page show it.</p></li>
+<li><p>A design for <strong>cross-framework data-parallel QLoRA</strong>: MLX on the Mac and PyTorch on the NVIDIA laptops, with an identical frozen base model on every machine.</p></li>
+</ul>
+<h2 data-number="1.4" id="objectives"><span class="header-section-number">1.4</span> Objectives</h2>
+<ol>
+<li><p>Build a simulator of three mixed laptops that injects crashes and slowdowns of random length. <strong>Done.</strong></p></li>
+<li><p>Implement a per-machine detector that judges each machine against its own normal speed. <strong>Done.</strong></p></li>
+<li><p>Build an agent that chooses its action in under one millisecond. <strong>Done: 0.17 ms.</strong></p></li>
+<li><p>Split each batch by speed, within memory limits, while keeping the training result exact. <strong>Done, with tests.</strong></p></li>
+<li><p>Show that the agent beats restart-on-any-problem and simple rules on goodput, over several random seeds, with zero human interventions. <strong>Done in the simulator (Chapter <a href="#ch:results" data-reference-type="ref" data-reference="ch:results">7</a>).</strong></p></li>
+<li><p>Measure the real machines and calibrate the simulator. <strong>Mac done; NVIDIA laptops and Wi-Fi pending.</strong></p></li>
+<li><p>Run the agent on real processes, then on the three real laptops. <strong>In progress.</strong></p></li>
+</ol>
+<h2 data-number="1.5" id="scope-and-limitations"><span class="header-section-number">1.5</span> Scope and Limitations</h2>
+<p>This phase targets data-parallel fine-tuning on three laptops. The agent is trained and evaluated in a simulator whose parameters come from our measurements where available; every unmeasured value is labelled as an assumption. Only the Mac has been measured so far: its 8 GB of memory cannot hold the 3B model without swapping (4.2 tokens/s), so the 1.5B model is our working size. Splitting the model itself across machines, silent data corruption and wide-area networks are future work.</p>
+<h1 data-number="2" id="literature-survey"><span class="header-section-number">2</span> Literature Survey</h1>
+<p>Table <a href="#tab:survey" data-reference-type="ref" data-reference="tab:survey">2.1</a> surveys ten closely related papers on failure detection, self-healing training, goodput-aware scheduling and heterogeneous-GPU training.</p>
+<div id="tab:survey">
+<table>
+<caption>Literature survey of ten related papers</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Paper (venue)</th>
+<th style="text-align: left;">Focus</th>
+<th style="text-align: left;">Approach</th>
+<th style="text-align: left;">Limitation for our setting</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">GREYHOUND [2] (ATC 2025)</td>
+<td style="text-align: left;">Fail-slows in hybrid-parallel training</td>
+<td style="text-align: left;">Detects and mitigates slow nodes at scale</td>
+<td style="text-align: left;">No estimate of remaining slowdown; no wait-vs-act decision by goodput</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Minder [3] (NSDI 2025)</td>
+<td style="text-align: left;">Faulty-machine detection</td>
+<td style="text-align: left;">Compares machines with each other</td>
+<td style="text-align: left;">Assumes alike machines; fails on a mixed Mac + NVIDIA cluster</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ByteDance infrastructure [4] (2025)</td>
+<td style="text-align: left;">Production training infrastructure</td>
+<td style="text-align: left;">Monitoring, diagnosis, automatic recovery</td>
+<td style="text-align: left;">Large homogeneous clusters; heavy infrastructure</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Unicron [5] (2024)</td>
+<td style="text-align: left;">Self-healing LLM training</td>
+<td style="text-align: left;">Chooses recovery plans by cost</td>
+<td style="text-align: left;">Large clusters of identical GPUs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ReCycle [6] (SOSP 2024)</td>
+<td style="text-align: left;">Resilient pipeline training</td>
+<td style="text-align: left;">Adapts the pipeline when a node fails</td>
+<td style="text-align: left;">Pipeline parallelism at scale</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sailor [7] (SOSP 2025)</td>
+<td style="text-align: left;">Dynamic, heterogeneous training</td>
+<td style="text-align: left;">Re-plans when resources change</td>
+<td style="text-align: left;">No fault diagnosis; not for small consumer clusters</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pollux [8] (OSDI 2021)</td>
+<td style="text-align: left;">Goodput-optimised scheduling</td>
+<td style="text-align: left;">Co-adapts resources and settings</td>
+<td style="text-align: left;">Not fault-aware</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">QSync [9] (IPDPS 2024)</td>
+<td style="text-align: left;">Hybrid-device synchronous training</td>
+<td style="text-align: left;">Minimises quantisation across devices</td>
+<td style="text-align: left;">Plan set once; no live reaction to faults</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Poplar [10] (AAAI 2025)</td>
+<td style="text-align: left;">Heterogeneous GPU clusters</td>
+<td style="text-align: left;">Scales training across unlike GPUs</td>
+<td style="text-align: left;">Plan set once at the start</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Metis [11] (ATC 2024)</td>
+<td style="text-align: left;">Parallelism on heterogeneous GPUs</td>
+<td style="text-align: left;">Searches the best plan offline</td>
+<td style="text-align: left;">Offline plan; no fault handling</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Supporting work.</strong> LoRA [13] trains small low-rank adapters on a frozen model, and QLoRA [14] also stores the frozen model in 4 bits. MLX [12] supports distributed training between Apple devices. torchft [21] rebuilds PyTorch process groups when replicas join or leave, using gloo because it fails fast. DiLoCo [19, 20] synchronises data-parallel workers every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> steps instead of every step, cutting communication by up to 500 times. The closest systems to our cross-framework goal are autonomous-grid [22], which converts LoRA adapters between PEFT and MLX for a single trainer, and MacFleet [23], which synchronises gradients across Macs only. PPO [16] with invalid-action masking [17] and its Stable-Baselines3 implementation [18] is our learning method.</p>
+<h1 data-number="3" id="research-gaps"><span class="header-section-number">3</span> Research Gaps</h1>
+<p>From the survey, five gaps remain open for small, mixed clusters.</p>
+<ul>
+<li><p><strong>Mixed-hardware detection:</strong> detectors compare machines with each other [3], which fails when “normal” differs per machine.</p></li>
+<li><p><strong>Wait or act:</strong> no work weighs waiting against acting using how long a slowdown has already lasted [2, 5].</p></li>
+<li><p><strong>Live compensation:</strong> heterogeneous planners are static [9, 10, 11]; none switch a struggling machine to faster code and move work off it in reaction to a fault.</p></li>
+<li><p><strong>Small clusters:</strong> recovery systems target big identical clusters [4, 5, 6, 7], not three consumer laptops.</p></li>
+<li><p><strong>Cross-framework training:</strong> adapter conversion between MLX and PyTorch exists [22], but not Apple and NVIDIA machines both computing gradients in one synchronous job.</p></li>
+</ul>
+<p>These gaps correspond to our claimed novelties (Table <a href="#tab:novelty" data-reference-type="ref" data-reference="tab:novelty">3.1</a>). They are stated “to our knowledge” because they rest on our own searches. Our prior-art search found runtime MLX<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math>PEFT adapter conversion in autonomous-grid [22]; we therefore no longer claim the format conversion itself, only joint gradient computation every step.</p>
+<div id="tab:novelty">
+<table>
+<caption>Claimed novelties and closest existing work</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Novelty</th>
+<th style="text-align: left;">In plain words</th>
+<th style="text-align: left;">Closest work</th>
+<th style="text-align: left;">What they do not do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">N1: Wait or act?</td>
+<td style="text-align: left;">Use how long a slowdown has lasted to decide whether to wait or act</td>
+<td style="text-align: left;">GREYHOUND, Guard, CCL-D</td>
+<td style="text-align: left;">Weigh wait vs. fix by goodput online</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">N2: Compensate, don’t evict</td>
+<td style="text-align: left;">Switch a struggling machine to faster code and move work off it, in one decision</td>
+<td style="text-align: left;">QSync, Poplar</td>
+<td style="text-align: left;">Do it live in reaction to faults</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">N10: Cross-framework data parallelism</td>
+<td style="text-align: left;">A Mac (MLX) and NVIDIA laptops (PyTorch) compute gradients for one model every step</td>
+<td style="text-align: left;">autonomous-grid, MacFleet, MLX distributed</td>
+<td style="text-align: left;">Both vendors computing gradients in one synchronous job</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1 data-number="4" id="dataset"><span class="header-section-number">4</span> Dataset</h1>
+<p>This is a systems project, so its data is made of fault scenarios, the agent’s own experience, measurements and a text corpus rather than labelled images. Table <a href="#tab:data" data-reference-type="ref" data-reference="tab:data">4.1</a> lists what is used.</p>
+<div id="tab:data">
+<table>
+<caption>Data used in the project</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Data</th>
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">Contents</th>
+<th style="text-align: left;">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fault scenarios</td>
+<td style="text-align: left;">Generated by <code>scenarios.py</code>; seeds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≥</mo><annotation encoding="application/x-tex">\geq</annotation></semantics></math>1000 for training, 500–505 for model selection, 0–29 for testing</td>
+<td style="text-align: left;">Crashes (some transient), slowdowns with log-normal durations, gradual thermal ramps, network slowdowns, flapping; 4 difficulty levels</td>
+<td style="text-align: left;">Train and test the agent</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Agent experience</td>
+<td style="text-align: left;">Generated online during PPO training, about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math> steps per run</td>
+<td style="text-align: left;">Per step: 33 observed numbers, allowed actions, chosen action, reward</td>
+<td style="text-align: left;">Train the policy</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mac measurements</td>
+<td style="text-align: left;">Measured on the M2 with our test kit</td>
+<td style="text-align: left;">Tokens/s, step time, peak memory for 0.5B, 1.5B and 3B 4-bit models</td>
+<td style="text-align: left;">Calibrate the simulator</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NVIDIA and Wi-Fi measurements</td>
+<td style="text-align: left;">Test kit (<code>torch_train.py</code>, <code>gloo_test.py</code>, <code>net_bench.py</code>)</td>
+<td style="text-align: left;">Tokens/s, dedicated VRAM, all-reduce time for 20 MB, link speed</td>
+<td style="text-align: left;">Calibration (pending)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tiny Shakespeare</td>
+<td style="text-align: left;">char-rnn corpus [24], 1.1 MB</td>
+<td style="text-align: left;">Plain text</td>
+<td style="text-align: left;">Live demo training</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fine-tuning corpus</td>
+<td style="text-align: left;">To be chosen</td>
+<td style="text-align: left;">Instruction text</td>
+<td style="text-align: left;">1.5B QLoRA run across laptops</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>The agent’s training data.</strong> There is no fixed dataset: the agent creates its own data by playing rounds in the simulator. Each step produces one row (what it saw, what it did, its reward); PPO uses batches of these rows to update the network and then discards them. For transparency we export one complete round to a CSV file (<code>results/rl_experience_sample.csv</code>, 1000 rows). Table <a href="#tab:sample" data-reference-type="ref" data-reference="tab:sample">4.2</a> shows the rows around a crash: the machine’s last speed reading stays at its old value because a dead machine reports nothing new; only the heartbeat age grows, and when it passes 3 s the agent evicts the machine in the same step.</p>
+<div id="tab:sample">
+<table>
+<caption>Six consecutive rows of the agent’s experience (realistic level, seed 3)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Step</th>
+<th style="text-align: left;">Hidden truth</th>
+<th style="text-align: right;">Speed now</th>
+<th style="text-align: right;">HB age (s)</th>
+<th style="text-align: right;">Looks dead</th>
+<th style="text-align: left;">Action</th>
+<th style="text-align: left;">Reward</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">688</td>
+<td style="text-align: left;">healthy</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">WAIT</td>
+<td style="text-align: left;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">689</td>
+<td style="text-align: left;">win-gpu-0 crashed</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">REBALANCE</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.926</mn></mrow><annotation encoding="application/x-tex">-0.926</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">690</td>
+<td style="text-align: left;">win-gpu-0 crashed</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.66</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">REBALANCE</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.618</mn></mrow><annotation encoding="application/x-tex">-0.618</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">691</td>
+<td style="text-align: left;">win-gpu-0 crashed</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">2.66</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">REBALANCE</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.618</mn></mrow><annotation encoding="application/x-tex">-0.618</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">692</td>
+<td style="text-align: left;">win-gpu-0 crashed</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">3.66</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">EVICT win-gpu-0</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1.902</mn></mrow><annotation encoding="application/x-tex">-1.902</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">693</td>
+<td style="text-align: left;">win-gpu-0 crashed</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">6.90</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">REBALANCE</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.050</mn></mrow><annotation encoding="application/x-tex">-0.050</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1 data-number="5" id="proposed-work"><span class="header-section-number">5</span> Proposed Work</h1>
+<h2 data-number="5.1" id="overview"><span class="header-section-number">5.1</span> Overview</h2>
+<p>The system is a closed loop that runs at every training step (Figure <a href="#fig:loop" data-reference-type="ref" data-reference="fig:loop">5.1</a>): measure each machine, turn the measurements into a fixed vector, mask actions that would change nothing, let the policy choose, and apply the action. There is no human in the loop; a person is alerted only if every machine is dead.</p>
+<figure>
+<img src="figures/agent_loop.png" id="fig:loop" alt="The self-healing loop executed at every training step" /><figcaption aria-hidden="true">The self-healing loop executed at every training step</figcaption>
+</figure>
+<h2 data-number="5.2" id="module-1-batch-split-and-exact-gradient-combination"><span class="header-section-number">5.2</span> Module 1: Batch Split and Exact Gradient Combination</h2>
+<h3 data-number="5.2.1" id="proportional-shares"><span class="header-section-number">5.2.1</span> Proportional shares</h3>
+<p>Let the global batch contain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> examples and machine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> have measured speed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math> and memory limit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>. Its share is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>,</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mrow><mi>B</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>v</mi><mi>j</mi></msub></mrow></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mi>B</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">s_i = \min\left(m_i, \left\lfloor \frac{B\, v_i}{\sum_j v_j} \right\rfloor\right), \qquad \sum_i s_i = B,</annotation></semantics></math> where leftover examples after rounding go to the largest remainders (ties broken by a fixed machine order, so every machine computes the same split). With shares proportional to speed, all machines finish together: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">step</mtext></msub><mo>=</mo><munder><mo>max</mo><mi>i</mi></munder><mfrac><msub><mi>s</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub></mfrac><mo>+</mo><msub><mi>t</mi><mtext mathvariant="normal">comm</mtext></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">T_{\text{step}} = \max_i \frac{s_i}{v_i} + t_{\text{comm}}.</annotation></semantics></math> If a machine’s share does not fit in memory at once, it uses <em>gradient accumulation</em>: micro-batches of at most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math> examples whose gradients are added. The result is identical; only time grows.</p>
+<h3 data-number="5.2.2" id="weighted-combine"><span class="header-section-number">5.2.2</span> Weighted combine</h3>
+<p>If machine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> computes the mean gradient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>i</mi></msub><annotation encoding="application/x-tex">g_i</annotation></semantics></math> over its slice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>, a plain average is wrong when shares differ. Weighting by the share of the batch, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><msub><mi>s</mi><mi>i</mi></msub><mi>B</mi></mfrac><mspace width="0.167em"></mspace><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><msub><mi>S</mi><mi>i</mi></msub></mrow></munder><mi>∇</mi><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">g = \sum_i \frac{s_i}{B}\, g_i = \frac{1}{B}\sum_i \sum_{x \in S_i} \nabla \ell(x),</annotation></semantics></math> gives exactly the full-batch gradient of one large computer. Each machine multiplies its gradient by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">s_i/B</annotation></semantics></math> and a sum all-reduce combines them. A unit test checks that accumulation over micro-batches equals the full-batch gradient within <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>.</p>
+<h2 data-number="5.3" id="module-2-cluster-simulator-and-fault-injection"><span class="header-section-number">5.3</span> Module 2: Cluster Simulator and Fault Injection</h2>
+<p>The simulator (<code>simulator.py</code>, <code>scenarios.py</code>) advances one training step per tick. Each machine has a normal speed (the Mac at 0.34 of an NVIDIA laptop), a memory cap and a price. A fault schedule injects crashes (some come back after a log-normal time), slowdowns (some ramp up gradually like thermal throttling), network slowdowns on one machine or the whole Wi-Fi, and “flapping”. The observation is noisy (5–15% speed noise and occasional false spikes), a crash becomes visible only when the heartbeat is older than 3 s, and every action costs time (rebalance 0.5 s, compensate 2 s, evict 3 s, readmit 5 s, restart 30 s). Table <a href="#tab:levels" data-reference-type="ref" data-reference="tab:levels">5.1</a> lists the four levels.</p>
+<div id="tab:levels">
+<table>
+<caption>Difficulty levels of the simulator</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Level</th>
+<th style="text-align: left;">One 1000-step round</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">easy</td>
+<td style="text-align: left;">1 permanent crash, 2–3 slowdowns, exact measurements, no network cost</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">realistic</td>
+<td style="text-align: left;">1–2 crashes (half transient), 3–5 heavy-tailed slowdowns, 1–2 network slowdowns, 5% noise, Mac capped at 30% of a batch</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">hard</td>
+<td style="text-align: left;">2–3 crashes, 5–8 overlapping slowdowns, Wi-Fi-wide slowdowns, 10% noise</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">chaos</td>
+<td style="text-align: left;">3–5 crashes (some simultaneous), 8–14 slowdowns, 4–6 network faults, 15% noise</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Goodput.</strong> Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> be the training progress that counts toward the final model (work rolled back by a restart or lost while frozen is excluded) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> the wall-clock time; goodput is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mi>U</mi><mi>/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">G = U/T</annotation></semantics></math>. Results are reported as a percentage of the Oracle’s goodput on the same scenario.</p>
+<p><strong>Oracle.</strong> Because the simulator knows the future schedule, the Oracle evaluates every action by a short look-ahead rollout and picks the best. It is an upper bound in most levels; in the calibrated chaos level a learned policy can exceed it, because a short look-ahead is not optimal there.</p>
+<p><strong>Calibration.</strong> <code>calibration.py</code> reads the test-kit results, converts tokens/s into batches/s for a 2048-token global batch, sets the all-reduce time from the gradient size and the link speed, and records for every number whether it was measured or assumed (<code>calibration.json</code>).</p>
+<h2 data-number="5.4" id="module-3-per-machine-fault-detector"><span class="header-section-number">5.4</span> Module 3: Per-Machine Fault Detector</h2>
+<p>Because normal behaviour differs per machine, each machine is judged against its own normal speed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mu_i</annotation></semantics></math>. A moving average smooths the noisy speed, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>v</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mi>α</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>v</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>α</mi><mo>=</mo><mn>0.5</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">\bar{v}_{i,t} = \alpha\, v_{i,t} + (1-\alpha)\, \bar{v}_{i,t-1}, \qquad \alpha = 0.5,</annotation></semantics></math> and a fail-slow is flagged when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>v</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mi>/</mi><msub><mi>μ</mi><mi>i</mi></msub><mo>&lt;</mo><mn>0.85</mn></mrow><annotation encoding="application/x-tex">\bar{v}_{i,t}/\mu_i &lt; 0.85</annotation></semantics></math> for two consecutive steps after a five-step warm-up. A fail-stop is flagged when the heartbeat is older than 3 s or the speed falls below a floor. The baseline is the machine’s normal speed rather than a moving average, so the detector cannot “get used to” a long slowdown. The RL agent receives the same signals as features (smoothed and raw speed ratio, heartbeat age, steps spent slow).</p>
+<h2 data-number="5.5" id="module-4-decision-engine"><span class="header-section-number">5.5</span> Module 4: Decision Engine</h2>
+<h3 data-number="5.5.1" id="action-list"><span class="header-section-number">5.5.1</span> Action list</h3>
+<p>The only actions are <span class="smallcaps">Wait</span>, <span class="smallcaps">Rebalance</span>, and for each machine <span class="smallcaps">Compensate</span>, <span class="smallcaps">Evict</span> and <span class="smallcaps">Readmit</span>: eleven in total. An action that would change nothing (for example readmitting a machine that was never evicted, or evicting the last machine) is masked out.</p>
+<h3 data-number="5.5.2" id="reinforcement-learning-policy"><span class="header-section-number">5.5.2</span> Reinforcement-learning policy</h3>
+<p>The policy is a multilayer perceptron with two hidden layers of 128 units, trained with Maskable PPO [16, 17] from <code>sb3-contrib</code> [18]. Its input is 33 numbers: 9 per machine (smoothed and raw speed ratio, heartbeat age, share, evicted, compensated, bandwidth, steps spent slow, presumed dead) and 6 for the cluster (share imbalance, active machines, steps since the last action, all-reduce time, slowest link, a readmit-ready flag). The reward of each step is <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><mn>0.1</mn><mrow><mo stretchy="true" form="prefix">[</mo><mi>Δ</mi><msub><mi>U</mi><mi>t</mi></msub><mo>−</mo><mi>ρ</mi><mspace width="0.167em"></mspace><mi>Δ</mi><msub><mi>T</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">r_t = 0.1\left[\Delta U_t - \rho\, \Delta T_t\right],</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>U</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\Delta U_t</annotation></semantics></math> is the progress made, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>T</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\Delta T_t</annotation></semantics></math> the time used and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> the healthy cluster’s progress rate. A perfect step earns 0; stalls, slow steps and action overheads earn less. Training samples difficulty levels at random, and the checkpoint kept is the one that scores best on six fixed validation scenarios.</p>
+<h3 data-number="5.5.3" id="other-decision-engines-baselines"><span class="header-section-number">5.5.3</span> Other decision engines (baselines)</h3>
+<p>The design stage proposed an imitation-trained decision model with an MPC fallback when it is less than 70% sure. We implemented it (behavioural cloning on Oracle labels with one DAgger round, temperature calibration, and an MPC planner that scores each action by predicted seconds per batch) and kept it as a baseline, together with the MPC planner alone.</p>
+<h2 data-number="5.6" id="module-5-wait-or-act-novelty-n1"><span class="header-section-number">5.6</span> Module 5: Wait or Act (Novelty N1)</h2>
+<p>Many slowdowns pass by themselves, so acting at once can cost more than waiting. With elapsed slowdown duration <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> and total duration <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>, the expected remaining duration is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle mathvariant="double-struck"><mi>𝔼</mi></mstyle><mo stretchy="false" form="prefix">[</mo><mi>D</mi><mo>−</mo><mi>τ</mi><mo>∣</mo><mi>D</mi><mo>&gt;</mo><mi>τ</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\hat{R}(\tau) = \mathbb{E}[D-\tau \mid D&gt;\tau]</annotation></semantics></math>; acting pays when <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mspace width="0.167em"></mspace><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><msub><mi>c</mi><mi>a</mi></msub><mo>+</mo><msub><mi>Δ</mi><mi>a</mi></msub><mspace width="0.167em"></mspace><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\Delta\, \hat{R}(\tau) &gt; c_a + \Delta_a\, \hat{R}(\tau),</annotation></semantics></math> with loss rate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> while the fault lasts, residual loss <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Δ</mi><mi>a</mi></msub><mo>&lt;</mo><mi>Δ</mi></mrow><annotation encoding="application/x-tex">\Delta_a&lt;\Delta</annotation></semantics></math> after acting, and one-time cost <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>a</mi></msub><annotation encoding="application/x-tex">c_a</annotation></semantics></math>. The RL policy sees <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> through the “steps spent slow” feature and learns this trade-off from heavy-tailed durations; the fixed rules “wait 10 / 60 steps, then act” are the baselines.</p>
+<h2 data-number="5.7" id="module-6-compensate-dont-evict-novelty-n2"><span class="header-section-number">5.7</span> Module 6: Compensate, Don’t Evict (Novelty N2)</h2>
+<p>A degraded machine can be evicted, rebalanced away from, or compensated: switched to a lighter, faster kernel (a 1.25<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> speed-up in the simulator) and rebalanced in one action. In a three-machine cluster, evicting one machine removes a third of the capacity, so keeping a partly working machine can pay.</p>
+<h2 data-number="5.8" id="module-7-cross-framework-data-parallelism-novelty-n10"><span class="header-section-number">5.8</span> Module 7: Cross-Framework Data Parallelism (Novelty N10)</h2>
+<p><strong>Parallelism choice.</strong> The model fits on each machine, and our links are the slowest possible (Wi-Fi), so we use data parallelism. FSDP or tensor parallelism would split the model to save memory we do not need and would move about 2.3 GB per step over Wi-Fi instead of 20 MB. Pipeline parallelism is the natural next step only for a model that no laptop can hold (phase 2). For slow links, a “sync every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> steps” setting turns the same code into DiLoCo [19].</p>
+<p><strong>One step</strong> (Figure <a href="#fig:dp" data-reference-type="ref" data-reference="fig:dp">5.2</a>): every machine loads the identical frozen 4-bit model (the NVIDIA side reads the Mac’s MLX file through a small PyTorch layer, so the base weights match exactly); the global batch is dealt by shares; each machine computes the LoRA gradient on its slice; gradients are converted to one shared layout (MLX stores each adapter matrix transposed compared with PyTorch and names it differently); a gloo all-reduce sums the share-weighted gradients; and every machine runs the same AdamW code, so the copies stay identical, checked by a checksum.</p>
+<figure>
+<img src="figures/dp_step.png" id="fig:dp" alt="One data-parallel step across MLX and PyTorch machines" /><figcaption aria-hidden="true">One data-parallel step across MLX and PyTorch machines</figcaption>
+</figure>
+<p>The LoRA settings are written out on both sides because the libraries’ defaults differ (mlx-lm: scale 20 on all linear layers of the last 16 blocks; PEFT: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">\alpha/r</annotation></semantics></math> on two projections of every block). MLX’s Adam also omits bias correction by default, which a single shared optimizer avoids.</p>
+<h2 data-number="5.9" id="module-8-live-demonstration-system"><span class="header-section-number">5.9</span> Module 8: Live Demonstration System</h2>
+<p>To test the agent on real processes before the real laptops, we are building a live system (Figure <a href="#fig:demo" data-reference-type="ref" data-reference="fig:demo">5.3</a>). Three node processes train a 0.83M-parameter character-level GPT on Tiny Shakespeare with gloo all-reduce. A FastAPI controller hosts the rendezvous store, grows the workload in random jumps (6 to 48 sequences per step), injects faults, turns live measurements into the agent’s 33-number observation, and carries out its decisions. A crash is a real <code>SIGKILL</code>; survivors’ collectives time out after 5 s; after an eviction the controller forms a new group (“epoch”) and one survivor broadcasts the model and optimizer state, and every node reports a checksum. In a spike test, survivors noticed a killed process within 5 s and rebuilt the group in about 20 ms. Because the three nodes share one Mac, hardware speed differences, slowdowns and slow links are emulated from the measured or published values in one configuration file; on the three real laptops nothing is emulated.</p>
+<figure>
+<img src="figures/demo_architecture.png" id="fig:demo" alt="Architecture of the live demonstration system" /><figcaption aria-hidden="true">Architecture of the live demonstration system</figcaption>
+</figure>
+<h2 data-number="5.10" id="interfaces-between-the-parts"><span class="header-section-number">5.10</span> Interfaces Between the Parts</h2>
+<p>The parts meet through fixed interfaces (Table <a href="#tab:interfaces" data-reference-type="ref" data-reference="tab:interfaces">5.2</a>), so each can be tested on its own.</p>
+<div id="tab:interfaces">
+<table>
+<caption>Interfaces between the parts</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Interface</th>
+<th style="text-align: left;">What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>proportional_shares(speeds, caps)</code></td>
+<td style="text-align: left;">Speed-proportional shares within memory caps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>split_counts(B, shares, members)</code></td>
+<td style="text-align: left;">Whole examples per machine; always sums to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Observation</code> / <code>MachineObs</code></td>
+<td style="text-align: left;">Time, step, all-reduce constant; per machine: heartbeat age, normal and measured speed, share, evicted, compensated, bandwidth</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>policy.decide(observation)</code></td>
+<td style="text-align: left;">Every policy (RL, rules, MPC, Oracle) behind one call</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>build_observation(state)</code></td>
+<td style="text-align: left;">Live measurements <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> the same <code>Observation</code> the agent was trained on</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>calibration.json</code></td>
+<td style="text-align: left;">Measured or assumed value for every speed and link, with its source</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 data-number="5.11" id="algorithm-one-step-of-the-agent"><span class="header-section-number">5.11</span> Algorithm: One Step of the Agent</h2>
+<ol>
+<li><p>Read each machine’s latest step report and heartbeat; update its speed ratio against its own normal speed.</p></li>
+<li><p>Build the 33-number feature vector (with memory: smoothed speeds, steps spent slow, steps since the last action).</p></li>
+<li><p>Compute the action mask: keep <span class="smallcaps">Wait</span> and every action that would change the cluster.</p></li>
+<li><p>Run the policy network on the features with the mask; take the most likely action (0.17 ms).</p></li>
+<li><p>Apply it: new shares for <span class="smallcaps">Rebalance</span>/<span class="smallcaps">Compensate</span>; a new group for <span class="smallcaps">Evict</span>/<span class="smallcaps">Readmit</span>.</p></li>
+<li><p>If every machine is dead, keep the last state and alert the team.</p></li>
+</ol>
+<h1 data-number="6" id="experimental-setup-and-hyperparameters"><span class="header-section-number">6</span> Experimental Setup and Hyperparameters</h1>
+<h2 data-number="6.1" id="hardware-and-software-setup"><span class="header-section-number">6.1</span> Hardware and Software Setup</h2>
+<div id="tab:tech">
+<table>
+<caption>Technologies and libraries used</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Tool / library</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Language</td>
+<td style="text-align: left;">Python 3.13</td>
+<td style="text-align: left;">All modules</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Training on the Mac</td>
+<td style="text-align: left;">Apple MLX 0.32.4, mlx-lm</td>
+<td style="text-align: left;">M2, 8 GB unified memory</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Training on NVIDIA</td>
+<td style="text-align: left;">PyTorch 2.14, CUDA, Transformers, PEFT, bitsandbytes</td>
+<td style="text-align: left;">Windows laptops</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Communication</td>
+<td style="text-align: left;">torch.distributed (gloo)</td>
+<td style="text-align: left;">Mac, Windows, Linux</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fine-tuning</td>
+<td style="text-align: left;">LoRA / QLoRA</td>
+<td style="text-align: left;">4-bit frozen base</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RL</td>
+<td style="text-align: left;">gymnasium, Stable-Baselines3, sb3-contrib (Maskable PPO)</td>
+<td style="text-align: left;">CPU training</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Demo backend</td>
+<td style="text-align: left;">FastAPI, uvicorn, websockets</td>
+<td style="text-align: left;">Controller, REST, WebSocket</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Testing, versioning</td>
+<td style="text-align: left;">pytest, git, GitHub</td>
+<td style="text-align: left;">162 tests (32 of them for the demo)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 data-number="6.2" id="hyperparameters"><span class="header-section-number">6.2</span> Hyperparameters</h2>
+<div id="tab:hparams">
+<table>
+<caption>Experimental setup and hyperparameters</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Item</th>
+<th style="text-align: left;">Value</th>
+<th style="text-align: left;">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">PPO</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mtext mathvariant="normal">steps</mtext></msub><annotation encoding="application/x-tex">n_{\text{steps}}</annotation></semantics></math> 1024, batch 512, 10 epochs, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math> 0.995, GAE <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> 0.95, clip 0.2, entropy 0.01</td>
+<td style="text-align: left;">sb3-contrib defaults adjusted</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Learning rate</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">3\times10^{-4}</annotation></semantics></math>, linear decay to 0</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Network</td>
+<td style="text-align: left;">MLP 128–128</td>
+<td style="text-align: left;">33 inputs, 11 actions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Training length</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math> steps per run, 3 runs (seeds 0–2)</td>
+<td style="text-align: left;">Keep-best on validation seeds 500–505</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Episode</td>
+<td style="text-align: left;">1000 steps</td>
+<td style="text-align: left;">One simulated round</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Test set</td>
+<td style="text-align: left;">30 unseen scenarios per level</td>
+<td style="text-align: left;">Seeds 0–29</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Detector</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\alpha=0.5</annotation></semantics></math>, threshold 0.85, confirm 2 steps</td>
+<td style="text-align: left;">Per machine</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Crash signal</td>
+<td style="text-align: left;">Heartbeat older than 3 s</td>
+<td style="text-align: left;">Heartbeat every 0.5 s</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">LoRA</td>
+<td style="text-align: left;">rank 8, scale 20, dropout 0, last 16 blocks, all linear layers</td>
+<td style="text-align: left;">Same on MLX and PyTorch</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Model</td>
+<td style="text-align: left;">Qwen2.5-1.5B-Instruct, 4-bit</td>
+<td style="text-align: left;">3B swaps on the 8 GB Mac</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 data-number="6.3" id="baselines"><span class="header-section-number">6.3</span> Baselines</h2>
+<ul>
+<li><p><strong>Do nothing:</strong> never reacts.</p></li>
+<li><p><strong>Restart on crash:</strong> restarts from the last checkpoint on any crash (common practice).</p></li>
+<li><p><strong>Act at once:</strong> evicts dead machines and rebalances at the first sign of a slowdown.</p></li>
+<li><p><strong>Reactive (+readmit):</strong> the strongest simple rule: evict dead machines, readmit healthy ones, rebalance when shares are off.</p></li>
+<li><p><strong>Wait 10 / Wait 60, then act:</strong> fixed waiting rules for N1.</p></li>
+<li><p><strong>MPC only:</strong> scores each action by predicted seconds per batch.</p></li>
+<li><p><strong>BC + DAgger hybrid:</strong> the imitation-trained model with MPC fallback from the design stage.</p></li>
+<li><p><strong>Oracle:</strong> knows the future schedule; upper bound.</p></li>
+</ul>
+<h2 data-number="6.4" id="metrics-and-experiments"><span class="header-section-number">6.4</span> Metrics and Experiments</h2>
+<p>The main metric is goodput as a percentage of the Oracle on the same scenario, averaged over 30 test scenarios per level. We also report the worst scenario, the number of scenarios below 80%, goodput per hour and decision time. The difference between the RL agent (averaged over its three training runs) and the best simple rule is reported with a paired bootstrap 95% confidence interval over the same scenarios.</p>
+<h2 data-number="6.5" id="testing-methodology"><span class="header-section-number">6.5</span> Testing Methodology</h2>
+<p>Every module has its own tests, written before the code: share split sums and ties, weighted-gradient equality, accumulation equivalence, simulator mechanics and realism (noise, heartbeats, overheads), detector timing, Oracle correctness, the RL environment and masks, calibration, and the demo’s group logic (crash, stall, evict, reboot, readmit, stale messages). All 162 tests currently pass, 32 of them for the live demo. A fuzzing harness (<code>stress_test.py</code>) feeds random and adversarial scenarios to every policy to find exploits; it found and we fixed a “stall tick” exploit in which a stalled step was cheaper than a healthy one.</p>
+<h2 data-number="6.6" id="team-organisation-and-work-plan"><span class="header-section-number">6.6</span> Team Organisation and Work Plan</h2>
+<div id="tab:team">
+<table>
+<caption>Ownership of the parts</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">Owns</th>
+<th style="text-align: left;">Main deliverables</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A: Research and agent</td>
+<td style="text-align: left;">Literature, novelty, RL agent, cross-framework design</td>
+<td style="text-align: left;">Prior-art search, calibration, RL training and benchmark, live demo, MLX/PyTorch test kit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B: Simulator and testing</td>
+<td style="text-align: left;">Simulated cluster and scoreboard</td>
+<td style="text-align: left;">Simulator, scenarios, baselines, Oracle, stress tests, results tables</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C: Real hardware</td>
+<td style="text-align: left;">Laptop measurements and next steps</td>
+<td style="text-align: left;">NVIDIA and Wi-Fi measurements, three-laptop runs</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Working rules: test first, then code; nothing merges with a failing test; one git branch per feature.</p>
+<h1 data-number="7" id="ch:results"><span class="header-section-number">7</span> Experimental Results</h1>
+<h2 data-number="7.1" id="agent-vs.-baselines-in-the-simulator"><span class="header-section-number">7.1</span> Agent vs. Baselines in the Simulator</h2>
+<p>Table <a href="#tab:results" data-reference-type="ref" data-reference="tab:results">7.1</a> gives goodput as a percentage of the Oracle for every policy and level (uncalibrated simulator, 30 unseen scenarios each). Figure <a href="#fig:results" data-reference-type="ref" data-reference="fig:results">7.1</a> compares the RL agent with the best simple rule.</p>
+<div id="tab:results">
+<table>
+<caption>Goodput as % of the Oracle, mean of 30 test scenarios per level</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Policy</th>
+<th style="text-align: right;">easy</th>
+<th style="text-align: right;">realistic</th>
+<th style="text-align: right;">hard</th>
+<th style="text-align: right;">chaos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Do nothing</td>
+<td style="text-align: right;">10.2</td>
+<td style="text-align: right;">36.6</td>
+<td style="text-align: right;">27.1</td>
+<td style="text-align: right;">25.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Restart on crash</td>
+<td style="text-align: right;">75.5</td>
+<td style="text-align: right;">70.2</td>
+<td style="text-align: right;">68.5</td>
+<td style="text-align: right;">33.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Act at once</td>
+<td style="text-align: right;">97.9</td>
+<td style="text-align: right;">90.1</td>
+<td style="text-align: right;">86.8</td>
+<td style="text-align: right;">45.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wait 10, then act</td>
+<td style="text-align: right;">97.2</td>
+<td style="text-align: right;">91.3</td>
+<td style="text-align: right;">89.0</td>
+<td style="text-align: right;">46.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wait 60, then act</td>
+<td style="text-align: right;">95.0</td>
+<td style="text-align: right;">89.4</td>
+<td style="text-align: right;">87.9</td>
+<td style="text-align: right;">46.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reactive (+readmit)</td>
+<td style="text-align: right;"><strong>97.9</strong></td>
+<td style="text-align: right;"><strong>95.3</strong></td>
+<td style="text-align: right;">92.9</td>
+<td style="text-align: right;">83.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MPC only</td>
+<td style="text-align: right;">97.5</td>
+<td style="text-align: right;">90.9</td>
+<td style="text-align: right;">83.5</td>
+<td style="text-align: right;">82.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BC + DAgger hybrid</td>
+<td style="text-align: right;">97.4</td>
+<td style="text-align: right;">91.7</td>
+<td style="text-align: right;">83.5</td>
+<td style="text-align: right;">83.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>RL agent (mean of 3 runs)</strong></td>
+<td style="text-align: right;">97.1</td>
+<td style="text-align: right;">94.7</td>
+<td style="text-align: right;"><strong>96.1</strong></td>
+<td style="text-align: right;"><strong>95.5</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Oracle</td>
+<td style="text-align: right;">100.0</td>
+<td style="text-align: right;">100.0</td>
+<td style="text-align: right;">100.0</td>
+<td style="text-align: right;">100.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RL <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math> best rule (95% CI)</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">-0.8</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>−</mo><mn>1.0</mn><mo>,</mo><mo>−</mo><mn>0.6</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1.0,-0.6]</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>−</mo><mn>2.0</mn><mo>,</mo><mo>+</mo><mn>1.2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-2.0,+1.2]</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.3</mn></mrow><annotation encoding="application/x-tex">+3.3</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>+</mo><mn>1.5</mn><mo>,</mo><mo>+</mo><mn>5.3</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[+1.5,+5.3]</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>12.2</mn></mrow><annotation encoding="application/x-tex">+12.2</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>+</mo><mn>8.6</mn><mo>,</mo><mo>+</mo><mn>16.2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[+8.6,+16.2]</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure>
+<img src="figures/results_v2.png" id="fig:results" alt="RL agent vs. the best simple rule by difficulty level" /><figcaption aria-hidden="true">RL agent vs. the best simple rule by difficulty level</figcaption>
+</figure>
+<p><strong>Findings.</strong></p>
+<ul>
+<li><p>Under mild faults the agent ties the best simple rule (within one point). Under heavy faults it is clearly better: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.3</mn></mrow><annotation encoding="application/x-tex">+3.3</annotation></semantics></math> points at hard and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>12.2</mn></mrow><annotation encoding="application/x-tex">+12.2</annotation></semantics></math> in chaos, both with confidence intervals above zero.</p></li>
+<li><p>Restarting on every crash keeps only 33–76% of the achievable goodput; doing nothing keeps 10–37%.</p></li>
+<li><p>Waiting 10 steps before acting beats acting at once by 0.7 to 2.2 points at the realistic, hard and chaos levels, and waiting 60 steps is worse at easy and realistic: the best fixed delay depends on the fault mix. Both trail the reactive rule and the agent, which also bring recovered machines back.</p></li>
+<li><p>Worst single scenario for the RL agent: 70–76% of the Oracle at realistic, hard and chaos; decision time 0.17 ms.</p></li>
+<li><p>An earlier single-seed run (v1) looked better than it was; repeating with three seeds and confidence intervals (v2) corrected that, which is why all claims above use three runs.</p></li>
+</ul>
+<figure>
+<img src="figures/crash_replay.png" id="fig:replay" alt="Replay of one chaos-level test round: training progress of the agent, the best simple rule, doing nothing and the Oracle (“perfect player”)" /><figcaption aria-hidden="true">Replay of one chaos-level test round: training progress of the agent, the best simple rule, doing nothing and the Oracle (“perfect player”)</figcaption>
+</figure>
+<h2 data-number="7.2" id="calibrated-simulator-what-the-real-numbers-change"><span class="header-section-number">7.2</span> Calibrated Simulator: What the Real Numbers Change</h2>
+<p>With the Mac’s measured speed and an assumed 5 MB/s Wi-Fi, the 20 MB of LoRA gradients per step take about 4 s, longer than the compute. One NVIDIA laptop alone is then faster than all three together, and the Oracle evicts the Mac and one NVIDIA laptop. The simple rules, which never shrink the group, drop to 33–76% of the Oracle; the MPC planner, which predicts step times, stays at 90–112%. An agent retrained on these numbers reaches 98.0% (realistic) and 96.8% (hard), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.3</mn></mrow><annotation encoding="application/x-tex">+3.3</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>6.4</mn></mrow><annotation encoding="application/x-tex">+6.4</annotation></semantics></math> points over MPC, but only 53.7% at the easy level, where it never learned to evict a healthy machine to save network time. We trace this to its network-time input being in absolute seconds; normalising it by step time is the next fix. The NVIDIA speed (2.92<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> the Mac) and the Wi-Fi speed are assumptions until the test kit runs on the Windows laptops.</p>
+<h2 data-number="7.3" id="real-measurements"><span class="header-section-number">7.3</span> Real Measurements</h2>
+<div id="tab:mac">
+<table>
+<caption>Measured QLoRA training on the Mac M2 (8 GB), MLX 0.32.4, batch 1 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> 256 tokens</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model (4-bit)</th>
+<th style="text-align: right;">Tokens/s</th>
+<th style="text-align: right;">Step time (s)</th>
+<th style="text-align: right;">Peak memory (GB)</th>
+<th style="text-align: left;">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Qwen2.5-0.5B</td>
+<td style="text-align: right;">873.6</td>
+<td style="text-align: right;">0.29</td>
+<td style="text-align: right;">1.30</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Qwen2.5-1.5B</td>
+<td style="text-align: right;">108.9</td>
+<td style="text-align: right;">2.35</td>
+<td style="text-align: right;">2.30</td>
+<td style="text-align: left;">Working size</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Qwen2.5-3B</td>
+<td style="text-align: right;">4.2</td>
+<td style="text-align: right;">61.6</td>
+<td style="text-align: right;">3.33</td>
+<td style="text-align: left;">Swaps to disk</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The test kit for the NVIDIA laptops (PyTorch route) is complete and was checked on the Mac: the gloo test averaged 20 MB between two processes correctly, and the QLoRA script trained a 0.5B model with falling loss.</p>
+<h2 data-number="7.4" id="progress-achieved"><span class="header-section-number">7.4</span> Progress Achieved</h2>
+<div id="tab:status">
+<table>
+<caption>Current status of the project</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Item</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Problem framing, literature survey, novelty search</td>
+<td style="text-align: left;">Done</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Simulator with 4 levels, noise, heartbeats, Oracle</td>
+<td style="text-align: left;">Done</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Per-machine detector, MPC planner, BC + DAgger hybrid</td>
+<td style="text-align: left;">Done</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RL agent (Maskable PPO), 3 runs, benchmark with CIs</td>
+<td style="text-align: left;">Done</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mac measurements and calibration</td>
+<td style="text-align: left;">Done</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Test kit for NVIDIA laptops and Wi-Fi (PyTorch, gloo)</td>
+<td style="text-align: left;">Done; runs pending</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Live demo: model, share split, sourced config, group logic, agent adapter</td>
+<td style="text-align: left;">Done (with tests)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Live demo: node process, controller server, CLI, web page</td>
+<td style="text-align: left;">In progress</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cross-framework MLX + PyTorch training</td>
+<td style="text-align: left;">Designed; next</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 data-number="7.5" id="risks-and-fallbacks"><span class="header-section-number">7.5</span> Risks and Fallbacks</h2>
+<div id="tab:risks">
+<table>
+<caption>Risks and fallback plans</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Risk</th>
+<th style="text-align: left;">Plan B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Wi-Fi too slow for three laptops to beat one</td>
+<td style="text-align: left;">Measure it; use DiLoCo (sync every <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> steps); the agent can shrink the group</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Agent trained in simulation fails on real measurements (sim-to-real)</td>
+<td style="text-align: left;">The live demo tests this first; fix features (relative network time), retrain on calibrated numbers; the simple rule remains a safe fallback</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">gloo on Windows is labelled “prototype” by PyTorch</td>
+<td style="text-align: left;">Tested by <code>gloo_test.py</code>; fallback: our own exchange over ZeroMQ</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The Mac cannot fit 3B</td>
+<td style="text-align: left;">Use 1.5B on all three (measured)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MLX and PyTorch differ in hidden details</td>
+<td style="text-align: left;">Explicit LoRA settings, identical base file, one shared optimizer, checksums</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1 data-number="8" id="conclusion-and-future-work"><span class="header-section-number">8</span> Conclusion and Future Work</h1>
+<h2 data-number="8.1" id="conclusion"><span class="header-section-number">8.1</span> Conclusion</h2>
+<p>We built and evaluated a self-healing manager for a small, mismatched GPU cluster. Its main parts are a per-machine view of “normal”, exact speed-proportional batch splitting, a calibrated simulator with an Oracle, and a reinforcement-learning policy that decides in 0.17 ms. In simulation the agent matches the best fixed rule when faults are mild and beats it by 3 to 12 points when they are heavy, with confidence intervals above zero. Real measurements show that on a slow network the decisive question becomes when to shrink the group, which the next training run will target. The remaining work is to measure the NVIDIA laptops and Wi-Fi, finish the live demonstration, and run real cross-framework training on the three laptops.</p>
+<h2 data-number="8.2" id="future-work"><span class="header-section-number">8.2</span> Future Work</h2>
+<ol>
+<li><p><strong>Measure the NVIDIA laptops and Wi-Fi</strong> with the test kit, then recalibrate and retrain.</p></li>
+<li><p><strong>Fix two agent issues</strong> found in our own analysis: express network time relative to step time, and charge a small cost for a rebalance that changes nothing (the agent presses it on 71% of steps because it is free in the simulator).</p></li>
+<li><p><strong>Finish and run the live demonstration</strong>, first on one Mac, then on the three laptops with physical faults (closing a lid, unplugging, heavy background load).</p></li>
+<li><p><strong>Cross-framework QLoRA</strong> with MLX on the Mac and PyTorch on NVIDIA, and DiLoCo for slow links.</p></li>
+<li><p><strong>Phase 2:</strong> pipeline parallelism for a model no single laptop can hold, with the agent moving layers when a machine dies.</p></li>
+</ol>
+<h1 class="unnumbered" id="references">References</h1>
+<ol>
+<li><p>A. Grattafiori et al., “The Llama 3 Herd of Models,” Meta, arXiv:2407.21783, 2024.</p></li>
+<li><p>“GREYHOUND: Hunting Fail-Slows in Hybrid-Parallel Training at Scale,” in <em>USENIX ATC</em>, 2025.</p></li>
+<li><p>“Minder: Faulty Machine Detection for Large-scale Distributed Model Training,” in <em>USENIX NSDI</em>, 2025.</p></li>
+<li><p>“Robust LLM Training Infrastructure at ByteDance,” 2025.</p></li>
+<li><p>“Unicron: Economizing Self-Healing LLM Training at Scale,” 2024.</p></li>
+<li><p>“ReCycle: Resilient Training of Large DNNs using Pipeline Adaptation,” in <em>ACM SOSP</em>, 2024.</p></li>
+<li><p>“Sailor: Automating Distributed Training over Dynamic, Heterogeneous, and Geo-distributed Clusters,” in <em>ACM SOSP</em>, 2025.</p></li>
+<li><p>A. Qiao et al., “Pollux: Co-adaptive Cluster Scheduling for Goodput-Optimized Deep Learning,” in <em>USENIX OSDI</em>, 2021.</p></li>
+<li><p>“QSync: Quantization-Minimized Synchronous Distributed Training Across Hybrid Devices,” in <em>IEEE IPDPS</em>, 2024.</p></li>
+<li><p>“Poplar: Efficient Scaling of Distributed DNN Training on Heterogeneous GPU Clusters,” in <em>AAAI</em>, 2025.</p></li>
+<li><p>“Metis: Fast Automatic Distributed Training on Heterogeneous GPUs,” in <em>USENIX ATC</em>, 2024.</p></li>
+<li><p>Apple ml-explore, “MLX and mlx-lm,” open-source software, <a href="https://github.com/ml-explore">https://github.com/ml-explore</a>.</p></li>
+<li><p>E. J. Hu et al., “LoRA: Low-Rank Adaptation of Large Language Models,” in <em>ICLR</em>, 2022.</p></li>
+<li><p>T. Dettmers, A. Pagnoni, A. Holtzman and L. Zettlemoyer, “QLoRA: Efficient Finetuning of Quantized LLMs,” in <em>NeurIPS</em>, 2023.</p></li>
+<li><p>S. Li et al., “PyTorch Distributed: Experiences on Accelerating Data Parallel Training,” <em>Proc. VLDB Endowment</em>, vol. 13, 2020.</p></li>
+<li><p>J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, “Proximal Policy Optimization Algorithms,” arXiv:1707.06347, 2017.</p></li>
+<li><p>S. Huang and S. Ontañón, “A Closer Look at Invalid Action Masking in Policy Gradient Algorithms,” arXiv:2006.14171, 2020.</p></li>
+<li><p>A. Raffin et al., “Stable-Baselines3: Reliable Reinforcement Learning Implementations,” <em>JMLR</em>, vol. 22, 2021.</p></li>
+<li><p>A. Douillard et al., “DiLoCo: Distributed Low-Communication Training of Language Models,” arXiv:2311.08105, 2023.</p></li>
+<li><p>S. Jaghouar, J. M. Ong and J. Hagemann, “OpenDiLoCo: An Open-Source Framework for Globally Distributed Low-Communication Training,” arXiv:2407.07852, 2024.</p></li>
+<li><p>Meta PyTorch, “torchft: fault-tolerant training,” <a href="https://github.com/meta-pytorch/torchft">https://github.com/meta-pytorch/torchft</a>.</p></li>
+<li><p>autonomous-ai, “autonomous-grid,” <a href="https://github.com/autonomous-ai/autonomous-grid">https://github.com/autonomous-ai/autonomous-grid</a>.</p></li>
+<li><p>V. Reddimasu, “MacFleet,” <a href="https://github.com/vikranthreddimasu/MacFleet">https://github.com/vikranthreddimasu/MacFleet</a>.</p></li>
+<li><p>A. Karpathy, “char-rnn: Tiny Shakespeare dataset,” <a href="https://github.com/karpathy/char-rnn">https://github.com/karpathy/char-rnn</a>.</p></li>
+</ol>
+</body>
+</html>

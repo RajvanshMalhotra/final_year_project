@@ -1,0 +1,325 @@
+<title>Progress Meeting Cue Cards</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: index cards laid out in speaking order; filter by speaker; present mode shows one card large. */
+:root {
+  --paper: #EEF1F4; --card: #FFFFFF; --ink: #0F1A24; --muted: #566371; --rule: #D3DAE1;
+  --lines: #DCE7F3; --margin: #E4A2A2; --accent: #2A6FC9; --accent-ink: #FFFFFF;
+  --good: #14895F; --warn: #B26B00; --bad: #C93B3A; --chip: #E3E9F0;
+  --display: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11171D; --card: #1A222A; --ink: #E9EEF2; --muted: #9AA7B3; --rule: #2C3741;
+  --lines: #223040; --margin: #6E3A3D; --accent: #5C9BEA; --accent-ink: #0B1218;
+  --good: #3CC08C; --warn: #E0A040; --bad: #EE7473; --chip: #24303A; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #11171D; --card: #1A222A; --ink: #E9EEF2; --muted: #9AA7B3; --rule: #2C3741;
+  --lines: #223040; --margin: #6E3A3D; --accent: #5C9BEA; --accent-ink: #0B1218;
+  --good: #3CC08C; --warn: #E0A040; --bad: #EE7473; --chip: #24303A; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; letter-spacing: -.02em; margin: 0; text-wrap: balance }
+h2 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0 }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent) }
+.lede { color: var(--muted); max-width: 64ch; margin: 8px 0 0 }
+header { display: flex; flex-direction: column; gap: 6px }
+
+/* Who presents what */
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px }
+.member { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.member label { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.member input { font-family: var(--display); font-weight: 600; font-size: 20px; color: var(--ink); background: transparent; border: none; border-bottom: 1px dashed var(--rule); padding: 2px 0; width: 100% }
+.member input:focus { outline: none; border-bottom: 1px solid var(--accent) }
+.member ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px }
+.member .mins { font-family: var(--mono); font-size: 12px; color: var(--muted) }
+
+/* Running order */
+.order { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--card) }
+.slot { flex: 1 1 160px; padding: 12px 14px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.slot:last-child { border-right: none }
+.slot b { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 500 }
+.slot span { font-size: 14px }
+.slot small { font-family: var(--mono); font-size: 12px; color: var(--muted) }
+
+/* Toolbar */
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+button { font: inherit; cursor: pointer }
+.chipbtn { font-family: var(--body); font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); color: var(--ink) }
+.chipbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+.primary { font-family: var(--body); font-weight: 600; font-size: 14px; padding: 8px 16px; border-radius: 6px; border: none; background: var(--accent); color: var(--accent-ink) }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+/* Index cards */
+.deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: 20px }
+.cue { perspective: 1600px; min-width: 0 }
+.inner { position: relative; display: grid; transition: transform .45s ease; transform-style: preserve-3d }
+.cue.flipped .inner { transform: rotateY(180deg) }
+.face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--card);
+  border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 1px 0 var(--rule), 0 8px 20px -14px rgba(15,26,36,.35);
+  padding: 18px 22px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--lines) 27px, var(--lines) 28px);
+  background-position: 0 66px; background-repeat: repeat-y }
+.back { transform: rotateY(180deg) }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--margin); background: var(--card) }
+.head .who { font-family: var(--display); font-weight: 700; font-size: 20px }
+.head .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap }
+.topic { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.say { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 28px }
+.say li::marker { color: var(--muted); font-family: var(--mono); font-size: 13px }
+.nums { display: flex; flex-wrap: wrap; gap: 6px }
+.nums span { font-family: var(--mono); font-size: 12.5px; background: var(--chip); padding: 3px 9px; border-radius: 4px; font-variant-numeric: tabular-nums }
+.qa { display: flex; flex-direction: column; gap: 12px; margin: 0 }
+.qa dt { font-weight: 600 }
+.qa dd { margin: 2px 0 0; color: var(--muted) }
+.flip { align-self: flex-start; margin-top: auto; font-family: var(--mono); font-size: 12px; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--rule); background: var(--card); color: var(--ink) }
+.honest { font-size: 13px; color: var(--muted); border-left: 2px solid var(--warn); padding-left: 10px }
+
+/* Present mode */
+.present { position: fixed; inset: 0; background: var(--paper); z-index: 20; display: flex; flex-direction: column;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); gap: 12px }
+.present .stage { flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start }
+.present .cue { width: min(860px, 100%) }
+.present .face { font-size: 20px }
+.present .say { line-height: 34px }
+.present .face { background-size: auto; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 33px, var(--lines) 33px, var(--lines) 34px) }
+.pbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
+.pbar .count { font-family: var(--mono); font-size: 13px; color: var(--muted) }
+.pbar .btns { display: flex; gap: 8px }
+.hint { font-family: var(--mono); font-size: 12px; color: var(--muted) }
+@media (prefers-reduced-motion: reduce) { .inner { transition: none } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Self-healing training on mixed GPUs · progress meeting</div>
+    <h1>Progress Meeting Cue Cards</h1>
+    <p class="lede">One card per turn, in speaking order. Everyone gets two turns of about 1.5 minutes, so 3 minutes each and about 9 minutes in total. Read the front of your card; flip it to see questions people may ask, with short answers. Type the real names in the boxes below.</p>
+  </header>
+
+  <section aria-labelledby="who-h" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="who-h">Who presents what</h2>
+    <div class="team" id="team"></div>
+  </section>
+
+  <section aria-labelledby="order-h" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="order-h">Running order</h2>
+    <div class="order" id="order"></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <div class="bar">
+      <div class="chips" id="filters" role="group" aria-label="Show cards for"></div>
+      <button class="primary" id="present-btn" type="button">Present one card at a time</button>
+    </div>
+    <div class="deck" id="deck"></div>
+  </section>
+</div>
+
+<div class="present" id="present" hidden>
+  <div class="pbar">
+    <span class="count" id="p-count"></span>
+    <span class="hint">← → next card · space flips</span>
+    <div class="btns">
+      <button class="chipbtn" id="p-prev" type="button">Previous</button>
+      <button class="chipbtn" id="p-next" type="button">Next</button>
+      <button class="chipbtn" id="p-close" type="button">Close</button>
+    </div>
+  </div>
+  <div class="stage" id="p-stage"></div>
+</div>
+
+<script>
+const MEMBERS = [
+  { id: "m1", def: "Rajvansh", role: "Research, building it, and the learning agent",
+    owns: ["What other people have tried, and what is missing", "Building the system", "The agent that learns to fix problems"] },
+  { id: "m2", def: "Member 2", role: "The practice world and testing",
+    owns: ["The computer copy of our three laptops", "Trying to break it, and fixing what broke", "Comparing our agent with simple rules"] },
+  { id: "m3", def: "Member 3", role: "Real laptops and next steps",
+    owns: ["Measuring training on the real laptops", "Putting real numbers into the practice world", "What is not done yet, and the plan"] },
+];
+
+const CARDS = [
+  { who: "m1", topic: "The problem, and what others have tried", mins: 1.5,
+    say: [
+      "We want three laptops to train one AI model together: my Apple Mac and two Windows laptops with NVIDIA graphics cards.",
+      "Laptops break in three ways. They crash, they slow down when they get hot, or their Wi-Fi gets weak. When one laptop has a problem, the other two sit and wait.",
+      "We measure how much useful training gets done per hour. Waiting time is wasted time.",
+      "I read the research papers on this. They fix crashes or slowdowns, but not both, and they assume big data centres full of identical machines. Nobody handles a small group of different laptops on Wi-Fi. That is our gap."
+    ],
+    nums: ["3 laptops", "3 kinds of problems", "useful training per hour"],
+    qa: [
+      ["Why not just restart everything when a laptop crashes?", "A restart throws away recent work and takes about 30 seconds. In our tests it got only a third to three quarters of the best possible result."],
+      ["Why not use a chatbot-style AI to make the decisions?", "Those are slow and costly. Our agent decides in less than a thousandth of a second, on the laptop itself, for free."]
+    ] },
+  { who: "m2", topic: "The practice world", mins: 1.5,
+    say: [
+      "We can't crash real laptops thousands of times, so we built a computer copy of our three laptops. Think of it as a practice world.",
+      "In it, the agent can do five things: wait, share the work differently, switch a slow laptop to a lighter mode, remove a laptop, or bring a laptop back.",
+      "Every fix pauses training for a moment. Sharing work differently takes half a second, removing a laptop 3 seconds, bringing one back 5 seconds. So the wrong fix costs time.",
+      "There are four difficulty levels: easy, realistic, hard and chaos. The harder levels add faulty readings, weak Wi-Fi, problems that overlap, and crashed laptops that come back."
+    ],
+    nums: ["5 possible fixes", "4 difficulty levels", "0.5 s to 5 s per fix"],
+    qa: [
+      ["How real is the practice world?", "The Mac's speed is measured on the real Mac. How often things break is still our estimate, and we say so."],
+      ["Why four levels?", "To see when a smart agent is worth it. On easy levels a simple rule might be enough."]
+    ] },
+  { who: "m1", topic: "The agent that learns", mins: 1.5,
+    say: [
+      "Our agent learns by trial and error, like a player getting better at a game. Each time it keeps training going, it gets points. Each time training waits, it loses points.",
+      "It only chooses from moves that make sense right now. For example, it can't remove a laptop that is already removed.",
+      "It practised on all four levels. We saved the best version, judged on practice rounds it had never seen.",
+      "We trained it three separate times from scratch, to make sure a good result was not just luck. It makes each decision in less than a thousandth of a second."
+    ],
+    nums: ["trial and error", "3 separate trainings", "< 1 ms per decision"],
+    qa: [
+      ["What kind of AI is this?", "It is called reinforcement learning: learning from rewards, by trial and error."],
+      ["Did it see the test rounds while learning?", "No. The test rounds were kept apart and never used for learning or for picking the best version."]
+    ] },
+  { who: "m2", topic: "How we tested it, and the results", mins: 1.5,
+    say: [
+      "First we tried to break our own work. We pressed random buttons thousands of times and checked that nothing impossible happened. That found two bugs, which we fixed.",
+      "To score fairly we made a 'perfect player' that knows every future problem in advance. That gives the best possible result, and we show everything as a percentage of it.",
+      "We tested on 30 new rounds per level. When things are calm, a simple fixed rule does just as well as our agent: both score 95 to 98%.",
+      "When things get messy, our agent wins clearly. On the hardest level it reaches about 96%, and the simple rule only about 83%."
+    ],
+    nums: ["2 bugs found and fixed", "30 test rounds per level", "hardest level: 96% vs 83%"],
+    qa: [
+      ["Can the agent beat the perfect player?", "On a few rounds, yes. The perfect player knows the future but does not always pick the best fix, so we treat it as a measuring stick, not a hard limit."],
+      ["Is the win just luck?", "No. Both players ran the same 30 rounds, and a standard statistics check shows the win on the two hardest levels is much bigger than luck would give."]
+    ] },
+  { who: "m3", topic: "Measuring the real laptops", mins: 1.5,
+    say: [
+      "We wrote a small test kit to measure real training speed on each laptop.",
+      "On the Mac, a small AI model (1.5 billion size) trains at about 109 word pieces per second and uses 2.3 GB of memory.",
+      "A bigger model (3 billion) fits on the Mac, but gets very slow when other apps are open, because the Mac runs out of memory.",
+      "Then we put these real numbers into the practice world, so it behaves more like our actual laptops. Every number is marked as measured or guessed."
+    ],
+    nums: ["109 word pieces / s", "2.3 GB memory", "3B model too big with apps open"],
+    honest: "Only the Mac is measured so far. The Windows laptops and the Wi-Fi speed are still guesses.",
+    qa: [
+      ["Why not test on the Windows laptops yet?", "That is the next step. The test kit is ready; we need to run it on both."],
+      ["Why does the Mac use different software?", "The Mac has no NVIDIA card, so it uses Apple's own training tool, which works well on Apple chips."]
+    ] },
+  { who: "m3", topic: "A surprise, what is not done, and the plan", mins: 1.5,
+    say: [
+      "The surprise: after every step, the laptops must send each other about 20 MB of updates over Wi-Fi.",
+      "On slow Wi-Fi, sending that takes longer than the Mac saves by helping. So one fast laptop alone (6.4 s per step) is quicker than all three together (8.1 s). The three only win when Wi-Fi is faster than about 7 MB per second.",
+      "Not done yet: after using the real numbers, the agent does well on the harder levels but badly on the easy level. We found why: one of its inputs is on the wrong scale. We know how to fix it.",
+      "Next: measure both Windows laptops and the Wi-Fi, update the practice world, retrain the agent, then run all three real laptops together."
+    ],
+    nums: ["20 MB per step", "1 laptop 6.4 s vs 3 laptops 8.1 s", "need Wi-Fi > 7 MB/s"],
+    qa: [
+      ["So is the Mac useless?", "No. With faster Wi-Fi it helps. The agent decides: on slow Wi-Fi it leaves the Mac out."],
+      ["How long will the fixes take?", "Updating the practice world is one command. Retraining the agent takes about 10 minutes on the Mac."]
+    ] },
+];
+
+const STORE = "cue-card-names";
+let names = {};
+try { names = JSON.parse(localStorage.getItem(STORE) || "{}") || {} } catch (e) { names = {} }
+const nameOf = id => (names[id] || "").trim() || MEMBERS.find(m => m.id === id).def;
+let filter = "all";
+let pIndex = 0;
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  kids.flat().forEach(k => n.append(k));
+  return n;
+};
+
+function renderTeam() {
+  const team = document.getElementById("team");
+  team.replaceChildren(...MEMBERS.map(m => {
+    const mins = CARDS.filter(c => c.who === m.id).reduce((s, c) => s + c.mins, 0);
+    const input = el("input", { id: "name-" + m.id, type: "text", value: nameOf(m.id), "aria-label": "Name for " + m.role });
+    input.addEventListener("input", () => {
+      names[m.id] = input.value;
+      try { localStorage.setItem(STORE, JSON.stringify(names)) } catch (e) {}
+      renderOrder(); renderFilters(); renderDeck();
+    });
+    return el("div", { class: "member" },
+      el("label", { for: "name-" + m.id, text: m.role }), input,
+      el("ul", {}, m.owns.map(o => el("li", { text: o }))),
+      el("span", { class: "mins", text: `speaks about ${mins} min` }));
+  }));
+}
+
+function renderOrder() {
+  document.getElementById("order").replaceChildren(...CARDS.map((c, i) =>
+    el("div", { class: "slot" }, el("b", { text: `Turn ${i + 1}` }), el("span", { text: nameOf(c.who) }),
+      el("small", { text: `${c.topic.toLowerCase()} · ${c.mins} min` }))));
+}
+
+function renderFilters() {
+  const box = document.getElementById("filters");
+  const opts = [["all", "All speakers"], ...MEMBERS.map(m => [m.id, nameOf(m.id)])];
+  box.replaceChildren(...opts.map(([id, label]) => {
+    const b = el("button", { class: "chipbtn", type: "button", "aria-pressed": String(filter === id), text: label });
+    b.addEventListener("click", () => { filter = id; renderFilters(); renderDeck(); });
+    return b;
+  }));
+}
+
+function cardNode(c, i) {
+  const total = CARDS.length;
+  const head = () => el("div", { class: "head" }, el("span", { class: "who", text: nameOf(c.who) }),
+    el("span", { class: "meta", text: `Turn ${i + 1} of ${total} · ${c.mins} min` }));
+  const wrap = el("article", { class: "cue", "aria-label": `Turn ${i + 1}: ${nameOf(c.who)}, ${c.topic}` });
+  const flipBtn = label => {
+    const b = el("button", { class: "flip", type: "button", text: label });
+    b.addEventListener("click", () => wrap.classList.toggle("flipped"));
+    return b;
+  };
+  const front = el("div", { class: "face front" }, head(), el("div", { class: "topic", text: c.topic }),
+    el("ol", { class: "say" }, c.say.map(s => el("li", { text: s }))),
+    el("div", { class: "nums" }, c.nums.map(n => el("span", { text: n }))),
+    c.honest ? el("p", { class: "honest", text: c.honest }) : "",
+    flipBtn("Flip: questions they may ask →"));
+  const back = el("div", { class: "face back", "aria-hidden": "true" }, head(), el("div", { class: "topic", text: "If they ask" }),
+    el("dl", { class: "qa" }, c.qa.flatMap(([q, a]) => [el("dt", { text: q }), el("dd", { text: a })])),
+    flipBtn("← Back to what to say"));
+  wrap.append(el("div", { class: "inner" }, front, back));
+  const sync = () => { const f = wrap.classList.contains("flipped"); front.setAttribute("aria-hidden", String(f)); back.setAttribute("aria-hidden", String(!f)); };
+  new MutationObserver(sync).observe(wrap, { attributes: true, attributeFilter: ["class"] });
+  return wrap;
+}
+
+function renderDeck() {
+  document.getElementById("deck").replaceChildren(...CARDS.map((c, i) => [c, i])
+    .filter(([c]) => filter === "all" || c.who === filter).map(([c, i]) => cardNode(c, i)));
+}
+
+const present = document.getElementById("present");
+const visible = () => CARDS.map((c, i) => i).filter(i => filter === "all" || CARDS[i].who === filter);
+function renderPresent() {
+  const list = visible();
+  pIndex = Math.max(0, Math.min(pIndex, list.length - 1));
+  const i = list[pIndex];
+  document.getElementById("p-stage").replaceChildren(cardNode(CARDS[i], i));
+  document.getElementById("p-count").textContent = `Card ${pIndex + 1} of ${list.length}`;
+}
+document.getElementById("present-btn").addEventListener("click", () => { pIndex = 0; present.hidden = false; renderPresent(); document.getElementById("p-next").focus(); });
+document.getElementById("p-close").addEventListener("click", () => { present.hidden = true; });
+document.getElementById("p-prev").addEventListener("click", () => { pIndex--; renderPresent(); });
+document.getElementById("p-next").addEventListener("click", () => { pIndex++; renderPresent(); });
+document.addEventListener("keydown", e => {
+  if (present.hidden || e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") { pIndex++; renderPresent(); }
+  else if (e.key === "ArrowLeft") { pIndex--; renderPresent(); }
+  else if (e.key === "Escape") { present.hidden = true; }
+  else if (e.key === " ") { e.preventDefault(); document.querySelector("#p-stage .cue")?.classList.toggle("flipped"); }
+});
+
+renderTeam(); renderOrder(); renderFilters(); renderDeck();
+</script>

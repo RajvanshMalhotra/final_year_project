@@ -1,0 +1,158 @@
+{
+ "total": 92.95,
+ "sections": [
+  {
+   "start": 0.4,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 3.76,
+     "text": "This GPU is rated at thirty-five trillion calculations a second."
+    },
+    {
+     "start": 3.98,
+     "end": 6.06,
+     "text": "Real AI training rarely gets close."
+    },
+    {
+     "start": 6.28,
+     "end": 8.68,
+     "text": "Why? It starts with a tiny crystal."
+    }
+   ],
+   "end": 9.23
+  },
+  {
+   "start": 9.23,
+   "lines": [
+    {
+     "start": 9.23,
+     "end": 12.51,
+     "text": "A quartz crystal vibrates at a perfectly steady rate."
+    },
+    {
+     "start": 12.73,
+     "end": 17.37,
+     "text": "A circuit multiplies that into one point seven billion cycles per second. The heartbeat of the chip."
+    }
+   ],
+   "end": 17.92
+  },
+  {
+   "start": 17.92,
+   "lines": [
+    {
+     "start": 17.92,
+     "end": 20.64,
+     "text": "On every beat, billions of tiny switches flip."
+    },
+    {
+     "start": 20.86,
+     "end": 27.02,
+     "text": "Wire them together and they can add. Five plus three. One, zero, zero, zero. Eight."
+    }
+   ],
+   "end": 27.57
+  },
+  {
+   "start": 27.57,
+   "lines": [
+    {
+     "start": 27.57,
+     "end": 31.33,
+     "text": "A GPU does this on ten thousand four hundred and ninety-six cores at once."
+    },
+    {
+     "start": 31.55,
+     "end": 38.19,
+     "text": "Multiply, add, repeat. That's matrix multiplication, the engine of every neural network."
+    }
+   ],
+   "end": 38.74
+  },
+  {
+   "start": 38.74,
+   "lines": [
+    {
+     "start": 38.74,
+     "end": 41.22,
+     "text": "But the maths can only run when the data arrives."
+    },
+    {
+     "start": 41.44,
+     "end": 45.76,
+     "text": "Memory moves nine hundred and thirty-six gigabytes a second, and the cores still wait."
+    }
+   ],
+   "end": 46.31
+  },
+  {
+   "start": 46.31,
+   "lines": [
+    {
+     "start": 46.31,
+     "end": 49.11,
+     "text": "Now link many identical GPUs to train one model."
+    },
+    {
+     "start": 49.33,
+     "end": 53.97,
+     "text": "One gets hot and slows its clock. One link lags. One crashes."
+    },
+    {
+     "start": 54.19,
+     "end": 56.75,
+     "text": "And every other GPU stops and waits."
+    }
+   ],
+   "end": 57.3
+  },
+  {
+   "start": 57.3,
+   "lines": [
+    {
+     "start": 57.3,
+     "end": 61.78,
+     "text": "That's why we're building Scooby. The Self-Correcting Orchestrator Optimizing Batch Yield."
+    },
+    {
+     "start": 62.0,
+     "end": 72.08,
+     "text": "Its recovery agent, trained with reinforcement learning, watches every GPU. When one slows down or fails, it moves the work away, and brings that GPU back when it's healthy."
+    },
+    {
+     "start": 72.3,
+     "end": 77.58,
+     "text": "In our first live overload test, training kept seventy-eight percent of its speed with the agent, and fifty-four without it."
+    },
+    {
+     "start": 77.8,
+     "end": 82.04,
+     "text": "Next, a kernel agent will rewrite the GPU's slowest code into faster kernels."
+    }
+   ],
+   "end": 82.59
+  },
+  {
+   "start": 82.59,
+   "lines": [
+    {
+     "start": 82.59,
+     "end": 85.63,
+     "text": "Because the real race isn't how fast a chip can calculate."
+    },
+    {
+     "start": 85.85,
+     "end": 88.41,
+     "text": "It's how close we get to that speed in the real world."
+    },
+    {
+     "start": 88.63,
+     "end": 90.95,
+     "text": "Scooby. Making every GPU count."
+    }
+   ],
+   "end": 91.5
+  }
+ ]
+}

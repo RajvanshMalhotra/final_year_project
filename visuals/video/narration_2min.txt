@@ -1,0 +1,28 @@
+This GPU is rated at thirty-five trillion calculations a second.
+Real AI training rarely gets close.
+Why? It starts with a tiny crystal.
+
+A quartz crystal vibrates at a perfectly steady rate.
+A circuit multiplies that into one point seven billion cycles per second. The heartbeat of the chip.
+
+On every beat, billions of tiny switches flip.
+Wire them together and they can add. Five plus three. One, zero, zero, zero. Eight.
+
+A GPU does this on ten thousand four hundred and ninety-six cores at once.
+Multiply, add, repeat. That's matrix multiplication, the engine of every neural network.
+
+But the maths can only run when the data arrives.
+Memory moves nine hundred and thirty-six gigabytes a second, and the cores still wait.
+
+Now link many identical GPUs to train one model.
+One gets hot and slows its clock. One link lags. One crashes.
+And every other GPU stops and waits.
+
+That's why we're building Scooby. The Self-Correcting Orchestrator Optimizing Batch Yield.
+Its recovery agent, trained with reinforcement learning, watches every GPU. When one slows down or fails, it moves the work away, and brings that GPU back when it's healthy.
+In our first live overload test, training kept seventy-eight percent of its speed with the agent, and fifty-four without it.
+Next, a kernel agent will rewrite the GPU's slowest code into faster kernels.
+
+Because the real race isn't how fast a chip can calculate.
+It's how close we get to that speed in the real world.
+Scooby. Making every GPU count.
