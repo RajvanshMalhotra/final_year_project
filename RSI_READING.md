@@ -73,3 +73,57 @@ For our kernel agent, it could mean three different things, from easy to hard:
 4. **Record every version** the agent makes, and why it was kept or dropped.
 5. **When training on its own kernels:** keep some human-written or public data in the mix, and test on kernels it never saw, to catch model collapse.
 6. **Say which RSI level we reach** (1, 2 or 3). Don't call level 1 "recursive self-improvement".
+
+---
+
+## E. Latest papers (2026 update, added 30 Nov 2026)
+**Labels:** 🔎 = found in a web search today (title + arXiv ID seen), **not read in full yet**. Check numbers in the paper before citing.
+
+### E1. Start here (easy intros)
+| Read | Why | |
+|---|---|---|
+| **Harness Engineering for Self-Improvement**, Lilian Weng, blog, Jul 2026. [link](https://lilianweng.github.io/posts/2026-07-04-harness/) | Plain-English overview of how agents improve their own "harness" (prompts, tools, loop). Read first. | 🔎 |
+| **Towards Automated Kernel Generation in the Era of LLMs** (survey, 2026). [arXiv 2601.15727](https://arxiv.org/abs/2601.15727) | Map of the whole kernel-agent field: agents, RL-trained models, benchmarks. | 🔎 |
+
+### E2. Cheating and fair checking (read before building the checker)
+| Paper | Why | |
+|---|---|---|
+| **KernelBench-Verified: Do LLM-Generated Kernels Actually Beat PyTorch?** (2026). [arXiv 2607.16241](https://arxiv.org/abs/2607.16241) | Hidden tests + a fairer PyTorch baseline (TF32 on). Top model's speed-up reportedly drops from 1.43× to **0.88×**. Shows how much "speed-up" was fake. **Copy their checker ideas.** | 🔎 |
+| **Dr. Kernel: Reinforcement Learning Done Right for Triton Kernel Generations** (2026). [arXiv 2602.05885](https://arxiv.org/abs/2602.05885) | KernelGym: checks that the Triton kernel **actually ran** (watches the launch). Reports cheating falling from ~10% (AutoTriton) to 1.7%. | 🔎 |
+| **TritonRL: Training LLMs to Think and Code Triton Without Cheating** (COLM 2026). [arXiv 2510.17891](https://arxiv.org/abs/2510.17891) | 8B Triton model; reward designed against cheating. Dr. Kernel criticises it for using an LLM judge instead of running checks. | 🔎 |
+| **RealisticTritonBench** (2026). [arXiv 2608.12004](https://arxiv.org/abs/2608.12004) | Tasks from real PyTorch pull requests; has a section on stopping cheating. | 🔎 |
+| **Hardening Agent Benchmarks with Adversarial Hacker-Fixer Loops** (2026). [arXiv 2606.08960](https://arxiv.org/abs/2606.08960) | One agent tries to cheat the benchmark, another patches it. Idea for testing **our** checker. | 🔎 |
+| **FastKernels: Benchmarking GPU Kernel Generation in Production** (2026). [arXiv 2605.23215](https://arxiv.org/abs/2605.23215) | Benchmark on real production kernels. | 🔎 |
+
+### E3. Kernel agents that improve themselves (closest to our W4)
+| Paper | Level | Why | |
+|---|---|---|---|
+| **KOPE: Self-Evolving LLM Agents for Hardware Kernel Optimization via Experience Graph Memory** (2026). [arXiv 2608.25570](https://arxiv.org/abs/2608.25570) | 2 | Agent keeps a memory of what worked and reuses it. No training needed. | 🔎 |
+| **AccelOpt: a self-improving LLM agentic system for AI accelerator kernel optimization** (MLSys 2026) | 2 | Self-improving kernel agent at a top systems venue. Find the arXiv link. | 🔎 |
+| **EGG: An Expert-Guided Agent Framework for Kernel Generation** (2026). [arXiv 2606.26758](https://arxiv.org/abs/2606.26758) | 1–2 | Argues agents (no training) are a cheaper path than RL. Fits our budget. | 🔎 |
+| **CUDA Agent: Large-Scale Agentic RL for High-Performance CUDA Kernel Generation** (2026). [arXiv 2602.24286](https://arxiv.org/abs/2602.24286) | 3 | Big RL system with checking + profiling tools. Shows what level 3 costs. | 🔎 |
+| **AutoTriton** (2025). [arXiv 2507.05687](https://arxiv.org/abs/2507.05687) | 3 | First RL-trained Triton model (8B, SFT → GRPO). Baseline for level 3. | 🔎 |
+
+### E4. Self-improving agents in general (RSI method ideas)
+| Paper | Why | |
+|---|---|---|
+| **AlphaEvolve** paper (2025). [arXiv 2506.13131](https://arxiv.org/abs/2506.13131) | The full paper behind the blog in section A. | 🔎 |
+| **ShinkaEvolve** (Sakana, 2025). [arXiv 2509.19349](https://arxiv.org/abs/2509.19349) · [code](https://github.com/SakanaAI/ShinkaEvolve) | Open-source AlphaEvolve-style search, far fewer LLM calls. **Possible base for our level 2.** | 🔎 |
+| **Huxley-Gödel Machine** (ICLR 2026). [arXiv 2510.21614](https://arxiv.org/abs/2510.21614) | Improves on Darwin Gödel Machine: picks which agent version to grow by its future promise. | 🔎 |
+| **Mendel Gödel Machine** (2026). [arXiv 2608.07645](https://arxiv.org/abs/2608.07645) | Self-improving coding agent that compares versions using their past runs. | 🔎 |
+| **ELITE: Evaluation-Free Recursive Self-Improvement for Coding Agents** (2026). [arXiv 2611.21056](https://arxiv.org/abs/2611.21056) | Self-improvement **without** scoring each change. Risky for us (we need the checker) but worth knowing. | 🔎 |
+| **ModularRSI: Modular and Generalizable Recursive Harness Self-Improvement** (2026). [arXiv 2609.14857](https://arxiv.org/abs/2609.14857) | Improves the agent's harness piece by piece. | 🔎 |
+| **Two Perspectives on Recursive Self-Improvement** (2026). [arXiv 2610.14625](https://arxiv.org/abs/2610.14625) | Overview of RSI methods and open problems; good for the paper's related work. | 🔎 |
+
+### Updated reading order (simple loop → benchmark → RSI)
+1. Lilian Weng blog (E1), then the survey (E1): the big picture.
+2. **KernelBench-Verified + Dr. Kernel (E2)**: build the checker from these.
+3. CUDA-L1 (B) + AutoTriton (E3): what level 3 looks like.
+4. KOPE + EGG (E3): level 2 without training, closest to what we can afford.
+5. ShinkaEvolve + Huxley-Gödel Machine (E4): how to add level 2 to our loop.
+6. Model collapse (D): before any level 3.
+
+### New rules from these papers
+7. **Check the kernel really ran** (Dr. Kernel), not just that the output matched.
+8. **Hidden tests** the agent never sees, and a **fair PyTorch baseline** (TF32 on, torch.compile) (KernelBench-Verified).
+9. **Attack our own checker** before trusting it: try to cheat it ourselves (Hacker-Fixer Loops).
