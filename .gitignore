@@ -1,0 +1,3 @@
+kernel_agent/runs/*/
+kernel_agent/runs/*.result.json
+.DS_Store

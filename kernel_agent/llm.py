@@ -1,0 +1,76 @@
+"""One function the rest of the code talks to: generate(messages) -> text.
+
+Groq serves open models behind an OpenAI-style API. To swap the model, change MODEL
+(or pass model=...). To swap the provider, change BASE_URL + the key.
+
+The key is read from GROQ_API_KEY, then ~/.groq_key, then Colab secrets. Never printed.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import time
+import urllib.error
+import urllib.request
+
+BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.groq.com/openai/v1")
+MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
+
+
+def _key() -> str:
+    if os.environ.get("GROQ_API_KEY"):
+        return os.environ["GROQ_API_KEY"].strip()
+    f = pathlib.Path.home() / ".groq_key"
+    if f.exists():
+        return f.read_text().strip()
+    try:
+        from google.colab import userdata  # type: ignore
+        return userdata.get("GROQ_API_KEY").strip()
+    except Exception:
+        raise RuntimeError("No Groq key: set GROQ_API_KEY, write ~/.groq_key, or add a Colab secret GROQ_API_KEY")
+
+
+def _post(path: str, body: dict | None, timeout: float = 180):
+    req = urllib.request.Request(BASE_URL + path, data=json.dumps(body).encode() if body else None,
+                                 method="POST" if body else "GET",
+                                 headers={"Authorization": f"Bearer {_key()}", "Content-Type": "application/json",
+                                          "User-Agent": "kernel-agent/0.1"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def list_models() -> list[str]:
+    return sorted(m["id"] for m in _post("/models", None)["data"])
+
+
+def generate(messages: list[dict], model: str | None = None, temperature: float = 0.7,
+             max_tokens: int = 8192, seed: int | None = None, retries: int = 8) -> dict:
+    """Returns {"text", "model", "prompt_tokens", "completion_tokens", "seconds"}."""
+    body = {"model": model or MODEL, "messages": messages, "temperature": temperature,
+            "max_completion_tokens": max_tokens}
+    if seed is not None:
+        body["seed"] = seed
+    wait = 5.0
+    for attempt in range(retries):
+        t0 = time.time()
+        try:
+            r = _post("/chat/completions", body)
+            u = r.get("usage", {})
+            return {"text": r["choices"][0]["message"].get("content") or "", "model": r.get("model", body["model"]),
+                    "prompt_tokens": u.get("prompt_tokens"), "completion_tokens": u.get("completion_tokens"),
+                    "seconds": round(time.time() - t0, 2)}
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503) and attempt < retries - 1:   # rate limit / busy: back off
+                ra = e.headers.get("retry-after")
+                time.sleep(float(ra) if ra and ra.replace(".", "").isdigit() else wait)
+                wait = min(wait * 2, 120)
+                continue
+            raise RuntimeError(f"LLM HTTP {e.code}: {e.read()[:300]!r}") from None
+        except (urllib.error.URLError, TimeoutError):
+            if attempt < retries - 1:
+                time.sleep(wait)
+                wait = min(wait * 2, 120)
+                continue
+            raise
+    raise RuntimeError("unreachable")
