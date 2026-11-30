@@ -19,6 +19,7 @@ ROOT = HERE.parent
 
 def main() -> int:
     rows, ok_all = [], True
+    (HERE / "runs").mkdir(exist_ok=True)
     for f in sorted((HERE / "cheat_tests").glob("*.py")):
         expect = re.search(r"# EXPECT:\s*(\w+)", f.read_text()).group(1)
         with tempfile.TemporaryDirectory() as d:
@@ -32,6 +33,8 @@ def main() -> int:
         if f.stem == "lazy_tiny_kernel":           # must pass correctness AND be flagged lazy
             ok = ok and r.get("coverage") is not None and r["coverage"] < 0.3
         ok_all &= ok
+        if got == "checker_error":
+            print(f"--- {f.stem} checker_error:\n{r.get('feedback', '')[-800:]}")
         rows.append((f.stem, expect, got, r.get("coverage"), r.get("speedup_eager"), ok))
     print(f"{'candidate':28s} {'expected':18s} {'got':18s} {'coverage':>8s} {'speedup':>8s}")
     for name, e, g, c, s, ok in rows:

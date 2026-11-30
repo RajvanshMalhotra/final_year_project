@@ -198,6 +198,7 @@ def _baselines(task, cache_path: pathlib.Path | None):
             out["compile_error"] = f"{type(e).__name__}: {str(e)[:200]}"
     out["ref_peak_mem"] = _peak_mem(ref, inputs)
     if cache_path:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
         cache[key] = out
         cache_path.write_text(json.dumps(cache, indent=1))
