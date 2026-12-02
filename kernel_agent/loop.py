@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from kernel_agent import llm, prompts
 from kernel_agent.principles import guidance, situation
-from kernel_agent.tasks import EVAL_TASKS, get_task, train_tasks
+from kernel_agent.tasks import EVAL_TASKS, all_tasks, get_task, train_tasks
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNS = ROOT / "kernel_agent" / "runs"
@@ -86,11 +86,11 @@ def episode(exp: str, task_id: str, arm: str, seed: int, turns: int, model: str,
                    "feedback": "No ```python block defining class ModelNew was found in your reply."}
         else:
             path.write_text(code)
-            res = run_checker(task.name.split("_")[0], path, cache)
+            res = run_checker(task.tid, path, cache)
         sit = situation(res)
         guide = guidance(arm, sit, rng) if turn < turns else ""
         rows.append(_log(log_path, dict(
-            experiment=exp, episode=ep_id, task=task.name, arm=arm, seed=seed, turn=turn, model=r["model"],
+            experiment=exp, episode=ep_id, task=task.name, tid=task.tid, arm=arm, seed=seed, turn=turn, model=r["model"],
             temperature=temperature, prompt_tokens=r["prompt_tokens"], completion_tokens=r["completion_tokens"],
             llm_seconds=r["seconds"], code_file=str(path.relative_to(ROOT)) if code else None,
             situation=sit, guidance_next=guide, result=res, time=time.time())))
@@ -132,7 +132,9 @@ def main():
     import torch
     gpu = torch.cuda.get_device_name() if torch.cuda.is_available() else "unknown"
     gpu_desc = f"{gpu} (strict FP32: TF32 is disabled and not allowed; inputs are float32)"
-    ids = {"eval": EVAL_TASKS, "train": [t.name.split("_")[0] for t in train_tasks()]}.get(a.tasks, a.tasks.split(","))
+    sets = {"eval": EVAL_TASKS, "train": [t.tid for t in train_tasks()],
+            "l2": [t.tid for t in all_tasks(2)], "l3": [t.tid for t in all_tasks(3)]}
+    ids = sets.get(a.tasks, a.tasks.split(","))
     RUNS.mkdir(parents=True, exist_ok=True)
     log_path = RUNS / f"{a.experiment}.jsonl"
     code_dir = RUNS / a.experiment

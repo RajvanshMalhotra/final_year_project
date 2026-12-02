@@ -20,6 +20,8 @@ from typing import Dict, List
 import torch
 
 TASK_DIR = pathlib.Path(__file__).parent / "kb_level1"
+# Level 1 = the TEST set (official headline). Levels 2-3 = training data only, never scored as headline.
+TASK_DIRS = {1: TASK_DIR, 2: pathlib.Path(__file__).parent / "kb_level2", 3: pathlib.Path(__file__).parent / "kb_level3"}
 MAX_INPUT_ELEMS = 1 << 24          # 16M elements per call (64 MB in fp32)
 MIN_SHRINKABLE = 64                # constants below this are ranks, kernel sizes, dims...
 MIN_SHRINK_TO = 16                 # never shrink a size below this
@@ -34,6 +36,13 @@ class Task:
     sizes: Dict[str, int] = field(default_factory=dict)       # main shape constants
     sizes2: Dict[str, int] = field(default_factory=dict)      # second shape constants
     original_sizes: Dict[str, int] = field(default_factory=dict)
+    level: int = 1
+
+    @property
+    def tid(self) -> str:
+        """Task id used everywhere: '19' for level 1 (unchanged), 'L2_40' / 'L3_7' for levels 2-3."""
+        num = self.path.name.split("_")[0]
+        return num if self.level == 1 else f"L{self.level}_{num}"
 
     def module(self, second_shape: bool = False) -> types.ModuleType:
         return load_module(self.source, self.sizes2 if second_shape else self.sizes, self.name)
@@ -87,8 +96,22 @@ def _shrinkable(consts: Dict[str, int]) -> List[str]:
     return [k for k, v in consts.items() if v >= MIN_SHRINKABLE and not NOT_SIZES.search(k.lower())]
 
 
-def load_task(path: pathlib.Path) -> Task:
-    source = path.read_text()
+def _split_chained(source: str) -> str:
+    """Top-level `height = width = 128` -> `height = 128` / `width = 128` (same meaning), so every size
+    constant can be resized on its own line."""
+    out = []
+    for line in source.splitlines():
+        m = re.match(r"^((?:[A-Za-z_]\w*\s*=\s*){2,})(.+)$", line)
+        if m and "==" not in line:
+            names = [n.strip() for n in m.group(1).split("=") if n.strip()]
+            out += [f"{n} = {m.group(2).strip()}" for n in names]
+        else:
+            out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def load_task(path: pathlib.Path, level: int = 1) -> Task:
+    source = _split_chained(path.read_text())
     consts = _int_constants(source)
     sizes = dict(consts)
     names = _shrinkable(consts)
@@ -111,8 +134,8 @@ def load_task(path: pathlib.Path) -> Task:
                 break
         if sizes2 != sizes:
             break
-    return Task(name=path.stem, path=path, source=source, sizes=sizes, sizes2=sizes2,
-                original_sizes={k: consts[k] for k in sizes})
+    return Task(name=path.stem if level == 1 else f"L{level}_{path.stem}", path=path, source=source,
+                sizes=sizes, sizes2=sizes2, original_sizes={k: consts[k] for k in sizes}, level=level)
 
 
 # Tasks we drop, with the reason (reported in results).
@@ -127,9 +150,20 @@ EVAL_TASKS = ["19", "21", "26", "88", "23", "24", "36", "40", "39", "37",
               "47", "49", "51", "89", "1", "4", "9", "94", "95", "97"]
 
 
-def all_tasks() -> List[Task]:
-    paths = sorted(TASK_DIR.glob("*.py"), key=lambda p: int(p.name.split("_")[0]))
-    return [load_task(p) for p in paths if p.stem not in EXCLUDED]
+SKIPPED: Dict[str, str] = {}      # tasks that could not be loaded/resized safely, with the reason (reported)
+
+
+def all_tasks(level: int = 1) -> List[Task]:
+    paths = sorted(TASK_DIRS[level].glob("*.py"), key=lambda p: int(p.name.split("_")[0]))
+    out = []
+    for p in paths:
+        if p.stem in EXCLUDED:
+            continue
+        try:
+            out.append(load_task(p, level))
+        except Exception as e:           # e.g. chained assignments the resizer can't rewrite, missing packages
+            SKIPPED[f"L{level}_{p.stem}"] = f"{type(e).__name__}: {str(e)[:120]}"
+    return out
 
 
 def eval_tasks() -> List[Task]:
@@ -140,11 +174,17 @@ def train_tasks() -> List[Task]:
     return [t for t in all_tasks() if t.name.split("_")[0] not in EVAL_TASKS]
 
 
-def get_task(name_or_number: str) -> Task:
-    for p in TASK_DIR.glob("*.py"):
-        if p.stem == name_or_number or p.name.split("_")[0] == str(name_or_number):
-            return load_task(p)
-    raise KeyError(name_or_number)
+def get_task(task_id: str) -> Task:
+    """Accepts '19', '19_ReLU', 'L2_40' or 'L2_40_Conv2d...' (the tid or the full name)."""
+    task_id = str(task_id)
+    level, rest = 1, task_id
+    if task_id[:1] == "L" and task_id[1:2].isdigit() and task_id[2:3] == "_":
+        level, rest = int(task_id[1]), task_id[3:]
+    num = rest.split("_")[0]
+    for p in TASK_DIRS[level].glob("*.py"):
+        if p.name.split("_")[0] == num:
+            return load_task(p, level)
+    raise KeyError(task_id)
 
 
 if __name__ == "__main__":

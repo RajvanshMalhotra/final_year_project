@@ -92,7 +92,7 @@ def build_steps(sources: list[str] | None = None) -> list[dict]:
 
 
 def _messages(task_name: str) -> list[dict]:
-    t = get_task(task_name.split("_")[0])
+    t = get_task(task_name)                             # full name works for every level
     return [prompts.system_prompt("NVIDIA GPU (strict FP32)"), prompts.first_turn(t.prompt_source())]
 
 
