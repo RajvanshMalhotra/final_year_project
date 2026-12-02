@@ -1,0 +1,156 @@
+"""Part 1: can a small model learn to write kernels from a big model's CHECKED answers?
+
+  teacher  gpt-oss-20b wrote kernels for the 79 training tasks (runs/distill_teacher.jsonl);
+           only kernels the checker accepted become training data (rejection sampling, as in ReST-EM)
+  student A  a tiny Qwen2-style model trained FROM SCRATCH on that data
+  student B  Qwen2.5-Coder-0.5B-Instruct (already knows code), fine-tuned on the same data
+Both are tested on the 20 held-out tasks with the same checker, 1 try, k samples per task.
+
+Decision rule (written before the results): if A gets ~0% correct while B gets >0%, training
+from scratch is not viable at this data/compute budget, and B is "our own model" going forward.
+
+  python -m kernel_agent.distill data
+  python -m kernel_agent.distill train --student B --base /path/Qwen2.5-Coder-0.5B-Instruct
+  python -m kernel_agent.distill train --student A --base /path/Qwen2.5-Coder-0.5B-Instruct   # tokenizer only
+  python -m kernel_agent.distill eval  --student B
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import random
+import time
+
+import torch
+
+from kernel_agent import prompts
+from kernel_agent.loop import RUNS, _log, run_checker
+from kernel_agent.tasks import EVAL_TASKS, get_task
+
+DATA = RUNS / "distill_data.jsonl"
+MAX_PER_TASK = 3
+MAX_LEN = 3072
+
+
+def build_data() -> list[dict]:
+    rows = [json.loads(l) for l in (RUNS / "distill_teacher.jsonl").read_text().splitlines()]
+    by_task: dict[str, list[str]] = {}
+    for r in rows:
+        if r.get("result", {}).get("correct") and r.get("code_file"):
+            code = (RUNS.parent.parent / r["code_file"]).read_text()
+            lst = by_task.setdefault(r["task"], [])
+            if code not in lst and len(lst) < MAX_PER_TASK:
+                lst.append(code)
+    out = []
+    for task, codes in sorted(by_task.items()):
+        for c in codes:
+            out.append({"task": task, "code": c})
+    DATA.write_text("\n".join(json.dumps(x) for x in out) + "\n")
+    print(f"{len(out)} examples from {len(by_task)} of 79 training tasks -> {DATA}")
+    return out
+
+
+def _messages(task_name: str) -> list[dict]:
+    t = get_task(task_name.split("_")[0])
+    return [prompts.system_prompt("NVIDIA GPU (strict FP32)"), prompts.first_turn(t.prompt_source())]
+
+
+def _encode(tok, task: str, code: str):
+    p = tok.apply_chat_template(_messages(task), tokenize=False, add_generation_prompt=True)
+    a = f"```python\n{code.strip()}\n```" + tok.eos_token
+    pi, ai = tok(p, add_special_tokens=False)["input_ids"], tok(a, add_special_tokens=False)["input_ids"]
+    ids = (pi + ai)[:MAX_LEN]
+    labels = ([-100] * len(pi) + ai)[:MAX_LEN]
+    return torch.tensor(ids), torch.tensor(labels)
+
+
+def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+    torch.manual_seed(seed); random.seed(seed)
+    tok = AutoTokenizer.from_pretrained(base)
+    if student == "B":
+        model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16)
+        lr, epochs = 2e-5, 3
+    else:  # A: same family, tiny, random weights: knows nothing about code or English
+        cfg = AutoConfig.from_pretrained(base)
+        cfg.hidden_size, cfg.intermediate_size = 384, 1536
+        cfg.num_hidden_layers, cfg.num_attention_heads, cfg.num_key_value_heads = 6, 6, 2
+        cfg.tie_word_embeddings = True
+        model = AutoModelForCausalLM.from_config(cfg).to(torch.bfloat16)
+        lr, epochs = 5e-4, 30
+    model.cuda().train()
+    n_params = sum(p.numel() for p in model.parameters())
+    data = [json.loads(l) for l in DATA.read_text().splitlines()]
+    enc = [_encode(tok, d["task"], d["code"]) for d in data]
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
+    accum, step, t0, log = 8, 0, time.time(), []
+    total = epochs * len(enc) // accum
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / max(1, total // 10)))
+    for ep in range(epochs):
+        random.shuffle(enc)
+        run = 0.0
+        for i, (ids, labels) in enumerate(enc):
+            loss = model(input_ids=ids[None].cuda(), labels=labels[None].cuda()).loss / accum
+            loss.backward()
+            run += loss.item() * accum
+            if (i + 1) % accum == 0:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step(); sched.step(); opt.zero_grad(); step += 1
+        log.append({"epoch": ep, "loss": run / len(enc), "seconds": round(time.time() - t0, 1)})
+        print(log[-1], flush=True)
+    out.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(out); tok.save_pretrained(out)
+    (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "examples": len(enc),
+                                                     "lr": lr, "epochs": epochs, "log": log}, indent=1))
+    print(f"student {student}: {n_params/1e6:.1f}M params, saved to {out}")
+
+
+def evaluate(student: str, model_dir: pathlib.Path, k: int = 2):
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(model_dir)
+    model = AutoModelForCausalLM.from_pretrained(model_dir, torch_dtype=torch.bfloat16).cuda().eval()
+    exp = f"distill_eval_{student}"
+    log_path, code_dir, cache = RUNS / f"{exp}.jsonl", RUNS / exp, RUNS / "baseline_cache.json"
+    code_dir.mkdir(parents=True, exist_ok=True)
+    for tid in EVAL_TASKS:
+        task = get_task(tid)
+        p = tok.apply_chat_template(_messages(task.name), tokenize=False, add_generation_prompt=True)
+        ids = tok(p, return_tensors="pt", add_special_tokens=False).input_ids.cuda()
+        for s in range(k):
+            torch.manual_seed(1000 + s)
+            with torch.no_grad():
+                gen = model.generate(ids, max_new_tokens=2048, do_sample=True, temperature=0.7, top_p=0.95,
+                                     pad_token_id=tok.eos_token_id)
+            text = tok.decode(gen[0, ids.shape[1]:], skip_special_tokens=True)
+            code = prompts.extract_code(text)
+            path = code_dir / f"{task.name}__{student}__s{s}.py"
+            if code is None:
+                res = {"stage": "no_code", "correct": False}
+            else:
+                path.write_text(code)
+                res = run_checker(tid, path, cache)
+            _log(log_path, dict(experiment=exp, task=task.name, arm=student, seed=s, turn=1,
+                                code_file=str(path.relative_to(RUNS.parent.parent)) if code else None,
+                                result=res, time=time.time()))
+            print(task.name, student, s, res.get("stage"), res.get("speedup_eager"), flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["data", "train", "eval"])
+    ap.add_argument("--student", choices=["A", "B"])
+    ap.add_argument("--base", default="")
+    ap.add_argument("--k", type=int, default=2)
+    a = ap.parse_args()
+    out = RUNS / f"student_{a.student}"
+    if a.cmd == "data":
+        build_data()
+    elif a.cmd == "train":
+        train(a.student, a.base, out)
+    else:
+        evaluate(a.student, out, a.k)
+
+
+if __name__ == "__main__":
+    main()
