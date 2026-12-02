@@ -11,7 +11,9 @@ LLM calls run in parallel threads; GPU checks run one at a time (fair timing).
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
+import os
 import json
 import pathlib
 import random
@@ -33,9 +35,24 @@ LOG_LOCK = threading.Lock()
 CHECK_TIMEOUT_S = 300
 
 
+class _GpuLock:
+    """One check on the GPU at a time, across threads AND across separate loop processes
+    (two experiments may run side by side; their timings must not overlap)."""
+
+    def __enter__(self):
+        GPU_LOCK.acquire()
+        self.f = open(os.environ.get("KA_GPU_LOCK", "/tmp/kernel_agent_gpu.lock"), "w")
+        fcntl.flock(self.f, fcntl.LOCK_EX)
+
+    def __exit__(self, *exc):
+        fcntl.flock(self.f, fcntl.LOCK_UN)
+        self.f.close()
+        GPU_LOCK.release()
+
+
 def run_checker(task_id: str, code_path: pathlib.Path, cache: pathlib.Path) -> dict:
     out = code_path.with_suffix(".result.json")
-    with GPU_LOCK:
+    with _GpuLock():
         try:
             subprocess.run([sys.executable, "-m", "kernel_agent.checker", "--task", task_id,
                             "--candidate", str(code_path), "--out", str(out), "--baseline-cache", str(cache)],
