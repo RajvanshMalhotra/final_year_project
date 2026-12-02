@@ -83,8 +83,14 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
         cfg.hidden_size, cfg.intermediate_size = 384, 1536
         cfg.num_hidden_layers, cfg.num_attention_heads, cfg.num_key_value_heads = 6, 6, 2
         cfg.tie_word_embeddings = True
+        if getattr(cfg, "layer_types", None):          # newer transformers keep one entry per layer
+            cfg.layer_types = cfg.layer_types[:cfg.num_hidden_layers]
+        if hasattr(cfg, "max_window_layers"):
+            cfg.max_window_layers = min(cfg.max_window_layers, cfg.num_hidden_layers)
         model = AutoModelForCausalLM.from_config(cfg).to(torch.bfloat16)
         lr, epochs = 5e-4, 30
+    model.gradient_checkpointing_enable()             # trade compute for memory on the shared GPU
+    model.config.use_cache = False
     model.cuda().train()
     n_params = sum(p.numel() for p in model.parameters())
     data = [json.loads(l) for l in DATA.read_text().splitlines()]
