@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import time
 import uuid
@@ -26,6 +27,7 @@ from kernel_agent import llm, prompts
 from kernel_agent.loop import RUNS, ROOT, _log, run_checker
 from kernel_agent.tasks import all_tasks, get_task
 
+TEACHER_MAX_TOKENS = int(os.environ.get("KA_MAX_TOKENS", "16384"))   # GLM thinks before answering; 8192 often ran out
 FIX_NOTE = "Fix this code. Keep what works and change only what the checker shows is wrong."
 
 
@@ -50,7 +52,8 @@ def one_task(tid: str, student: str, teacher: str, rnd: int, seed: int, log_path
     fix_msgs = msgs + [{"role": "assistant", "content": s["text"]},
                        prompts.next_turn(res.get("feedback", ""), FIX_NOTE)]
     try:
-        t = llm.generate(fix_msgs, model=teacher, temperature=0.7, seed=seed, provider="sarvam")
+        t = llm.generate(fix_msgs, model=teacher, temperature=0.7, seed=seed, provider="sarvam",
+                         max_tokens=TEACHER_MAX_TOKENS)
     except Exception as e:
         _log(log_path, dict(row, who="teacher", stage="llm_error", error=str(e)[:300]))
         return {}
