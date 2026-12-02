@@ -19,6 +19,8 @@ MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
 
 
 def _key() -> str:
+    if os.environ.get("LLM_API_KEY"):              # e.g. "EMPTY" for our own vLLM server
+        return os.environ["LLM_API_KEY"].strip()
     if os.environ.get("GROQ_API_KEY"):
         return os.environ["GROQ_API_KEY"].strip()
     f = pathlib.Path.home() / ".groq_key"

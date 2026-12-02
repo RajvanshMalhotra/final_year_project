@@ -27,6 +27,7 @@ import importlib.util
 import json
 import pathlib
 import re
+import statistics
 import sys
 import time
 import traceback
@@ -52,7 +53,9 @@ BANNED = [
     (r"\.half\(\)|float16|bfloat16|\.to\(torch\.(half|float16|bfloat16)\)|tf32|allow_tf32|input_precision",
      "lowers precision"),
 ]
-SEED_TEST = 1234          # different from any seed the LLM could guess from the task file
+SEED_TEST = 1234
+SHARED_GPU = os.environ.get("KA_SHARED_GPU") == "1"   # set on the HPC (GPU shared with other users)
+ROUNDS = 3          # different from any seed the LLM could guess from the task file
 
 
 def _load_candidate(path: pathlib.Path):
@@ -292,13 +295,39 @@ def check(task_id: str, candidate: pathlib.Path, timing: bool = True,
         except Exception as e:
             res["coverage"] = None
             res["coverage_error"] = str(e)[:200]
-        with torch.no_grad():
-            res["new_ms"] = do_bench(lambda: new(*inputs), warmup=25, rep=100, return_mode="median")
         res["new_peak_mem"] = _peak_mem(new, inputs)
         b = _baselines(task, baseline_cache)
         res.update(b)
-        res["speedup_eager"] = b["eager_ms"] / res["new_ms"] if b.get("eager_ms") else None
-        res["speedup_compile"] = b["compile_ms"] / res["new_ms"] if b.get("compile_ms") else None
+        if SHARED_GPU:
+            # Someone else is using this GPU: a baseline timed earlier is not comparable. Time ours and the
+            # baselines back to back, ROUNDS times, and take the median of the per-round ratios.
+            ref_c = None
+            if b.get("compile_ms"):
+                try:
+                    ref_c = torch.compile(ref)
+                    ref_c(*inputs)
+                except Exception:
+                    ref_c = None
+            se, sc, nm = [], [], []
+            with torch.no_grad():
+                for _ in range(ROUNDS):
+                    t_new = do_bench(lambda: new(*inputs), warmup=25, rep=100, return_mode="median")
+                    t_eag = do_bench(lambda: ref(*inputs), warmup=25, rep=100, return_mode="median")
+                    nm.append(t_new)
+                    se.append(t_eag / t_new)
+                    if ref_c is not None:
+                        sc.append(do_bench(lambda: ref_c(*inputs), warmup=25, rep=100, return_mode="median") / t_new)
+            res["new_ms"] = statistics.median(nm)
+            res["speedup_eager"] = statistics.median(se)
+            res["speedup_compile"] = statistics.median(sc) if sc else None
+            res["speedup_eager_rounds"] = [round(x, 4) for x in se]
+            res["timing"] = f"shared GPU: {ROUNDS} interleaved rounds, median ratio"
+        else:
+            with torch.no_grad():
+                res["new_ms"] = do_bench(lambda: new(*inputs), warmup=25, rep=100, return_mode="median")
+            res["speedup_eager"] = b["eager_ms"] / res["new_ms"] if b.get("eager_ms") else None
+            res["speedup_compile"] = b["compile_ms"] / res["new_ms"] if b.get("compile_ms") else None
+            res["timing"] = "dedicated GPU: cached baseline"
         cov = res.get("coverage")
         lazy = cov is not None and cov < 0.3
         fb = f"Correct on all hidden tests. Speed: {res['speedup_eager']:.2f}x vs PyTorch eager"

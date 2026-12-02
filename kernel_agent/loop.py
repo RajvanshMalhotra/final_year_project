@@ -77,7 +77,10 @@ def episode(exp: str, task_id: str, arm: str, seed: int, turns: int, model: str,
             temperature=temperature, prompt_tokens=r["prompt_tokens"], completion_tokens=r["completion_tokens"],
             llm_seconds=r["seconds"], code_file=str(path.relative_to(ROOT)) if code else None,
             situation=sit, guidance_next=guide, result=res, time=time.time())))
-        msgs += [{"role": "assistant", "content": r["text"]}, prompts.next_turn(res.get("feedback", ""), guide)]
+        # Short memory: the model sees the task, its LAST attempt and the feedback (not every earlier turn).
+        # Keeps prompts small and the same size each turn, so arms are compared at equal context.
+        msgs = msgs[:2] + [{"role": "assistant", "content": r["text"]},
+                           prompts.next_turn(res.get("feedback", ""), guide)]
     return rows
 
 
