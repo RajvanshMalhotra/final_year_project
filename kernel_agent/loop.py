@@ -112,7 +112,7 @@ def _done(log_path: pathlib.Path, turns: int) -> set:
     if log_path.exists():
         for line in log_path.read_text().splitlines():
             r = json.loads(line)
-            if r.get("turn") == turns or r.get("stage") == "llm_error":
+            if r.get("turn") == turns:                 # llm_error / budget-stop episodes are retried on resume
                 done.add((r["task"], r["arm"], r["seed"]))
     return done
 
