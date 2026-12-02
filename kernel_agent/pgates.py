@@ -12,6 +12,7 @@ the teacher's fixes, the checker's verdict on each). Arms differ only in what is
   python -m kernel_agent.pgates pool  --round 1
   python -m kernel_agent.pgates train --round 1 --init runs/student_C_L23 --base <qwen dir> --seeds 0,1
   python -m kernel_agent.pgates eval  --round 1 --k 8
+  python -m kernel_agent.pgates run   ...   (train -> score -> drop weights, one model at a time; low disk)
   python -m kernel_agent.pgates analyze --round 1
 """
 from __future__ import annotations
@@ -95,9 +96,38 @@ def train_all(rnd: int, init: str, base: str, seeds: list[int]):
         merge(init, _dir(rnd, "V", seed), _dir(rnd, f"A{a}", seed), a)
 
 
+def _drop_weights(d):
+    """The shared HPC disk is nearly full: once a model is scored, keep its logs, drop its weights."""
+    for f in d.glob("*.safetensors"):
+        f.unlink()
+
+
+def run_all(rnd: int, init: str, base: str, seeds: list[int], k: int):
+    """train -> score -> drop weights, one model at a time (peak disk ~3 models instead of 14).
+    V's weights are kept: the A arm is built from them, and V starts the next round."""
+    p = pool(rnd)
+    evaluate(init, f"pg_r{rnd}_eval_base", k)
+    for seed in seeds:
+        for arm in ["V"] + [a for a in ARMS if a != "V"]:
+            out = _dir(rnd, arm, seed)
+            if not (out / "train_log.json").exists():
+                f = RUNS / f"pg_r{rnd}_{arm.replace('-', 'm')}_s{seed}.jsonl"
+                f.write_text("\n".join(json.dumps(x) for x in arm_data(arm, p, seed)) + "\n")
+                distill.train("C", base, out, seed=seed, init=init, extra=[str(f)])
+            evaluate(out, f"pg_r{rnd}_eval_{arm.replace('-', 'm')}_s{seed}", k)
+            if arm == "V":
+                for a in ALPHAS:
+                    m = _dir(rnd, f"A{a}", seed)
+                    merge(init, out, m, a)
+                    evaluate(m, f"pg_r{rnd}_eval_A{a}_s{seed}", k)
+                    _drop_weights(m)
+            else:
+                _drop_weights(out)
+
+
 def merge(init: str, new, out, a: float):
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    if (out / "config.json").exists():
+    if (out / "config.json").exists() and any(out.glob("*.safetensors")):
         return
     old = AutoModelForCausalLM.from_pretrained(init, dtype=torch.float32)
     m = AutoModelForCausalLM.from_pretrained(new, dtype=torch.float32)
@@ -115,7 +145,7 @@ def evaluate(model_dir, name: str, k: int):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     log_path = RUNS / f"{name}.jsonl"
     if log_path.exists() and len(log_path.read_text().splitlines()) >= k * len(EVAL_TASKS):
-        return
+        return                                          # already scored (resume after a stop)
     log_path.unlink(missing_ok=True)
     code_dir = RUNS / name; code_dir.mkdir(parents=True, exist_ok=True)
     tok = AutoTokenizer.from_pretrained(model_dir)
@@ -228,7 +258,7 @@ def analyze(rnd: int, seeds: list[int]):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pool", "train", "eval", "analyze"])
+    ap.add_argument("cmd", choices=["pool", "train", "eval", "run", "analyze"])
     ap.add_argument("--round", type=int, default=1)
     ap.add_argument("--init", default=str(RUNS / "student_C_L23"))
     ap.add_argument("--base", default="")
@@ -242,6 +272,8 @@ def main():
         train_all(a.round, a.init, a.base, seeds)
     elif a.cmd == "eval":
         eval_all(a.round, a.init, seeds, a.k)
+    elif a.cmd == "run":
+        run_all(a.round, a.init, a.base, seeds, a.k)
     else:
         analyze(a.round, seeds)
 
