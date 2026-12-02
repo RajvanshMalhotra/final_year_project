@@ -2,8 +2,10 @@
 
   teacher  gpt-oss-20b wrote kernels for the 79 training tasks (runs/distill_teacher.jsonl);
            only kernels the checker accepted become training data (rejection sampling, as in ReST-EM)
-  student A  a tiny Qwen2-style model trained FROM SCRATCH on that data
-  student B  Qwen2.5-Coder-0.5B-Instruct (already knows code), fine-tuned on the same data
+  2x2 design:                answers only   answers + improvement steps
+    tiny, from scratch           A                    D
+    0.5B pretrained coder        B                    C
+  (tiny = Qwen2-style, 6 layers, random weights; 0.5B = Qwen2.5-Coder-0.5B-Instruct)
 Both are tested on the 20 held-out tasks with the same checker, 1 try, k samples per task.
 
 Decision rule (written before the results): if A gets ~0% correct while B gets >0%, training
@@ -114,7 +116,7 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
     if student in ("B", "C"):                          # C = B's recipe + improvement steps
         model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16)
         lr, epochs = 2e-5, 3
-    else:  # A: same family, tiny, random weights: knows nothing about code or English
+    else:  # A and D: same family, tiny, random weights: knows nothing about code or English
         base_cfg = AutoConfig.from_pretrained(base)
         small = dict(hidden_size=384, intermediate_size=1536, num_hidden_layers=6, num_attention_heads=6,
                      num_key_value_heads=2, tie_word_embeddings=True)
@@ -130,7 +132,7 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
     model.cuda().train()
     n_params = sum(p.numel() for p in model.parameters())
     data = [json.loads(l) for l in DATA.read_text().splitlines()]
-    if student == "C":
+    if student in ("C", "D"):                          # C = B + steps, D = A + steps (2x2 design)
         data = data + [json.loads(l) for l in STEPS.read_text().splitlines() if l.strip()]
     enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback")) for d in data]
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
@@ -189,7 +191,7 @@ def evaluate(student: str, model_dir: pathlib.Path, k: int = 2):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["data", "steps", "train", "eval"])
-    ap.add_argument("--student", choices=["A", "B", "C"])
+    ap.add_argument("--student", choices=["A", "B", "C", "D"])
     ap.add_argument("--base", default="")
     ap.add_argument("--k", type=int, default=2)
     ap.add_argument("--sources", default="distill_teacher", help="comma list of teacher run names")
