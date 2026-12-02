@@ -29,6 +29,7 @@ from kernel_agent.loop import RUNS, _log, run_checker
 from kernel_agent.tasks import EVAL_TASKS, get_task
 
 DATA = RUNS / "distill_data.jsonl"
+STEPS = RUNS / "distill_steps.jsonl"
 MAX_PER_TASK = 3
 MAX_LEN = 3072
 
@@ -57,13 +58,48 @@ def build_data(sources: list[str] | None = None) -> list[dict]:
     return out
 
 
+def build_steps(sources: list[str] | None = None) -> list[dict]:
+    """Improvement steps for student C, taken from the teachers' own episodes:
+    try t (failed, or correct but slower) + the checker's feedback  ->  try t+1 (correct, and faster if t was correct).
+    Only REAL improvements count: the next try must pass every hidden test."""
+    eps: dict[tuple, list[dict]] = {}
+    for name in sources or ["distill_teacher"]:
+        f = RUNS / f"{name}.jsonl"
+        if f.exists():
+            for l in f.read_text().splitlines():
+                r = json.loads(l)
+                if r.get("episode"):
+                    eps.setdefault((name, r["episode"]), []).append(r)
+    out = []
+    for turns in eps.values():
+        turns.sort(key=lambda r: r["turn"])
+        for a, b in zip(turns, turns[1:]):
+            ra, rb = a.get("result", {}), b.get("result", {})
+            if not (a.get("code_file") and b.get("code_file") and rb.get("correct")):
+                continue
+            if ra.get("correct") and (rb.get("speedup_eager") or 0) <= (ra.get("speedup_eager") or 0):
+                continue                                    # correct -> correct only counts if it got faster
+            root = RUNS.parent.parent
+            out.append({"task": a["task"], "prev_code": (root / a["code_file"]).read_text(),
+                        "feedback": ra.get("feedback", ""), "code": (root / b["code_file"]).read_text(),
+                        "kind": "speedup" if ra.get("correct") else "fix"})
+    STEPS.write_text("\n".join(json.dumps(x) for x in out) + "\n")
+    print(f"{len(out)} improvement steps ({sum(x['kind'] == 'fix' for x in out)} fixes, "
+          f"{sum(x['kind'] == 'speedup' for x in out)} speed-ups) -> {STEPS}")
+    return out
+
+
 def _messages(task_name: str) -> list[dict]:
     t = get_task(task_name.split("_")[0])
     return [prompts.system_prompt("NVIDIA GPU (strict FP32)"), prompts.first_turn(t.prompt_source())]
 
 
-def _encode(tok, task: str, code: str):
-    p = tok.apply_chat_template(_messages(task), tokenize=False, add_generation_prompt=True)
+def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: str | None = None):
+    msgs = _messages(task)
+    if prev_code is not None:                           # an improvement step: same format the agent loop uses
+        msgs += [{"role": "assistant", "content": f"```python\n{prev_code.strip()}\n```"},
+                 prompts.next_turn(feedback or "")]
+    p = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
     a = f"```python\n{code.strip()}\n```" + tok.eos_token
     pi, ai = tok(p, add_special_tokens=False)["input_ids"], tok(a, add_special_tokens=False)["input_ids"]
     ids = (pi + ai)[:MAX_LEN]
@@ -75,18 +111,18 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
     torch.manual_seed(seed); random.seed(seed)
     tok = AutoTokenizer.from_pretrained(base)
-    if student == "B":
-        model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16)
+    if student in ("B", "C"):                          # C = B's recipe + improvement steps
+        model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16)
         lr, epochs = 2e-5, 3
     else:  # A: same family, tiny, random weights: knows nothing about code or English
-        cfg = AutoConfig.from_pretrained(base)
-        cfg.hidden_size, cfg.intermediate_size = 384, 1536
-        cfg.num_hidden_layers, cfg.num_attention_heads, cfg.num_key_value_heads = 6, 6, 2
-        cfg.tie_word_embeddings = True
-        if getattr(cfg, "layer_types", None):          # newer transformers keep one entry per layer
-            cfg.layer_types = cfg.layer_types[:cfg.num_hidden_layers]
-        if hasattr(cfg, "max_window_layers"):
-            cfg.max_window_layers = min(cfg.max_window_layers, cfg.num_hidden_layers)
+        base_cfg = AutoConfig.from_pretrained(base)
+        small = dict(hidden_size=384, intermediate_size=1536, num_hidden_layers=6, num_attention_heads=6,
+                     num_key_value_heads=2, tie_word_embeddings=True)
+        if getattr(base_cfg, "layer_types", None):      # newer transformers validate one entry per layer,
+            small["layer_types"] = base_cfg.layer_types[:6]   # so every size field is set in ONE call
+        if hasattr(base_cfg, "max_window_layers"):
+            small["max_window_layers"] = min(base_cfg.max_window_layers, 6)
+        cfg = AutoConfig.from_pretrained(base, **small)
         model = AutoModelForCausalLM.from_config(cfg).to(torch.bfloat16)
         lr, epochs = 5e-4, 30
     model.gradient_checkpointing_enable()             # trade compute for memory on the shared GPU
@@ -94,7 +130,9 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
     model.cuda().train()
     n_params = sum(p.numel() for p in model.parameters())
     data = [json.loads(l) for l in DATA.read_text().splitlines()]
-    enc = [_encode(tok, d["task"], d["code"]) for d in data]
+    if student == "C":
+        data = data + [json.loads(l) for l in STEPS.read_text().splitlines() if l.strip()]
+    enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback")) for d in data]
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
     accum, step, t0, log = 8, 0, time.time(), []
     total = epochs * len(enc) // accum
@@ -150,8 +188,8 @@ def evaluate(student: str, model_dir: pathlib.Path, k: int = 2):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["data", "train", "eval"])
-    ap.add_argument("--student", choices=["A", "B"])
+    ap.add_argument("cmd", choices=["data", "steps", "train", "eval"])
+    ap.add_argument("--student", choices=["A", "B", "C"])
     ap.add_argument("--base", default="")
     ap.add_argument("--k", type=int, default=2)
     ap.add_argument("--sources", default="distill_teacher", help="comma list of teacher run names")
@@ -159,6 +197,8 @@ def main():
     out = RUNS / f"student_{a.student}"
     if a.cmd == "data":
         build_data(a.sources.split(","))
+    elif a.cmd == "steps":
+        build_steps(a.sources.split(","))
     elif a.cmd == "train":
         train(a.student, a.base, out)
     else:

@@ -91,6 +91,32 @@ def _sarvam_generate(messages, model, temperature, max_tokens) -> dict:
             "seconds": round(time.time() - t0, 2)}
 
 
+_HF = {}
+_HF_LOCK = __import__("threading").Lock()
+
+
+def _hf_generate(messages, model_dir, temperature, max_tokens, seed) -> dict:
+    """Our own trained student (a local Hugging Face model folder) inside the same agent loop."""
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    with _HF_LOCK:                                    # one model, one generation at a time
+        if model_dir not in _HF:
+            tok = AutoTokenizer.from_pretrained(model_dir)
+            mdl = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
+            _HF[model_dir] = (tok, mdl)
+        tok, mdl = _HF[model_dir]
+        t0 = time.time()
+        ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt").cuda()
+        if seed is not None:
+            torch.manual_seed(seed)
+        with torch.no_grad():
+            out = mdl.generate(ids, max_new_tokens=min(max_tokens, 2048), do_sample=True, temperature=temperature,
+                               top_p=0.95, pad_token_id=tok.eos_token_id)
+        text = tok.decode(out[0, ids.shape[1]:], skip_special_tokens=True)
+        return {"text": text, "model": model_dir, "prompt_tokens": ids.shape[1],
+                "completion_tokens": out.shape[1] - ids.shape[1], "seconds": round(time.time() - t0, 2)}
+
+
 def list_models() -> list[str]:
     return sorted(m["id"] for m in _post("/models", None)["data"])
 
@@ -98,6 +124,8 @@ def list_models() -> list[str]:
 def generate(messages: list[dict], model: str | None = None, temperature: float = 0.7,
              max_tokens: int = 8192, seed: int | None = None, retries: int = 8) -> dict:
     """Returns {"text", "model", "prompt_tokens", "completion_tokens", "seconds"}."""
+    if os.environ.get("LLM_PROVIDER") == "hf":
+        return _hf_generate(messages, model or MODEL, temperature, max_tokens, seed)
     if os.environ.get("LLM_PROVIDER") == "sarvam":
         wait = 5.0
         for attempt in range(retries):
