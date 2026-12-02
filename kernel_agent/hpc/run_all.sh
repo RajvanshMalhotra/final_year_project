@@ -4,9 +4,9 @@
 #   bash kernel_agent/hpc/run_all.sh map         # LLM picks situation -> principle (majority of 5)
 #   bash kernel_agent/hpc/run_all.sh run         # Part 3 + Part 1 teacher data (tmux: ka_p3, ka_p1)
 #   bash kernel_agent/hpc/run_all.sh status
-# Everything lives under $W (/home is full there); caches are redirected too.
+# Everything lives under $W (~/gpu_research); caches are redirected there too.
 set -euo pipefail
-W=${W:-/tmp/gpu_research}   # ~/gpu_research links here (/home is full)
+W=${W:-$HOME/gpu_research}
 REPO=$W/fyp
 MODEL_DIR=$W/gpt-oss-20b
 PORT=${PORT:-8011}
