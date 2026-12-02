@@ -106,7 +106,9 @@ def _hf_generate(messages, model_dir, temperature, max_tokens, seed) -> dict:
             _HF[model_dir] = (tok, mdl)
         tok, mdl = _HF[model_dir]
         t0 = time.time()
-        ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt").cuda()
+        # text first, then tokenize (newer transformers return a dict-like object from apply_chat_template)
+        prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        ids = tok(prompt, return_tensors="pt", add_special_tokens=False).input_ids.cuda()
         if seed is not None:
             torch.manual_seed(seed)
         with torch.no_grad():
