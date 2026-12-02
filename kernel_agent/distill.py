@@ -33,7 +33,7 @@ from kernel_agent.tasks import EVAL_TASKS, get_task
 DATA = RUNS / "distill_data.jsonl"
 STEPS = RUNS / "distill_steps.jsonl"
 MAX_PER_TASK = 3
-MAX_LEN = 3072
+MAX_LEN = int(__import__("os").environ.get("KA_MAX_LEN", "3072"))   # L2/L3 runs use 8192 (longer tasks)
 
 
 def build_data(sources: list[str] | None = None) -> list[dict]:
@@ -104,9 +104,9 @@ def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: s
     p = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
     a = f"```python\n{code.strip()}\n```" + tok.eos_token
     pi, ai = tok(p, add_special_tokens=False)["input_ids"], tok(a, add_special_tokens=False)["input_ids"]
-    ids = (pi + ai)[:MAX_LEN]
-    labels = ([-100] * len(pi) + ai)[:MAX_LEN]
-    return torch.tensor(ids), torch.tensor(labels)
+    if len(pi) + len(ai) > MAX_LEN:                     # never train on a cut-off answer (half a kernel; an
+        return None                                     # answer cut to nothing even gives a NaN loss)
+    return torch.tensor(pi + ai), torch.tensor([-100] * len(pi) + ai)
 
 
 def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str | None = None,
@@ -145,6 +145,9 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
     if epochs_override:
         epochs = epochs_override
     enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback")) for d in data]
+    skipped = sum(e is None for e in enc)
+    enc = [e for e in enc if e is not None]
+    print(f"{len(enc)} examples fit in {MAX_LEN} tokens, {skipped} longer ones skipped", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
     accum, step, t0, log = 8, 0, time.time(), []
     total = epochs * len(enc) // accum
@@ -163,7 +166,7 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
         print(log[-1], flush=True)
     out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(out); tok.save_pretrained(out)
-    (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "examples": len(enc),
+    (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "examples": len(enc), "skipped_too_long": skipped, "max_len": MAX_LEN,
                                                      "lr": lr, "epochs": epochs, "log": log}, indent=1))
     print(f"student {student}: {n_params/1e6:.1f}M params, saved to {out}")
 
