@@ -42,6 +42,22 @@ def _post(path: str, body: dict | None, timeout: float = 180):
         return json.loads(r.read())
 
 
+def _sarvam_generate(messages, model, temperature, max_tokens) -> dict:
+    """DeepSeek V4.1 Flash served by Sarvam AI, called exactly as in Sarvam's example:
+    SarvamAI(api_subscription_key=...).chat.completions_v2(model=..., messages=..., ...)."""
+    from sarvamai import SarvamAI
+    key = os.environ.get("SARVAM_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("SARVAM_API_KEY is not set")
+    t0 = time.time()
+    r = SarvamAI(api_subscription_key=key).chat.completions_v2(
+        model=model, messages=messages, temperature=temperature, top_p=0.95, max_tokens=max_tokens)
+    u = getattr(r, "usage", None)
+    return {"text": r.choices[0].message.content or "", "model": model,
+            "prompt_tokens": getattr(u, "prompt_tokens", None), "completion_tokens": getattr(u, "completion_tokens", None),
+            "seconds": round(time.time() - t0, 2)}
+
+
 def list_models() -> list[str]:
     return sorted(m["id"] for m in _post("/models", None)["data"])
 
@@ -49,6 +65,16 @@ def list_models() -> list[str]:
 def generate(messages: list[dict], model: str | None = None, temperature: float = 0.7,
              max_tokens: int = 8192, seed: int | None = None, retries: int = 8) -> dict:
     """Returns {"text", "model", "prompt_tokens", "completion_tokens", "seconds"}."""
+    if os.environ.get("LLM_PROVIDER") == "sarvam":
+        wait = 5.0
+        for attempt in range(retries):
+            try:
+                return _sarvam_generate(messages, model or MODEL, temperature, max_tokens)
+            except Exception as e:  # SDK raises its own types; back off on any transient failure
+                if attempt == retries - 1:
+                    raise RuntimeError(f"Sarvam call failed: {str(e)[:300]}") from None
+                time.sleep(wait)
+                wait = min(wait * 2, 120)
     body = {"model": model or MODEL, "messages": messages, "temperature": temperature,
             "max_completion_tokens": max_tokens}
     if seed is not None:
