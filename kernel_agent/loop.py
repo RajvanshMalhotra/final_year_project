@@ -65,16 +65,26 @@ def run_checker(task_id: str, code_path: pathlib.Path, cache: pathlib.Path) -> d
     return json.loads(out.read_text())
 
 
+# Opt-in settings (teacher data runs only; experiments that compare arms keep the defaults so runs stay comparable).
+MAX_TOKENS = int(os.environ.get("KA_MAX_TOKENS", "8192"))
+STOP_ON_CAP = os.environ.get("KA_STOP_ON_CAP") == "1"
+CODE_FIRST = os.environ.get("KA_CODE_FIRST") == "1"
+CODE_FIRST_NOTE = ("Keep any reasoning short. Write the complete ```python code block first, "
+                   "then at most a few lines of explanation.")
+
+
 def episode(exp: str, task_id: str, arm: str, seed: int, turns: int, model: str, gpu: str,
             log_path: pathlib.Path, code_dir: pathlib.Path, cache: pathlib.Path, temperature: float) -> list[dict]:
     task = get_task(task_id)
     ep_id = uuid.uuid4().hex[:10]
     rng = random.Random(int(hashlib.md5(f"{task.name}|{seed}".encode()).hexdigest()[:8], 16))
     msgs = [prompts.system_prompt(gpu), prompts.first_turn(task.prompt_source())]
+    if CODE_FIRST:
+        msgs[1] = dict(msgs[1], content=msgs[1]["content"] + "\n\n" + CODE_FIRST_NOTE)
     rows = []
     for turn in range(1, turns + 1):
         try:
-            r = llm.generate(msgs, model=model, temperature=temperature, seed=seed * 100 + turn)
+            r = llm.generate(msgs, model=model, temperature=temperature, seed=seed * 100 + turn, max_tokens=MAX_TOKENS)
         except Exception as e:
             rows.append(_log(log_path, dict(experiment=exp, episode=ep_id, task=task.name, arm=arm, seed=seed,
                                             turn=turn, model=model, stage="llm_error", error=str(e)[:500])))
@@ -87,13 +97,19 @@ def episode(exp: str, task_id: str, arm: str, seed: int, turns: int, model: str,
         else:
             path.write_text(code)
             res = run_checker(task.tid, path, cache)
+        capped = code is None and (r["completion_tokens"] or 0) >= MAX_TOKENS
+        if capped:                                      # keep the raw reply so we can see what used the tokens
+            path.with_suffix(".capped.txt").write_text(r["text"])
         sit = situation(res)
         guide = guidance(arm, sit, rng) if turn < turns else ""
         rows.append(_log(log_path, dict(
             experiment=exp, episode=ep_id, task=task.name, tid=task.tid, arm=arm, seed=seed, turn=turn, model=r["model"],
             temperature=temperature, prompt_tokens=r["prompt_tokens"], completion_tokens=r["completion_tokens"],
             llm_seconds=r["seconds"], code_file=str(path.relative_to(ROOT)) if code else None,
-            situation=sit, guidance_next=guide, result=res, time=time.time())))
+            situation=sit, guidance_next=guide, result=res, time=time.time(),
+            **({"stopped": "output_cap"} if capped and STOP_ON_CAP else {}))))
+        if capped and STOP_ON_CAP:                      # a reply that ran out of tokens is paid for and usually
+            break                                       # repeats on the next try; stop this episode instead
         # Short memory: the model sees the task, its LAST attempt and the feedback (not every earlier turn).
         # Keeps prompts small and the same size each turn, so arms are compared at equal context.
         msgs = msgs[:2] + [{"role": "assistant", "content": r["text"]},
@@ -112,7 +128,7 @@ def _done(log_path: pathlib.Path, turns: int) -> set:
     if log_path.exists():
         for line in log_path.read_text().splitlines():
             r = json.loads(line)
-            if r.get("turn") == turns:                 # llm_error / budget-stop episodes are retried on resume
+            if r.get("turn") == turns or r.get("stopped"):   # llm_error / budget-stop episodes are retried on resume
                 done.add((r["task"], r["arm"], r["seed"]))
     return done
 
