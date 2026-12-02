@@ -37,17 +37,23 @@ _COMMON = ["tanh", "log1p", "sigmoid", "erf", "exp", "log", "sqrt", "rsqrt", "ma
 
 def triton_notes() -> str:
     """API facts read from the installed Triton (identical for every arm of every experiment).
-    Added after pilot v0, where ~half of all crashes were the same three API slips."""
+    Added after pilots v0/v1: most crashes were API slips (x.data_ptr() passed as a pointer, missing tl.tanh,
+    tl.full without dtype, tl.arange(dtype=...)). Every line is read from the installed version or verified on it."""
     try:
+        import inspect
+
         import triton
         import triton.language as tl
     except Exception:
         return ""
     missing = [n for n in _COMMON if not hasattr(tl, n) and not hasattr(tl.math, n)]
     lines = [f"Triton {triton.__version__} notes:",
-             "- Do not type-annotate pointer or size arguments of @triton.jit functions (write `x_ptr`, not "
-             "`x_ptr: tl.int64`); only block sizes use `: tl.constexpr`.",
-             "- tl.full(shape, value, dtype) needs the dtype argument."]
+             "- Pass the torch tensors themselves to the kernel (`kernel[grid](x, y, n, BLOCK=...)`), not "
+             "`x.data_ptr()`: an int is not a pointer and tl.load will fail.",
+             "- Do not type-annotate pointer or size arguments of @triton.jit functions; only block sizes use "
+             "`: tl.constexpr`."]
+    sig = lambda f: str(inspect.signature(f)).replace(", _semantic=None", "")
+    lines.append(f"- Signatures: tl.full{sig(tl.full)}, tl.arange{sig(tl.arange)}.")
     if missing:
         lines.append(f"- Not available in this version: {', '.join('tl.' + m for m in missing)}. "
                      "Build them from available functions (e.g. tanh(x) = 2*tl.sigmoid(2*x) - 1).")
