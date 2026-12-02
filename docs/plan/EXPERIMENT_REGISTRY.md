@@ -24,3 +24,14 @@ Declined/not built: sandbox escape (declined, safety); backward residual connect
 - HPC: ~/gpu_research only (never /tmp); private pylib (transformers≥5.10, backports.tarfile, NO numpy); SETUPTOOLS_USE_DISTUTILS=stdlib; tmux sessions ka_vllm/ka_p3/ka_p1; scripts kernel_agent/hpc/run_all.sh.
 - Code: final_year_project branch feat/kernel-agent. Registry doc in repo: docs/plan/EXPERIMENT_REGISTRY.md.
 
+
+## Results log (3 Dec 2026)
+- **Principles in the prompt (P3, GLM 5.3 Flash, 20 L1 tasks x 3 seeds x 3 turns, 240 episodes):** solved
+  plain 56/60, principle 57, random 57, engineering 57; faster than PyTorch 40 / 45 / 42 / 39. Paired tests:
+  principle vs plain p = 0.23 (speed ratio 1.10x, 95% CI 0.94-1.29); vs random p = 0.38 (1.02x, 0.93-1.14);
+  vs engineering p = 0.07. **No effect established.** Design faults (ours): ceiling (~95% solved), no sample-size
+  check, nothing for the principles to act on (7 lazy tries in 730, no banned code). Earlier gpt-oss-20b run: same
+  conclusion. Replaced by the principle-gates experiment: docs/plan/PRINCIPLE_GATES.md.
+- **Teacher data (GLM, step A):** L2 108 correct kernels / 55 of 98 tasks; L3 49 / 30 of 50. 88 of 179 L2 replies hit
+  the 8k output limit with empty content (all hidden reasoning); 16k limit cut this to 2 of 36 on L3.
+- **Students, agent loop (3 tries, 20 held-out L1 tasks, 2 seeds):** B 1/20, C 2/20, A 0/20, D 0/20 tasks solved.
