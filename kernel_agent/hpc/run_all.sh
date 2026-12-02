@@ -6,7 +6,7 @@
 #   bash kernel_agent/hpc/run_all.sh status
 # Everything lives under $W (/home is full there); caches are redirected too.
 set -euo pipefail
-W=${W:-/tmp/rajvansh_ka}
+W=${W:-/tmp/gpu_research}   # ~/gpu_research links here (/home is full)
 REPO=$W/fyp
 MODEL_DIR=$W/gpt-oss-20b
 PORT=${PORT:-8011}
