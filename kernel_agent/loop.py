@@ -36,26 +36,33 @@ CHECK_TIMEOUT_S = 300
 
 
 class _GpuLock:
-    """One check on the GPU at a time, across threads AND across separate loop processes
-    (two experiments may run side by side; their timings must not overlap)."""
+    """One TIMED check on the GPU at a time, across threads AND across separate loop processes
+    (two experiments may run side by side; their timings must not overlap).
+    shared=True is for correctness-only checks: they may run together, but never during a timed check."""
+
+    def __init__(self, shared: bool = False):
+        self.shared = shared
 
     def __enter__(self):
-        GPU_LOCK.acquire()
+        if not self.shared:
+            GPU_LOCK.acquire()
         self.f = open(os.environ.get("KA_GPU_LOCK", "/tmp/kernel_agent_gpu.lock"), "w")
-        fcntl.flock(self.f, fcntl.LOCK_EX)
+        fcntl.flock(self.f, fcntl.LOCK_SH if self.shared else fcntl.LOCK_EX)
 
     def __exit__(self, *exc):
         fcntl.flock(self.f, fcntl.LOCK_UN)
         self.f.close()
-        GPU_LOCK.release()
+        if not self.shared:
+            GPU_LOCK.release()
 
 
-def run_checker(task_id: str, code_path: pathlib.Path, cache: pathlib.Path) -> dict:
+def run_checker(task_id: str, code_path: pathlib.Path, cache: pathlib.Path, timing: bool = True) -> dict:
     out = code_path.with_suffix(".result.json")
-    with _GpuLock():
+    with _GpuLock(shared=not timing):
         try:
             subprocess.run([sys.executable, "-m", "kernel_agent.checker", "--task", task_id,
-                            "--candidate", str(code_path), "--out", str(out), "--baseline-cache", str(cache)],
+                            "--candidate", str(code_path), "--out", str(out), "--baseline-cache", str(cache)]
+                           + ([] if timing else ["--no-timing"]),
                            cwd=ROOT, timeout=CHECK_TIMEOUT_S, capture_output=True)
         except subprocess.TimeoutExpired:
             return {"stage": "timeout", "correct": False,

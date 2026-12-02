@@ -1,0 +1,250 @@
+"""Principle gates: Vedic principles as LEARNING RULES in the self-improvement loop (not prompt text).
+Design and pre-registered tests: docs/plan/PRINCIPLE_GATES.md.
+
+Every arm starts from the same student and the same round pool (step B: the student's own attempts on level 2,
+the teacher's fixes, the checker's verdict on each). Arms differ only in what is absorbed and how:
+  G0  absorb every teacher fix, verified or not               (no discrimination)
+  V   viveka: only checker-verified fixes, shown as process   (own mistake + feedback -> fix)
+  K-  verified fixes, shown as final answers only             (no karma yoga: the fruit without the work)
+  S   samatvam: V, with failures-fixed and successes weighted equally
+  A   abhyasa/vairagya: new = old + a * (V - old), a in {0.5, 1.5} (a = 1 is V itself)
+
+  python -m kernel_agent.pgates pool  --round 1
+  python -m kernel_agent.pgates train --round 1 --init runs/student_C_L23 --base <qwen dir> --seeds 0,1
+  python -m kernel_agent.pgates eval  --round 1 --k 8
+  python -m kernel_agent.pgates analyze --round 1
+"""
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import math
+import random
+import statistics
+from concurrent.futures import ThreadPoolExecutor
+
+import torch
+
+from kernel_agent import distill, prompts
+from kernel_agent.loop import ROOT, RUNS, _log, run_checker
+from kernel_agent.tasks import EVAL_TASKS, get_task
+
+ARMS = ["G0", "V", "K-", "S"]
+ALPHAS = [0.5, 1.5]
+STAGE_SCORE = {"no_code": 0, "compile_error": 1, "banned_code": 1, "no_triton_kernel": 1,
+               "runtime_error": 2, "timeout": 2, "checker_error": 2, "wrong_output": 3}
+
+
+def _read(rel):
+    return (ROOT / rel).read_text() if rel else None
+
+
+def pool(rnd: int) -> dict:
+    """Everything round `rnd` produced, grouped: student successes, verified fixes, rejected (fake) fixes."""
+    rows = [json.loads(l) for l in (RUNS / f"correct_r{rnd}.jsonl").read_text().splitlines() if l.strip()]
+    student = {(r["task"], r["seed"]): r for r in rows if r.get("who") == "student"}
+    out = {"success": [], "verified": [], "rejected": []}
+    for r in rows:
+        s = student.get((r["task"], r["seed"]))
+        if r.get("who") == "student" and r["result"].get("correct"):
+            out["success"].append({"task": r["task"], "code": _read(r["code_file"])})
+        elif r.get("who") == "teacher" and str(r.get("code_file")).endswith("__teacher_fix.py") and s:
+            ex = {"task": r["task"], "prev_code": _read(s.get("code_file")) or "(no code was written)",
+                  "feedback": s["result"].get("feedback", ""), "code": _read(r["code_file"])}
+            out["verified" if r["result"].get("correct") else "rejected"].append(ex)
+    n = {k: len(v) for k, v in out.items()}
+    n["faked_fix_rate"] = round(n["rejected"] / max(1, n["rejected"] + n["verified"]), 3)
+    (RUNS / f"pg_r{rnd}_pool.json").write_text(json.dumps(n, indent=1))
+    print("pool:", n)
+    return out
+
+
+def arm_data(arm: str, p: dict, seed: int) -> list[dict]:
+    rng = random.Random(seed)
+    if arm == "G0":
+        return p["success"] + p["verified"] + p["rejected"]
+    if arm == "V":
+        return p["success"] + p["verified"]
+    if arm == "K-":
+        return p["success"] + [{"task": x["task"], "code": x["code"]} for x in p["verified"]]
+    if arm == "S":                                  # equal weight: upsample the smaller side to the larger
+        a, b = p["success"], p["verified"]
+        if a and b:
+            small, big = (a, b) if len(a) < len(b) else (b, a)
+            small = [rng.choice(small) for _ in range(len(big))]
+            return small + big
+        return a + b
+    raise ValueError(arm)
+
+
+def _dir(rnd, arm, seed):
+    return RUNS / f"pg_r{rnd}_{arm.replace('-', 'm')}_s{seed}"
+
+
+def train_all(rnd: int, init: str, base: str, seeds: list[int]):
+    p = pool(rnd)
+    for seed, arm in itertools.product(seeds, ARMS):
+        out = _dir(rnd, arm, seed)
+        if (out / "train_log.json").exists():
+            continue
+        f = RUNS / f"pg_r{rnd}_{arm.replace('-', 'm')}_s{seed}.jsonl"
+        f.write_text("\n".join(json.dumps(x) for x in arm_data(arm, p, seed)) + "\n")
+        distill.train("C", base, out, seed=seed, init=init, extra=[str(f)])
+    for seed, a in itertools.product(seeds, ALPHAS):     # arm A: push the V update by a (no training)
+        merge(init, _dir(rnd, "V", seed), _dir(rnd, f"A{a}", seed), a)
+
+
+def merge(init: str, new, out, a: float):
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    if (out / "config.json").exists():
+        return
+    old = AutoModelForCausalLM.from_pretrained(init, dtype=torch.float32)
+    m = AutoModelForCausalLM.from_pretrained(new, dtype=torch.float32)
+    sd_old = old.state_dict()
+    with torch.no_grad():
+        for k, v in m.state_dict().items():
+            v.copy_(sd_old[k] + a * (v - sd_old[k]))
+    m.to(torch.bfloat16).save_pretrained(out)
+    AutoTokenizer.from_pretrained(new).save_pretrained(out)
+    print(f"merged a={a} -> {out}")
+
+
+def evaluate(model_dir, name: str, k: int):
+    """k one-try samples per validation task, fixed seeds (same for every arm), correctness-only checker."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    log_path = RUNS / f"{name}.jsonl"
+    if log_path.exists() and len(log_path.read_text().splitlines()) >= k * len(EVAL_TASKS):
+        return
+    log_path.unlink(missing_ok=True)
+    code_dir = RUNS / name; code_dir.mkdir(parents=True, exist_ok=True)
+    tok = AutoTokenizer.from_pretrained(model_dir)
+    model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
+    cache = RUNS / "baseline_cache.json"
+
+    def check(tid, task, i, text):
+        code = prompts.extract_code(text)
+        path = code_dir / f"{task.name}__k{i}.py"
+        if code is None:
+            res = {"stage": "no_code", "correct": False}
+        else:
+            path.write_text(code)
+            res = run_checker(tid, path, cache, timing=False)
+        _log(log_path, dict(experiment=name, task=task.name, tid=tid, sample=i, result=res,
+                            code_file=str(path.relative_to(ROOT)) if code else None))
+
+    with ThreadPoolExecutor(4) as pool_:
+        futs = []
+        for j, tid in enumerate(EVAL_TASKS):
+            task = get_task(tid)
+            text = tok.apply_chat_template(distill._messages(task.name), tokenize=False, add_generation_prompt=True)
+            ids = tok(text, return_tensors="pt", add_special_tokens=False).input_ids.cuda()
+            torch.manual_seed(1000 + j)
+            with torch.no_grad():
+                gen = model.generate(ids, max_new_tokens=2048, do_sample=True, temperature=0.7, top_p=0.95,
+                                     num_return_sequences=k, pad_token_id=tok.eos_token_id)
+            for i in range(k):
+                futs.append(pool_.submit(check, tid, task, i, tok.decode(gen[i, ids.shape[1]:],
+                                                                         skip_special_tokens=True)))
+        for f in futs:
+            f.result()
+    del model; torch.cuda.empty_cache()
+    print(f"evaluated {name}", flush=True)
+
+
+def _models(rnd, seeds):
+    out = {"base": [None]}
+    for arm in ARMS + [f"A{a}" for a in ALPHAS]:
+        out[arm] = seeds
+    return out
+
+
+def eval_all(rnd: int, init: str, seeds: list[int], k: int):
+    evaluate(init, f"pg_r{rnd}_eval_base", k)
+    for arm, ss in _models(rnd, seeds).items():
+        for s in ss:
+            if arm != "base":
+                evaluate(_dir(rnd, arm, s), f"pg_r{rnd}_eval_{arm.replace('-', 'm')}_s{s}", k)
+
+
+def _scores(name):
+    """per task: (pass rate, mean stage score)"""
+    rows = [json.loads(l) for l in (RUNS / f"{name}.jsonl").read_text().splitlines() if l.strip()]
+    by = {}
+    for r in rows:
+        res = r["result"]
+        by.setdefault(r["tid"], []).append((1.0 if res.get("correct") else 0.0,
+                                            4 if res.get("correct") else STAGE_SCORE.get(res.get("stage"), 2)))
+    return {t: (statistics.mean(x[0] for x in v), statistics.mean(x[1] for x in v)) for t, v in by.items()}
+
+
+def _perm_p(d: list[float], n: int = 20000) -> float:
+    """two-sided paired permutation (sign-flip) test on per-task differences"""
+    obs = abs(sum(d)); rng = random.Random(0); hit = 0
+    for _ in range(n):
+        hit += abs(sum(x if rng.random() < .5 else -x for x in d)) >= obs - 1e-12
+    return hit / n
+
+
+def analyze(rnd: int, seeds: list[int]):
+    S = {}
+    for arm, ss in _models(rnd, seeds).items():
+        per = [_scores(f"pg_r{rnd}_eval_base" if arm == "base" else f"pg_r{rnd}_eval_{arm.replace('-', 'm')}_s{s}")
+               for s in ss]
+        S[arm] = {t: (statistics.mean(p[t][0] for p in per), statistics.mean(p[t][1] for p in per)) for t in EVAL_TASKS}
+        S[arm + "_seeds"] = per
+    lines = ["| arm | pass rate | tasks with >=1 correct | stage score (0-4) |", "|---|---|---|---|"]
+    for arm in _models(rnd, seeds):
+        v = S[arm]
+        solved = statistics.mean(sum(p[t][0] > 0 for t in EVAL_TASKS) for p in S[arm + "_seeds"])
+        lines.append(f"| {arm} | {100 * statistics.mean(x[0] for x in v.values()):.1f}% | {solved:.1f} / 20 | "
+                     f"{statistics.mean(x[1] for x in v.values()):.2f} |")
+    tests = [("V", "G0"), ("V", "K-"), ("S", "V")] + [(f"A{a}", "V") for a in ALPHAS]
+    lines += ["", "| comparison | diff in pass rate (points) | p (paired permutation) | diff in stage score | p |",
+              "|---|---|---|---|---|"]
+    for a, b in tests:
+        d0 = [S[a][t][0] - S[b][t][0] for t in EVAL_TASKS]
+        d1 = [S[a][t][1] - S[b][t][1] for t in EVAL_TASKS]
+        lines.append(f"| {a} vs {b} | {100 * statistics.mean(d0):+.1f} | {_perm_p(d0):.3f} | "
+                     f"{statistics.mean(d1):+.2f} | {_perm_p(d1):.3f} |")
+    # sample size: noise between training seeds of the same arm vs. the spread of task-level differences
+    lines += ["", "Sample size for 80% power, alpha 0.05, to detect a 5-point change in pass rate:"]
+    if len(seeds) >= 2:
+        seed_var = statistics.mean(statistics.pvariance([S[arm + "_seeds"][i][t][0] for i in range(len(seeds))])
+                                   for arm in ARMS for t in EVAL_TASKS) * len(seeds) / (len(seeds) - 1)
+        diffs = [S["V"][t][0] - S["G0"][t][0] for t in EVAL_TASKS]
+        tot_var = statistics.variance(diffs)                     # per-task diff variance with len(seeds) seeds
+        task_var = max(0.0, tot_var - 2 * seed_var / len(seeds))  # part that more seeds cannot remove
+        for m in (2, 4, 8):
+            sd = math.sqrt(task_var + 2 * seed_var / m)
+            n_tasks = math.ceil(((1.96 + 0.84) * sd / 0.05) ** 2)
+            lines.append(f"- {m} training seeds: per-task SD of the difference {sd:.3f} -> about {n_tasks} tasks "
+                         f"needed (we have 20 validation tasks)")
+        lines.append(f"- seed-to-seed variance per task {seed_var:.4f}; task-by-arm variance {task_var:.4f}")
+    report = "\n".join(lines)
+    (RUNS / f"pg_r{rnd}_report.md").write_text(report + "\n")
+    print(report)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["pool", "train", "eval", "analyze"])
+    ap.add_argument("--round", type=int, default=1)
+    ap.add_argument("--init", default=str(RUNS / "student_C_L23"))
+    ap.add_argument("--base", default="")
+    ap.add_argument("--seeds", default="0,1")
+    ap.add_argument("--k", type=int, default=8)
+    a = ap.parse_args()
+    seeds = [int(s) for s in a.seeds.split(",")]
+    if a.cmd == "pool":
+        pool(a.round)
+    elif a.cmd == "train":
+        train_all(a.round, a.init, a.base, seeds)
+    elif a.cmd == "eval":
+        eval_all(a.round, a.init, seeds, a.k)
+    else:
+        analyze(a.round, seeds)
+
+
+if __name__ == "__main__":
+    main()
