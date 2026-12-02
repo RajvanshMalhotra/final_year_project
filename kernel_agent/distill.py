@@ -109,11 +109,17 @@ def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: s
     return torch.tensor(ids), torch.tensor(labels)
 
 
-def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
+def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str | None = None,
+          extra: list[str] | None = None, epochs_override: int | None = None):
+    """init: continue from an existing student folder (a new version is saved to `out`, the old one is kept).
+    extra: more example files (e.g. runs/correct_r1_steps.jsonl), added to the student's usual data."""
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
     torch.manual_seed(seed); random.seed(seed)
     tok = AutoTokenizer.from_pretrained(base)
-    if student in ("B", "C"):                          # C = B's recipe + improvement steps
+    if init:                                            # continue an existing student (rounds)
+        model = AutoModelForCausalLM.from_pretrained(init, dtype=torch.bfloat16)
+        lr, epochs = (2e-5, 2) if student in ("B", "C") else (5e-4, 10)
+    elif student in ("B", "C"):                        # C = B's recipe + improvement steps
         model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16)
         lr, epochs = 2e-5, 3
     else:  # A and D: same family, tiny, random weights: knows nothing about code or English
@@ -134,6 +140,10 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
     data = [json.loads(l) for l in DATA.read_text().splitlines()]
     if student in ("C", "D"):                          # C = B + steps, D = A + steps (2x2 design)
         data = data + [json.loads(l) for l in STEPS.read_text().splitlines() if l.strip()]
+    for f in extra or []:
+        data = data + [json.loads(l) for l in pathlib.Path(f).read_text().splitlines() if l.strip()]
+    if epochs_override:
+        epochs = epochs_override
     enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback")) for d in data]
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
     accum, step, t0, log = 8, 0, time.time(), []
@@ -195,14 +205,19 @@ def main():
     ap.add_argument("--base", default="")
     ap.add_argument("--k", type=int, default=2)
     ap.add_argument("--sources", default="distill_teacher", help="comma list of teacher run names")
+    ap.add_argument("--init", default=None, help="continue from this student folder")
+    ap.add_argument("--extra", default="", help="comma list of extra example .jsonl files")
+    ap.add_argument("--name", default=None, help="output folder name under runs/ (default student_<S>)")
+    ap.add_argument("--epochs", type=int, default=None)
     a = ap.parse_args()
-    out = RUNS / f"student_{a.student}"
+    out = RUNS / (a.name or f"student_{a.student}")
     if a.cmd == "data":
         build_data(a.sources.split(","))
     elif a.cmd == "steps":
         build_steps(a.sources.split(","))
     elif a.cmd == "train":
-        train(a.student, a.base, out)
+        train(a.student, a.base, out, init=a.init, extra=[x for x in a.extra.split(",") if x],
+              epochs_override=a.epochs)
     else:
         evaluate(a.student, out, a.k)
 

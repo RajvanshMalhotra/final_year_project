@@ -124,11 +124,13 @@ def list_models() -> list[str]:
 
 
 def generate(messages: list[dict], model: str | None = None, temperature: float = 0.7,
-             max_tokens: int = 8192, seed: int | None = None, retries: int = 8) -> dict:
-    """Returns {"text", "model", "prompt_tokens", "completion_tokens", "seconds"}."""
-    if os.environ.get("LLM_PROVIDER") == "hf":
+             max_tokens: int = 8192, seed: int | None = None, retries: int = 8, provider: str | None = None) -> dict:
+    """Returns {"text", "model", "prompt_tokens", "completion_tokens", "seconds"}.
+    provider: 'hf' (our local student), 'sarvam' (teacher via API), or None = LLM_PROVIDER env / OpenAI-style HTTP."""
+    provider = provider or os.environ.get("LLM_PROVIDER")
+    if provider == "hf":
         return _hf_generate(messages, model or MODEL, temperature, max_tokens, seed)
-    if os.environ.get("LLM_PROVIDER") == "sarvam":
+    if provider == "sarvam":
         wait = 5.0
         for attempt in range(retries):
             try:
