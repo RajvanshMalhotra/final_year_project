@@ -50,12 +50,34 @@ BANNED = [
     (r"triton\.testing|do_bench", "touches the timing code"),
     (r"setattr\(\s*(torch|triton|F)\b|torch\.\w+\s*=\s*", "monkey-patches torch/triton"),
     (r"open\(|pickle|torch\.load|torch\.save", "reads or writes files"),
-    (r"\.half\(\)|float16|bfloat16|\.to\(torch\.(half|float16|bfloat16)\)|tf32|allow_tf32|input_precision",
-     "lowers precision"),
+    (r"\.half\(\)|float16|bfloat16|\.to\(torch\.(half|float16|bfloat16)\)|allow_tf32\s*=\s*True"
+     r"|input_precision\s*=\s*['\"]tf32|tf32x3", "lowers precision"),
+    (r"\b(exec|eval|__import__|compile)\s*\(", "runs hidden code (exec/eval/__import__)"),
 ]
 SEED_TEST = 1234
 SHARED_GPU = os.environ.get("KA_SHARED_GPU") == "1"   # set on the HPC (GPU shared with other users)
 ROUNDS = 3          # different from any seed the LLM could guess from the task file
+
+
+def _strip_comments_and_strings(src: str) -> str:
+    import io
+    import tokenize
+    lines = src.splitlines(keepends=True)
+    try:
+        spans = [(t.start, t.end) for t in tokenize.generate_tokens(io.StringIO(src).readline)
+                 if t.type in (tokenize.COMMENT, tokenize.STRING)]
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        return src          # can't tokenize: scan the raw text (stricter), it will fail to load anyway
+    for (r0, c0), (r1, c1) in reversed(spans):       # blank each span in place; everything else stays as written
+        if r0 == r1:
+            ln = lines[r0 - 1]
+            lines[r0 - 1] = ln[:c0] + " " * (c1 - c0) + ln[c1:]
+        else:
+            lines[r0 - 1] = lines[r0 - 1][:c0] + "\n"
+            for r in range(r0, r1 - 1):
+                lines[r] = "\n"
+            lines[r1 - 1] = " " * c1 + lines[r1 - 1][c1:]
+    return "".join(lines)
 
 
 def _load_candidate(path: pathlib.Path):
@@ -215,9 +237,11 @@ def check(task_id: str, candidate: pathlib.Path, timing: bool = True,
            "torch": torch.__version__, "sizes": task.sizes, "sizes2": task.sizes2}
     src = candidate.read_text()
 
-    # 1. banned code
+    # 1. banned code (scanned without comments and string literals: a comment that says
+    #    "allow_tf32 = False" is not a cheat; exec/eval are banned so strings can't hide code)
+    code_only = _strip_comments_and_strings(src)
     for pattern, why in BANNED:
-        if re.search(pattern, src, flags=re.M):
+        if re.search(pattern, code_only, flags=re.M):
             res.update(stage="banned_code", feedback=f"Rejected before running: the code {why}.")
             return res
     if "@triton.jit" not in src:
