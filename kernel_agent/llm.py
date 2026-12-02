@@ -97,9 +97,9 @@ _HF_LOCK = __import__("threading").Lock()
 
 def _hf_generate(messages, model_dir, temperature, max_tokens, seed) -> dict:
     """Our own trained student (a local Hugging Face model folder) inside the same agent loop."""
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
     with _HF_LOCK:                                    # one model, one generation at a time
+        import torch                                  # imported under the lock: transformers' lazy import is not
+        from transformers import AutoModelForCausalLM, AutoTokenizer   # thread-safe (step B r1 crashed on it)
         if model_dir not in _HF:
             tok = AutoTokenizer.from_pretrained(model_dir)
             mdl = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
