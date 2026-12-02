@@ -1,6 +1,6 @@
 # Everything to know
 
-**Last updated: 2 Dec 2026.** The single source of truth. If another file disagrees, this one wins. When something changes, this file gets updated.
+**Last updated: 2 Dec 2026, 8 pm.** The single source of truth. If another file disagrees, this one wins. When something changes, this file gets updated.
 
 **Marks:** ✅ checked · ⚠️ guess or not measured · ❓ unknown · 🔁 corrected
 
@@ -40,12 +40,13 @@ The final deliverables are a **live demo** and **benchmark results** using the o
 - **Official KernelBench protocol**, fixed before any results.
 - Code: branch `feat/kernel-agent`.
 
-## 5. Running now (2 Dec)
-- On the HPC: **teacher gpt-oss-20b** writes kernels for:
-  - the **principles test** (20 tasks × 4 versions × 2 seeds × 3 tries)
-  - the **teacher data** for our own model (79 tasks × 2 seeds × 3 tries)
-- Next: a **DeepSeek V4 Flash** teacher test (key provided by Rajvansh).
-- 🔁 Earlier docs named gpt-oss-120b (on Groq) as the teacher. We switched because Groq's free tier was too small.
+## 5. Running now (2 Dec, evening)
+- **Teacher = GLM 5.3 Flash** (via Sarvam AI). It won the teacher test: **8/8** correct vs DeepSeek V4.1 Flash 5/8 vs gpt-oss-20b 2/8, at ₹0.04 per call. ✅
+- On the HPC:
+  - the principles test **rerun with GLM 5.3 Flash** (3 seeds, ≤ ₹40)
+  - training **student B** (Qwen2.5-Coder-0.5B) and **student A** (tiny, from scratch)
+- **Money:** ₹52 spent of ₹800 (Sarvam credits). A hard limit is built into the code. ✅
+- 🔁 The overnight student training failed: B ran out of GPU memory on the shared GPU, and A had a config bug. Both fixed and restarted.
 
 ## 6. Results so far, with the small print
 **Simulator v2, RL vs the best simple rule** (30 test runs per level, 3 training seeds) ✅
@@ -72,6 +73,16 @@ The final deliverables are a **live demo** and **benchmark results** using the o
 - Its own bugs were found and fixed along the way:
   - a shape cheat slipped through when the second size only had positive inputs
   - a code comment was falsely flagged as cheating
+
+**Teacher data** ✅
+- GLM: 135/237 tries correct, 62 of 79 training tasks solved.
+- gpt-oss-20b: 74/474 correct, 33 of 79.
+- Pooled: **150 examples covering 64 tasks**.
+
+**Principles test with gpt-oss-20b** ✅
+- Solved: plain 17/40, matched principle 18/40, random 16/40, engineering advice 17/40. **No visible effect.**
+- The noise is about as big as the differences: identical first tries ranged from 4/40 to 10/40.
+- A weak model fails on basic coding slips, so this is a weak test. Rerunning with GLM.
 
 **Pilot runs** ✅
 - The teacher's code mostly crashed on Triton API slips. Adding version-checked "Triton notes" to the prompt (the same for every version of the agent) took a 4-task test from 1/8 to 2/8 correct.
