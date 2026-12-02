@@ -14,6 +14,7 @@ reading can be checked. Each one is phrased for kernel writing, nothing else cha
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import random
 import re
@@ -89,7 +90,8 @@ def situation(result: dict) -> str:
     return "runtime_error"
 
 
-MAP_PATH = pathlib.Path(__file__).parent / "principles_map.json"
+# Each teacher model gets its own matches (picked by that model's majority vote); default = the gpt-oss-20b run.
+MAP_PATH = pathlib.Path(os.environ.get("KA_PRINCIPLES_MAP", pathlib.Path(__file__).parent / "principles_map.json"))
 
 
 def build_map(votes: int = 5, model: str | None = None) -> dict:

@@ -42,6 +42,35 @@ def _post(path: str, body: dict | None, timeout: float = 180):
         return json.loads(r.read())
 
 
+# Sarvam Token Factory prices, INR per 1M tokens (input, output), read from the models page on 2 Dec 2026.
+SARVAM_PRICE_INR = {"deepseekv4.1-flash-1017": (14.0, 55.0), "glm5.3-flash": (13.5, 45.0), "glm5.3": (126.0, 390.0)}
+SPEND_FILE = pathlib.Path(os.environ.get("LLM_SPEND_FILE", pathlib.Path.home() / "gpu_research" / "sarvam_spend.json"))
+
+
+def _spend_check_and_add(model: str, prompt_tokens, completion_tokens, add: bool) -> float:
+    """Hard budget guard. LLM_BUDGET_INR = the cap for THIS run (e.g. 20 for the test). Refuses calls past the cap.
+    Spend is recorded per run label (LLM_SPEND_LABEL) and in total, in SPEND_FILE."""
+    import fcntl
+    cap = float(os.environ.get("LLM_BUDGET_INR", "0") or 0)
+    label = os.environ.get("LLM_SPEND_LABEL", "unlabelled")
+    SPEND_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(SPEND_FILE, "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        data = json.loads(f.read() or "{}")
+        run = data.setdefault(label, {"inr": 0.0, "calls": 0, "prompt_tokens": 0, "completion_tokens": 0})
+        if add:
+            pin, pout = SARVAM_PRICE_INR[model]
+            cost = ((prompt_tokens or 0) * pin + (completion_tokens or 0) * pout) / 1e6
+            run["inr"] += cost; run["calls"] += 1
+            run["prompt_tokens"] += prompt_tokens or 0; run["completion_tokens"] += completion_tokens or 0
+            data["TOTAL_INR"] = data.get("TOTAL_INR", 0.0) + cost
+            f.seek(0); f.truncate(); f.write(json.dumps(data, indent=1))
+        elif cap <= 0 or run["inr"] >= cap:
+            raise RuntimeError(f"Sarvam budget stop: run '{label}' spent ₹{run['inr']:.2f} of cap ₹{cap:.2f}")
+        return run["inr"]
+
+
 def _sarvam_generate(messages, model, temperature, max_tokens) -> dict:
     """DeepSeek V4.1 Flash served by Sarvam AI, called exactly as in Sarvam's example:
     SarvamAI(api_subscription_key=...).chat.completions_v2(model=..., messages=..., ...)."""
@@ -49,10 +78,14 @@ def _sarvam_generate(messages, model, temperature, max_tokens) -> dict:
     key = os.environ.get("SARVAM_API_KEY", "").strip()
     if not key:
         raise RuntimeError("SARVAM_API_KEY is not set")
+    if model not in SARVAM_PRICE_INR:
+        raise RuntimeError(f"no price recorded for {model}; add it to SARVAM_PRICE_INR before spending money")
+    _spend_check_and_add(model, 0, 0, add=False)          # refuse before the call if the cap is reached
     t0 = time.time()
     r = SarvamAI(api_subscription_key=key).chat.completions_v2(
         model=model, messages=messages, temperature=temperature, top_p=0.95, max_tokens=max_tokens)
     u = getattr(r, "usage", None)
+    _spend_check_and_add(model, getattr(u, "prompt_tokens", None), getattr(u, "completion_tokens", None), add=True)
     return {"text": r.choices[0].message.content or "", "model": model,
             "prompt_tokens": getattr(u, "prompt_tokens", None), "completion_tokens": getattr(u, "completion_tokens", None),
             "seconds": round(time.time() - t0, 2)}
@@ -71,6 +104,8 @@ def generate(messages: list[dict], model: str | None = None, temperature: float 
             try:
                 return _sarvam_generate(messages, model or MODEL, temperature, max_tokens)
             except Exception as e:  # SDK raises its own types; back off on any transient failure
+                if "budget stop" in str(e):
+                    raise                       # never retry past the money cap
                 if attempt == retries - 1:
                     raise RuntimeError(f"Sarvam call failed: {str(e)[:300]}") from None
                 time.sleep(wait)

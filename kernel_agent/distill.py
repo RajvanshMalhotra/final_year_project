@@ -33,8 +33,14 @@ MAX_PER_TASK = 3
 MAX_LEN = 3072
 
 
-def build_data() -> list[dict]:
-    rows = [json.loads(l) for l in (RUNS / "distill_teacher.jsonl").read_text().splitlines()]
+def build_data(sources: list[str] | None = None) -> list[dict]:
+    """sources: run names under runs/ (default: distill_teacher). Kernels from every teacher are pooled;
+    each example records which run it came from."""
+    rows = []
+    for name in sources or ["distill_teacher"]:
+        f = RUNS / f"{name}.jsonl"
+        if f.exists():
+            rows += [dict(json.loads(l), _source=name) for l in f.read_text().splitlines() if l.strip()]
     by_task: dict[str, list[str]] = {}
     for r in rows:
         if r.get("result", {}).get("correct") and r.get("code_file"):
@@ -77,8 +83,14 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0):
         cfg.hidden_size, cfg.intermediate_size = 384, 1536
         cfg.num_hidden_layers, cfg.num_attention_heads, cfg.num_key_value_heads = 6, 6, 2
         cfg.tie_word_embeddings = True
+        if getattr(cfg, "layer_types", None):          # newer transformers keep one entry per layer
+            cfg.layer_types = cfg.layer_types[:cfg.num_hidden_layers]
+        if hasattr(cfg, "max_window_layers"):
+            cfg.max_window_layers = min(cfg.max_window_layers, cfg.num_hidden_layers)
         model = AutoModelForCausalLM.from_config(cfg).to(torch.bfloat16)
         lr, epochs = 5e-4, 30
+    model.gradient_checkpointing_enable()             # trade compute for memory on the shared GPU
+    model.config.use_cache = False
     model.cuda().train()
     n_params = sum(p.numel() for p in model.parameters())
     data = [json.loads(l) for l in DATA.read_text().splitlines()]
@@ -142,10 +154,11 @@ def main():
     ap.add_argument("--student", choices=["A", "B"])
     ap.add_argument("--base", default="")
     ap.add_argument("--k", type=int, default=2)
+    ap.add_argument("--sources", default="distill_teacher", help="comma list of teacher run names")
     a = ap.parse_args()
     out = RUNS / f"student_{a.student}"
     if a.cmd == "data":
-        build_data()
+        build_data(a.sources.split(","))
     elif a.cmd == "train":
         train(a.student, a.base, out)
     else:
