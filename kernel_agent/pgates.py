@@ -182,6 +182,88 @@ def evaluate(model_dir, name: str, k: int):
     print(f"evaluated {name}", flush=True)
 
 
+def evaluate_retry(model_dir, name: str, k: int, turns: int):
+    """Agent mode: like evaluate(), but a failed sample gets the checker's feedback and tries again, up to `turns`
+    tries in all (same message format as the agent loop: last attempt + feedback). Turn 1 uses the same seeds as
+    evaluate(). This is the model PLUS a tool (the checker), so it is always reported next to the one-try score."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    log_path = RUNS / f"{name}.jsonl"
+    log_path.unlink(missing_ok=True)
+    code_dir = RUNS / name; code_dir.mkdir(parents=True, exist_ok=True)
+    tok = AutoTokenizer.from_pretrained(model_dir); tok.padding_side = "left"
+    model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
+    cache = RUNS / "baseline_cache.json"
+
+    def check(tid, task, i, turn, text):
+        code = prompts.extract_code(text)
+        path = code_dir / f"{task.name}__k{i}_t{turn}.py"
+        if code is None:
+            res = {"stage": "no_code", "correct": False,
+                   "feedback": "No ```python code block defining `class ModelNew` was found in your reply."}
+        else:
+            path.write_text(code)
+            res = run_checker(tid, path, cache, timing=False)
+        _log(log_path, dict(experiment=name, task=task.name, tid=tid, sample=i, turn=turn, result=res,
+                            code_file=str(path.relative_to(ROOT)) if code else None))
+        return code, res
+
+    with ThreadPoolExecutor(4) as pool_:
+        for j, tid in enumerate(EVAL_TASKS):
+            task = get_task(tid)
+            base_msgs = distill._messages(task.name)
+            todo = {i: base_msgs for i in range(k)}         # sample -> messages for its next try
+            for turn in range(1, turns + 1):
+                if not todo:
+                    break
+                idx = sorted(todo)
+                texts = [tok.apply_chat_template(todo[i], tokenize=False, add_generation_prompt=True) for i in idx]
+                torch.manual_seed(1000 + j + 100 * (turn - 1))
+                with torch.no_grad():
+                    if turn == 1:                            # identical to evaluate(): one prompt, k samples
+                        ids = tok(texts[0], return_tensors="pt", add_special_tokens=False).input_ids.cuda()
+                        gen = model.generate(ids, max_new_tokens=2048, do_sample=True, temperature=0.7, top_p=0.95,
+                                             num_return_sequences=len(idx), pad_token_id=tok.eos_token_id)
+                    else:
+                        enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to("cuda")
+                        ids = enc.input_ids
+                        gen = model.generate(**enc, max_new_tokens=2048, do_sample=True, temperature=0.7,
+                                             top_p=0.95, pad_token_id=tok.eos_token_id)
+                outs = [tok.decode(gen[n, ids.shape[1]:], skip_special_tokens=True) for n in range(len(idx))]
+                futs = {i: pool_.submit(check, tid, task, i, turn, o) for i, o in zip(idx, outs)}
+                todo = {}
+                for i, f in futs.items():
+                    code, res = f.result()
+                    if not res.get("correct") and not res.get("infra"):
+                        prev = f"```python\n{code.strip()}\n```" if code else outs[idx.index(i)][-4000:]
+                        todo[i] = base_msgs + [{"role": "assistant", "content": prev},
+                                               prompts.next_turn(res.get("feedback", ""))]
+    del model; torch.cuda.empty_cache()
+    print(f"evaluated {name} (up to {turns} tries)", flush=True)
+
+
+def score_retry(name: str, turns: int) -> dict:
+    """pass@1 after t tries (t = 1..turns): a sample counts as solved at t if any of its first t tries was correct.
+    Samples hit by a shared-GPU out-of-memory are left out."""
+    rows = [json.loads(l) for l in (RUNS / f"{name}.jsonl").read_text().splitlines() if l.strip()]
+    first_ok, infra = {}, set()
+    for r in rows:
+        key = (r["tid"], r["sample"])
+        if r["result"].get("infra"):
+            infra.add(key)
+        elif r["result"].get("correct"):
+            first_ok[key] = min(first_ok.get(key, 99), r["turn"])
+    keys = {(r["tid"], r["sample"]) for r in rows} - infra
+    out = {"model": name, "samples": len(keys), "infra_left_out": len(infra)}
+    for t in range(1, turns + 1):
+        by = {}
+        for (tid, s) in keys:
+            by.setdefault(tid, []).append(first_ok.get((tid, s), 99) <= t)
+        out[f"pass@1_after_{t}_tries"] = round(statistics.mean(sum(v) / len(v) for v in by.values()), 4)
+        out[f"tasks_solved_after_{t}"] = sum(any(v) for v in by.values())
+    print(json.dumps(out))
+    return out
+
+
 def _models(rnd, seeds):
     out = {"base": [None]}
     for arm in ARMS + [f"A{a}" for a in ALPHAS]:
@@ -286,7 +368,7 @@ def analyze(rnd: int, seeds: list[int]):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pool", "train", "eval", "run", "analyze", "score", "eval-one"])
+    ap.add_argument("cmd", choices=["pool", "train", "eval", "run", "analyze", "score", "eval-one", "eval-retry"])
     ap.add_argument("--round", type=int, default=1)
     ap.add_argument("--init", default=str(RUNS / "student_C_L23"))
     ap.add_argument("--base", default="")
@@ -294,6 +376,7 @@ def main():
     ap.add_argument("--k", type=int, default=8)
     ap.add_argument("--model", default=None, help="eval-one: model folder")
     ap.add_argument("--name", default=None, help="eval-one / score: result name under runs/")
+    ap.add_argument("--turns", type=int, default=4, help="eval-retry: tries per sample")
     a = ap.parse_args()
     seeds = [int(s) for s in a.seeds.split(",")]
     if a.cmd == "pool":
@@ -304,6 +387,8 @@ def main():
         eval_all(a.round, a.init, seeds, a.k)
     elif a.cmd == "eval-one":
         evaluate(a.model, a.name, a.k); score(a.name, a.k)
+    elif a.cmd == "eval-retry":
+        evaluate_retry(a.model, a.name, a.k, a.turns); score_retry(a.name, a.turns)
     elif a.cmd == "score":
         score(a.name, a.k)
     elif a.cmd == "run":

@@ -51,7 +51,8 @@ def _op(task: str) -> str:
     return re.split(r"_v\d|_dim\d", rest)[0]
 
 
-def build(name: str, sources: list[str], max_l23: float, seed: int = 0) -> dict:
+def build(name: str, sources: list[str], max_l23: float, seed: int = 0, val_ops: set[str] | None = None) -> dict:
+    """val_ops: hold out exactly these synthetic ops (e.g. v2's, so later datasets share one validation set)."""
     rng = random.Random(seed)
     card = Counter()
     kept, seen = {}, set()
@@ -83,7 +84,8 @@ def build(name: str, sources: list[str], max_l23: float, seed: int = 0) -> dict:
             seen.add(h); lst.append({"task": r["task"], "code": code, "source": src})
     synth_ops = sorted({_op(t) for t in kept if t.startswith("L0_")})
     rng.shuffle(synth_ops)
-    val_ops = set(synth_ops[:max(1, round(VAL_FRACTION * len(synth_ops)))]) if synth_ops else set()
+    if val_ops is None:
+        val_ops = set(synth_ops[:max(1, round(VAL_FRACTION * len(synth_ops)))]) if synth_ops else set()
     train, val, l23 = [], [], []
     for t, exs in kept.items():
         if t.startswith("L0_"):

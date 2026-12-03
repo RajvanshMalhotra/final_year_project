@@ -1,6 +1,8 @@
 """What the LLM sees: a system prompt with the rules, the task, then checker feedback each turn."""
 from __future__ import annotations
 
+import ast
+import os
 import re
 
 SYSTEM = """You are an expert GPU kernel engineer. You write Triton kernels that replace PyTorch code.
@@ -64,8 +66,46 @@ def system_prompt(gpu: str) -> dict:
     return {"role": "system", "content": SYSTEM.format(gpu=gpu, triton_notes=triton_notes())}
 
 
-def first_turn(task_source: str) -> dict:
-    return {"role": "user", "content": FIRST.format(source=task_source.strip())}
+TEMPLATE = os.environ.get("KA_TEMPLATE") == "1"
+
+
+def skeleton(task_source: str) -> str:
+    """The exact interface ModelNew must have, read from the task's `Model` (ast, no running).
+    Added 3 Dec after the v2 student's crash count: an extra `dim` __init__ argument (27), wrong shape unpacking
+    and a missing self.weight were most of its failures, i.e. interface slips, not kernel maths."""
+    try:
+        cls = next(n for n in ast.parse(task_source).body if isinstance(n, ast.ClassDef) and n.name == "Model")
+    except (StopIteration, SyntaxError):
+        return ""
+    fns = {f.name: f for f in cls.body if isinstance(f, ast.FunctionDef)}
+    if "__init__" not in fns or "forward" not in fns:
+        return ""
+    attrs = sorted({t.attr for n in ast.walk(fns["__init__"]) if isinstance(n, (ast.Assign, ast.AnnAssign))
+                    for t in (n.targets if isinstance(n, ast.Assign) else [n.target])
+                    if isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"})
+    lines = ["class ModelNew(nn.Module):",
+             f"    def __init__({ast.unparse(fns['__init__'].args)}):",
+             "        super().__init__()"]
+    lines += [f"        self.{a} = ...  # same as Model" for a in attrs]
+    lines += [f"    def forward({ast.unparse(fns['forward'].args)}):", "        ..."]
+    return "\n".join(lines)
+
+
+TEMPLATE_NOTE = """
+ModelNew must have exactly this interface (same __init__ arguments, same attributes, same forward inputs; \
+nothing added or removed):
+
+```python
+{skeleton}
+```"""
+
+
+def first_turn(task_source: str, template: bool | None = None) -> dict:
+    text = FIRST.format(source=task_source.strip())
+    sk = skeleton(task_source) if (TEMPLATE if template is None else template) else ""
+    if sk:
+        text += "\n" + TEMPLATE_NOTE.format(skeleton=sk)
+    return {"role": "user", "content": text}
 
 
 def next_turn(feedback: str, guidance: str = "") -> dict:
