@@ -109,10 +109,21 @@ def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: s
     return torch.tensor(pi + ai), torch.tensor([-100] * len(pi) + ai)
 
 
+def _val_loss(model, enc_val) -> float:
+    model.eval()
+    with torch.no_grad():
+        ls = [model(input_ids=i[None].cuda(), labels=l[None].cuda()).loss.item() for i, l in enc_val]
+    model.train()
+    return sum(ls) / len(ls)
+
+
 def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str | None = None,
-          extra: list[str] | None = None, epochs_override: int | None = None):
+          extra: list[str] | None = None, epochs_override: int | None = None,
+          data_file: str | None = None, steps_file: str | None = None, val_file: str | None = None):
     """init: continue from an existing student folder (a new version is saved to `out`, the old one is kept).
-    extra: more example files (e.g. runs/correct_r1_steps.jsonl), added to the student's usual data."""
+    extra: more example files (e.g. runs/correct_r1_steps.jsonl), added to the student's usual data.
+    data_file / steps_file: use these instead of the default DATA / STEPS (e.g. a dataset.py build).
+    val_file: held-out examples; their loss is measured every epoch and the BEST epoch is the one saved."""
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
     torch.manual_seed(seed); random.seed(seed)
     tok = AutoTokenizer.from_pretrained(base)
@@ -137,9 +148,10 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
     model.config.use_cache = False
     model.cuda().train()
     n_params = sum(p.numel() for p in model.parameters())
-    data = [json.loads(l) for l in DATA.read_text().splitlines()]
+    data = [json.loads(l) for l in pathlib.Path(data_file or DATA).read_text().splitlines() if l.strip()]
     if student in ("C", "D"):                          # C = B + steps, D = A + steps (2x2 design)
-        data = data + [json.loads(l) for l in STEPS.read_text().splitlines() if l.strip()]
+        sf = pathlib.Path(steps_file or STEPS)
+        data = data + [json.loads(l) for l in sf.read_text().splitlines() if l.strip()]
     for f in extra or []:
         data = data + [json.loads(l) for l in pathlib.Path(f).read_text().splitlines() if l.strip()]
     if epochs_override:
@@ -148,6 +160,12 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
     skipped = sum(e is None for e in enc)
     enc = [e for e in enc if e is not None]
     print(f"{len(enc)} examples fit in {MAX_LEN} tokens, {skipped} longer ones skipped", flush=True)
+    enc_val = []
+    if val_file:
+        vd = [json.loads(l) for l in pathlib.Path(val_file).read_text().splitlines() if l.strip()]
+        enc_val = [e for e in (_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback"))
+                               for d in vd) if e is not None]
+    best = float("inf")
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
     accum, step, t0, log = 8, 0, time.time(), []
     total = epochs * len(enc) // accum
@@ -163,10 +181,19 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 opt.step(); sched.step(); opt.zero_grad(); step += 1
         log.append({"epoch": ep, "loss": run / len(enc), "seconds": round(time.time() - t0, 1)})
+        if enc_val:
+            log[-1]["val_loss"] = _val_loss(model, enc_val)
+            if log[-1]["val_loss"] < best:              # early stopping: keep only the best epoch on disk
+                best = log[-1]["val_loss"]; log[-1]["saved"] = True
+                out.mkdir(parents=True, exist_ok=True)
+                model.save_pretrained(out); tok.save_pretrained(out)
         print(log[-1], flush=True)
     out.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(out); tok.save_pretrained(out)
+    if not enc_val:
+        model.save_pretrained(out); tok.save_pretrained(out)
     (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "examples": len(enc), "skipped_too_long": skipped, "max_len": MAX_LEN,
+                                                     "data_file": str(data_file or DATA), "val_examples": len(enc_val),
+                                                     "best_val_loss": best if enc_val else None, "seed": seed,
                                                      "lr": lr, "epochs": epochs, "log": log}, indent=1))
     print(f"student {student}: {n_params/1e6:.1f}M params, saved to {out}")
 
@@ -212,6 +239,10 @@ def main():
     ap.add_argument("--extra", default="", help="comma list of extra example .jsonl files")
     ap.add_argument("--name", default=None, help="output folder name under runs/ (default student_<S>)")
     ap.add_argument("--epochs", type=int, default=None)
+    ap.add_argument("--data", default=None, help="training examples file (default runs/distill_data.jsonl)")
+    ap.add_argument("--steps-file", default=None)
+    ap.add_argument("--val", default=None, help="held-out examples for early stopping")
+    ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     out = RUNS / (a.name or f"student_{a.student}")
     if a.cmd == "data":
@@ -219,8 +250,8 @@ def main():
     elif a.cmd == "steps":
         build_steps(a.sources.split(","))
     elif a.cmd == "train":
-        train(a.student, a.base, out, init=a.init, extra=[x for x in a.extra.split(",") if x],
-              epochs_override=a.epochs)
+        train(a.student, a.base, out, seed=a.seed, init=a.init, extra=[x for x in a.extra.split(",") if x],
+              epochs_override=a.epochs, data_file=a.data, steps_file=a.steps_file, val_file=a.val)
     else:
         evaluate(a.student, out, a.k)
 

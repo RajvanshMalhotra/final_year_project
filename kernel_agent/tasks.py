@@ -21,7 +21,8 @@ import torch
 
 TASK_DIR = pathlib.Path(__file__).parent / "kb_level1"
 # Level 1 = the TEST set (official headline). Levels 2-3 = training data only, never scored as headline.
-TASK_DIRS = {1: TASK_DIR, 2: pathlib.Path(__file__).parent / "kb_level2", 3: pathlib.Path(__file__).parent / "kb_level3"}
+TASK_DIRS = {1: TASK_DIR, 2: pathlib.Path(__file__).parent / "kb_level2", 3: pathlib.Path(__file__).parent / "kb_level3",
+             0: pathlib.Path(__file__).parent / "synth_tasks"}   # level 0 = synthetic single-op training tasks (synth.py)
 MAX_INPUT_ELEMS = 1 << 24          # 16M elements per call (64 MB in fp32)
 MIN_SHRINKABLE = 64                # constants below this are ranks, kernel sizes, dims...
 MIN_SHRINK_TO = 16                 # never shrink a size below this

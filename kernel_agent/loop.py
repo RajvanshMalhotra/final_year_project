@@ -57,6 +57,17 @@ class _GpuLock:
 
 
 def run_checker(task_id: str, code_path: pathlib.Path, cache: pathlib.Path, timing: bool = True) -> dict:
+    """Out-of-memory on the SHARED GPU is usually other users' memory, not the kernel: retry twice, then label it
+    'infra_oom' so analyses can leave it out instead of counting it as the model's failure."""
+    for attempt in range(3):
+        res = _run_checker_once(task_id, code_path, cache, timing)
+        if res.get("feedback") != "Ran out of GPU memory.":
+            return res
+        time.sleep(30)
+    return dict(res, stage="infra_oom", infra=True)
+
+
+def _run_checker_once(task_id: str, code_path: pathlib.Path, cache: pathlib.Path, timing: bool = True) -> dict:
     out = code_path.with_suffix(".result.json")
     with _GpuLock(shared=not timing):
         try:
@@ -156,7 +167,8 @@ def main():
     gpu = torch.cuda.get_device_name() if torch.cuda.is_available() else "unknown"
     gpu_desc = f"{gpu} (strict FP32: TF32 is disabled and not allowed; inputs are float32)"
     sets = {"eval": EVAL_TASKS, "train": [t.tid for t in train_tasks()],
-            "l2": [t.tid for t in all_tasks(2)], "l3": [t.tid for t in all_tasks(3)]}
+            "l2": [t.tid for t in all_tasks(2)], "l3": [t.tid for t in all_tasks(3)],
+            "synth": [t.tid for t in all_tasks(0)]}
     ids = sets.get(a.tasks, a.tasks.split(","))
     RUNS.mkdir(parents=True, exist_ok=True)
     log_path = RUNS / f"{a.experiment}.jsonl"

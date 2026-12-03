@@ -203,9 +203,37 @@ def _scores(name):
     by = {}
     for r in rows:
         res = r["result"]
+        if res.get("infra"):                            # shared-GPU out-of-memory: not the model's failure
+            continue
         by.setdefault(r["tid"], []).append((1.0 if res.get("correct") else 0.0,
                                             4 if res.get("correct") else STAGE_SCORE.get(res.get("stage"), 2)))
     return {t: (statistics.mean(x[0] for x in v), statistics.mean(x[1] for x in v)) for t, v in by.items()}
+
+
+def pass_at_k(n: int, c: int, k: int) -> float:
+    """Unbiased pass@k from n samples with c correct (Chen et al. 2021, HumanEval)."""
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.prod(1 - k / i for i in range(n - c + 1, n + 1))
+
+
+def score(name: str, k: int = 8) -> dict:
+    """One model's validation score: pass@1, pass@k, tasks solved, stage score, infra failures left out."""
+    rows = [json.loads(l) for l in (RUNS / f"{name}.jsonl").read_text().splitlines() if l.strip()]
+    infra = sum(bool(r["result"].get("infra")) for r in rows)
+    by = {}
+    for r in rows:
+        if not r["result"].get("infra"):
+            by.setdefault(r["tid"], []).append(r["result"])
+    p1 = statistics.mean(sum(x.get("correct", False) for x in v) / len(v) for v in by.values())
+    pk = statistics.mean(pass_at_k(len(v), sum(x.get("correct", False) for x in v), min(k, len(v)))
+                         for v in by.values())
+    st = statistics.mean(4 if x.get("correct") else STAGE_SCORE.get(x.get("stage"), 2) for v in by.values() for x in v)
+    out = {"model": name, "pass@1": round(p1, 4), f"pass@{k}": round(pk, 4),
+           "tasks_solved": sum(any(x.get("correct") for x in v) for v in by.values()), "tasks": len(by),
+           "stage_score": round(st, 3), "infra_failures_left_out": infra}
+    print(json.dumps(out))
+    return out
 
 
 def _perm_p(d: list[float], n: int = 20000) -> float:
@@ -258,12 +286,14 @@ def analyze(rnd: int, seeds: list[int]):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pool", "train", "eval", "run", "analyze"])
+    ap.add_argument("cmd", choices=["pool", "train", "eval", "run", "analyze", "score", "eval-one"])
     ap.add_argument("--round", type=int, default=1)
     ap.add_argument("--init", default=str(RUNS / "student_C_L23"))
     ap.add_argument("--base", default="")
     ap.add_argument("--seeds", default="0,1")
     ap.add_argument("--k", type=int, default=8)
+    ap.add_argument("--model", default=None, help="eval-one: model folder")
+    ap.add_argument("--name", default=None, help="eval-one / score: result name under runs/")
     a = ap.parse_args()
     seeds = [int(s) for s in a.seeds.split(",")]
     if a.cmd == "pool":
@@ -272,6 +302,10 @@ def main():
         train_all(a.round, a.init, a.base, seeds)
     elif a.cmd == "eval":
         eval_all(a.round, a.init, seeds, a.k)
+    elif a.cmd == "eval-one":
+        evaluate(a.model, a.name, a.k); score(a.name, a.k)
+    elif a.cmd == "score":
+        score(a.name, a.k)
     elif a.cmd == "run":
         run_all(a.round, a.init, a.base, seeds, a.k)
     else:

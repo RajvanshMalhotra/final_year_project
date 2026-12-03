@@ -1,0 +1,24 @@
+import torch
+import torch.nn as nn
+
+class Model(nn.Module):
+    """
+    Std over the dimension given at init.
+    """
+    def __init__(self, dim: int):
+        super(Model, self).__init__()
+        self.dim = dim
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.std(x, dim=self.dim, unbiased=False)
+
+b = 32
+n = 512
+d = 384
+reduce_dim = 2
+
+def get_inputs():
+    return [torch.randn(b, n, d)]
+
+def get_init_inputs():
+    return [reduce_dim]
