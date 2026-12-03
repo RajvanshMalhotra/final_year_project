@@ -37,3 +37,20 @@ Written 3 Dec 2026, before any of the new runs.
 ## Budget
 GLM teacher on the synthetic tasks: hard cap Rs 100 (label `teacher_synth`), run seed by seed so a cap stop leaves
 whole passes over all tasks, not half the task list.
+
+## Existing dataset check: KernelBook (GPU MODE), 3 Dec 2026
+Downloaded `dataset_permissive.parquet` (18,162 pairs, 8,420 repos). Tested 200 random pairs on our GPU
+(PyTorch 2.13): reference module vs its Triton version, own shape, then every dimension doubled.
+| Check | Result |
+|---|---|
+| Loads on our PyTorch as published | 0 of 200 (imports `grid`, removed after PyTorch 2.5; Triton also needs file-backed modules) |
+| Loads with a 10-line stand-in for `grid` | 197 of 200 (3 need a missing helper package) |
+| Correct at its own shape | 162 of 197 (35 differ; not yet separated into real errors vs. our weight copying between the two classes) |
+| Correct when the input shape changes | **1 of 162** |
+| Inputs | almost all tiny: `[4, 4, 4, 4]` (8,572 + 3,955 of 18,162 start this way); 100% `assert_size_stride` to one exact shape; 87% sizes written in as constants |
+Conclusion: as published, KernelBook kernels are compiled for one tiny shape. Our checker tests a second shape, so
+they would fail it, and training on them would teach the hard-coding our checker is built to reject.
+**Use:** the PyTorch side (18k real-world `nn.Module`s) as a source of TASKS, after removing level-1 operations;
+shape-generic kernels for them come from our teacher or from `torch.compile(dynamic=True)` at realistic sizes,
+verified by our checker. License: "June 9 Researcher Reciprocity License" (research training allowed; a model we
+share must carry Attachment A and attribution to GPU MODE / KernelBook).
