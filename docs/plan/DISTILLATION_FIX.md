@@ -8,7 +8,7 @@ Written 3 Dec 2026, before any of the new runs.
 | 1 | Training problems did not look like the test | levels 2-3 data: 73 of 157 examples GEMM/linear, 35 conv; 131 of 157 use `tl.dot`. On level-1 non-matmul tasks the student unpacked `M, K, N = x.shape` in 34 of 153 answers and used `tl.dot` in 50 (it wrote ReLU like a matmul) |
 | 2 | Too little data | 157 examples, ~100 tasks; training loss 0.71 -> 0.34: it learned the look of the examples, not the skill |
 | 3 | Examples too long / complex for 0.5B | median answer 4,786 characters of fused multi-op code |
-| 4 | Examples taught shortcuts | 55 of 157 teacher kernels still call PyTorch conv/linear for the main work |
+| 4 | Examples taught shortcuts | 18 of 157 teacher kernels hand the main op back to PyTorch inside forward(); 7 more have coverage < 0.8 (corrected 3 Dec: an earlier count of 55 included conv/linear modules that only hold weights) |
 | 5 | Teacher-corrects-student could not start from zero | student solved 0 of 98 level-2 tasks; round 1 = 50 teacher rewrites, i.e. more of cause 1 |
 | 6 | No baseline | the untrained Qwen2.5-Coder-0.5B was never scored, so "distillation helped/hurt" could not be said |
 | 7 | Infrastructure counted as model failure | 15 crashes were out-of-memory from other users on the shared GPU |
