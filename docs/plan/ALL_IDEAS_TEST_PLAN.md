@@ -27,6 +27,8 @@ Shared scoring: validation = the 20 level-1 tasks in `EVAL_TASKS`; final headlin
 | 16 | Prune and build itself: the model removes parts that do not help and grows new capacity where it fails (a new kind of RSI) | per-block attribution of verified improvement -> prune blocks that do not contribute, grow function-preserving capacity (Net2Net-style neurons / new adapters) where failures cluster; every step gated by the checker on validation, versioned, rolled back if worse. Arms: none / prune only / grow only / prune + grow / model-proposed actions | to design + build |
 | 17 | A fine-tuned small model beats a large LLM | our student vs GLM 5.3 Flash and other large models on the same official protocol (pass@1, fast_p vs eager AND torch.compile) | after the student is off the floor |
 
+| 18 | Write kernels in another language: CUDA arm, and Rust (CubeCL / Rust-CUDA) | CUDA: same tasks + checker, student writes CUDA instead of Triton (KernelBench supports both). Rust: "low-data language transfer" - can a student that learned Triton write CubeCL kernels with very little Rust data? | after 8 Dec (Rust); CUDA after the Triton student works |
+
 **Goal of the student (user, 3 Dec):** beat PyTorch and standard acceleration (torch.compile, FlashAttention,
 Liger/Unsloth-style fused kernels), not just be correct. Consequences: (a) kernels copied from torch.compile can
 only teach correctness, never beat torch.compile, so speed must come from checker-verified faster kernels, reward
