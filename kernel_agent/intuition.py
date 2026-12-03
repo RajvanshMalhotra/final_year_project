@@ -90,12 +90,36 @@ def main():
     Xtr, ytr = pairs(tr, data)
     model = GradientBoostingClassifier(random_state=0).fit(np.array(Xtr), np.array(ytr))
 
+    def task_acc(tasks, rule=None):
+        """accuracy per task (each task weighs the same; tasks with many kernels do not dominate)"""
+        out = []
+        for t in tasks:
+            X, y = pairs([t], data)
+            if not X:
+                continue
+            if rule is None:
+                pred = model.predict(np.array(X))
+                out.append(float((pred == np.array(y)).mean()))
+            else:
+                hits = [(row[rule[0]] * rule[1] > 0) == bool(lab) for row, lab in zip(X, y) if row[rule[0]] != 0]
+                if hits:
+                    out.append(float(np.mean(hits)))
+        return out
+
+    def boot(v):
+        rng = np.random.default_rng(0)
+        m = [np.mean(rng.choice(v, len(v))) for _ in range(2000)]
+        return [round(float(np.mean(v)), 3), round(float(np.percentile(m, 2.5)), 3), round(float(np.percentile(m, 97.5)), 3)]
+
     def evaluate(tasks):
         X, y = pairs(tasks, data)
         if not X:
             return {}
         acc = float((model.predict(np.array(X)) == np.array(y)).mean())
-        # simple rules on the same pairs (feature 0 = chars, index of 'launch' = 15)
+        # simple rules, BOTH directions (feature 0 = chars, 15 = launches); a rule below 50% reversed is above 50%
+        rules = {"longer_code_wins": (0, 1), "shorter_code_wins": (0, -1),
+                 "more_launches_wins": (15, 1), "fewer_launches_wins": (15, -1)}
+        per_task = {"model": boot(task_acc(tasks))} | {k: boot(task_acc(tasks, r)) for k, r in rules.items()}
         shorter = float(np.mean([(row[0] < 0) == bool(lab) for row, lab in zip(X, y) if row[0] != 0]))
         fewer = float(np.mean([(row[15] < 0) == bool(lab) for row, lab in zip(X, y) if row[15] != 0]))
         picked, rand = [], []
@@ -106,7 +130,8 @@ def main():
                          for b, _ in ks if b is not a) for a, _ in ks]
             picked.append(ks[int(np.argmax(score))][1] / best)
             rand.append(np.mean([s for _, s in ks]) / best)
-        return {"tasks": len(tasks), "pairs": len(X) // 2, "model_pair_accuracy": round(acc, 3),
+        return {"tasks": len(tasks), "pairs": len(X) // 2,
+                "per_task_accuracy_mean_and_95ci": per_task, "model_pair_accuracy": round(acc, 3),
                 "rule_shorter_code": round(shorter, 3), "rule_fewer_launches": round(fewer, 3), "random": 0.5,
                 "pick_top1_speed_vs_best": round(float(np.mean(picked)), 3),
                 "random_pick_speed_vs_best": round(float(np.mean(rand)), 3)}
