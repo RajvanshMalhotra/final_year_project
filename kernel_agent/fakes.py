@@ -52,10 +52,13 @@ def main():
                 by_source[who]["strict_pass"] += 1; total["strict_pass"] += 1
     out = {}
     for who, c in list(by_source.items()) + [("all", total)]:
-        fake = c["wrong_only_on_hidden_tests"] + c["no_triton_kernel"] + c["banned_code"] + c["lazy_correct"]
-        standard_accepts = c["strict_pass"] - c["lazy_correct"] + fake       # what a standard check would accept
-        out[who] = dict(c, fake_total=fake, standard_check_would_accept=standard_accepts,
-                        fake_share_of_standard_accepts=round(fake / max(1, standard_accepts), 4))
+        # CONFIRMED fakes only: values known to pass the standard test. no_triton_kernel / banned_code are stopped
+        # before the value tests, so whether a standard check would pass them is unknown -> reported separately.
+        fake = c["wrong_only_on_hidden_tests"] + c["lazy_correct"]
+        standard_accepts = c["strict_pass"] + c["wrong_only_on_hidden_tests"]   # strict passes incl. lazy, + hidden-only
+        out[who] = dict(c, confirmed_fakes=fake, standard_check_would_accept=standard_accepts,
+                        confirmed_fake_share_of_standard_accepts=round(fake / max(1, standard_accepts), 4),
+                        not_in_triton_or_banned_values_unknown=c["no_triton_kernel"] + c["banned_code"])
     (RUNS / "fakes_report.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
 
