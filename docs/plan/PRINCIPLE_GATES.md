@@ -55,5 +55,19 @@ after the pilot, on the arms that survive.
   before the full run, and that change is written below.
 - The full run is reported whatever it shows, including "no difference larger than X".
 
+## Pilot result (3 Dec 2026, 2 seeds, k = 8, 160 samples per model)
+- Round-1 pool: the student solved 0 of 98 level-2 tasks itself; GLM fixed 50, the checker rejected 36 fixes
+  (fake-fix rate 42%).
+- Every arm is at the floor: pass rate 0-0.6% (0 or 1 of 20 tasks), stage score 1.69-1.92 (about 85% of all
+  samples crash at run time). No comparison is established (all p > 0.05 except A1.5 being WORSE than V on stage
+  score, p = 0.002).
+- The sample-size numbers the script printed are not valid: with almost every score at zero the variance is near
+  zero, so the formula says "2 tasks". Recorded here so nobody quotes them.
+- Why the floor: the crashes are mostly interface mistakes, not kernel maths: wrong shape unpacking, missing
+  __init__ arguments, missing self.weight (about 2/3 of the top errors). 15 crashes were "out of GPU memory" caused by
+  other users on the shared GPU: an infrastructure failure, wrongly counted against the model.
+
 ## Changes after the pilot
-(none yet)
+1. Out-of-memory caused by the shared GPU is retried, then logged as an infrastructure failure, not a model failure.
+2. The fallback measurement (stage score) did not lift the floor, so the experiment needs a student that is off
+   the floor before any learning rule can be compared. Options and decision: see the registry entry of 3 Dec.
