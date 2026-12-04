@@ -75,3 +75,19 @@ Same setting as `lora05` (0.5B, v3 data, template, 3 epochs, lr 2e-4, 3 seeds, s
 Primary: pass@1, paired permutation by task on 3-seed means vs `lora05`; Holm over the five. Also reported vs full
 fine-tune (`v3`). Distillation is the goal throughout: all arms train on the same checked teacher kernels; the
 arms differ only in which weights are trained and how.
+
+## Round 3: more and broader teacher data (pre-registered 5 Dec, before any run)
+Diagnosis (5 Dec): the best student (1.5B, v3 data, 15.0%) is 0/24 on softmax, log-softmax, layer/RMS/L2 norm,
+cumsum, argmax, cross-entropy and attention; 65% of its tries crash (most often invalid Triton). On the same 20
+tasks the teacher (GLM-5.3-flash, `principles_glm`, plain arm) solves 86.7% in one try. So the gap is what the
+student learns, not the teacher. Two data changes:
+- **cap8** (free): the v3 build dropped 368 correct teacher kernels because of the 3-per-task cap. Keep up to 8.
+- **synth3** (teacher cost, cap Rs 45): 33 new tasks (L0_152-184) for the failing patterns, none a level-1 op
+  (decontam: 0 overlaps): rows rescaled by a row statistic (5 ops x 3 shapes, one row wider than a block),
+  matmul + elementwise epilogue (4 x 2), scalar losses (3 x 2), scans (cummax of |x|, decayed running sum; 2 x 2).
+  Teacher: seeds 0-3, up to 3 turns, same filters as before.
+Arms (1.5B, full fine-tune, recipe of `b15_v3`: template, 5 epochs, lr 2e-5, early stopping on the v2
+validation ops, 3 seeds, 20 validation tasks, k = 8):
+- `b15_cap8` (v3 sources, cap 8) vs `b15_v3`: effect of more kernels per task
+- `b15_v4` (v3 sources + synth3, cap 8) vs `b15_cap8`: effect of the round-3 tasks
+Primary: pass@1, paired permutation by task on 3-seed means, Holm over the two. Secondary: pass@8, tasks solved.
