@@ -109,9 +109,15 @@ def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: s
     return torch.tensor(pi + ai), torch.tensor([-100] * len(pi) + ai)
 
 
+def _save(model, tok, out):
+    """weights saved in bf16 (half the disk); training itself keeps fp32 master weights"""
+    model.save_pretrained(out, state_dict={k: v.to(torch.bfloat16) for k, v in model.state_dict().items()})
+    tok.save_pretrained(out)
+
+
 def _val_loss(model, enc_val) -> float:
     model.eval()
-    with torch.no_grad():
+    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         ls = [model(input_ids=i[None].cuda(), labels=l[None].cuda()).loss.item() for i, l in enc_val]
     model.train()
     return sum(ls) / len(ls)
@@ -131,10 +137,10 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
     torch.manual_seed(seed); random.seed(seed)
     tok = AutoTokenizer.from_pretrained(base)
     if init:                                            # continue an existing student (rounds)
-        model = AutoModelForCausalLM.from_pretrained(init, dtype=torch.bfloat16)
+        model = AutoModelForCausalLM.from_pretrained(init, dtype=torch.float32)
         lr, epochs = (2e-5, 2) if student in ("B", "C") else (5e-4, 10)
     elif student in ("B", "C"):                        # C = B's recipe + improvement steps
-        model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16)
+        model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.float32)
         lr, epochs = 2e-5, 3
     else:  # A and D: same family, tiny, random weights: knows nothing about code or English
         base_cfg = AutoConfig.from_pretrained(base)
@@ -145,7 +151,7 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
         if hasattr(base_cfg, "max_window_layers"):
             small["max_window_layers"] = min(base_cfg.max_window_layers, 6)
         cfg = AutoConfig.from_pretrained(base, **small)
-        model = AutoModelForCausalLM.from_config(cfg).to(torch.bfloat16)
+        model = AutoModelForCausalLM.from_config(cfg)
         lr, epochs = 5e-4, 30
     model.gradient_checkpointing_enable()             # trade compute for memory on the shared GPU
     model.config.use_cache = False
@@ -177,7 +183,10 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
         random.shuffle(enc)
         run = 0.0
         for i, (ids, labels) in enumerate(enc):
-            loss = model(input_ids=ids[None].cuda(), labels=labels[None].cuda()).loss / accum
+            # bf16 maths, fp32 master weights: with bf16 weights an AdamW step of ~lr=2e-5 is below half a bf16 step
+            # for most weights (abs ~0.01) and is rounded away; the v2 student had only 18% of weights changed.
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                loss =model(input_ids=ids[None].cuda(), labels=labels[None].cuda()).loss / accum
             loss.backward()
             run += loss.item() * accum
             if (i + 1) % accum == 0:
@@ -190,13 +199,13 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
                 best = log[-1]["val_loss"]; log[-1]["saved"] = True
                 out.mkdir(parents=True, exist_ok=True)
                 if save:
-                    model.save_pretrained(out); tok.save_pretrained(out)
+                    _save(model, tok, out)
                 else:
                     best_state = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()}
         print(log[-1], flush=True)
     out.mkdir(parents=True, exist_ok=True)
     if not enc_val and save:
-        model.save_pretrained(out); tok.save_pretrained(out)
+        _save(model, tok, out)
     (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "examples": len(enc), "skipped_too_long": skipped, "max_len": MAX_LEN,
                                                      "data_file": str(data_file or DATA), "val_examples": len(enc_val),
                                                      "best_val_loss": best if enc_val else None, "seed": seed,
@@ -206,7 +215,7 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
         if enc_val:
             model.load_state_dict(best_state)
         model.config.use_cache = True
-        return model.eval(), tok
+        return model.to(torch.bfloat16).eval(), tok
 
 
 def evaluate(student: str, model_dir: pathlib.Path, k: int = 2):

@@ -39,7 +39,7 @@ def _generate(model_dir: str, texts: list[str], k: int, seed: int) -> list[list[
     """k samples per prompt. vLLM when it loads (much faster), else transformers; which one ran is logged."""
     try:
         from vllm import LLM, SamplingParams
-        llm = LLM(model=model_dir, gpu_memory_utilization=0.25, max_model_len=8192, seed=seed, enforce_eager=True)
+        llm = LLM(model=model_dir, dtype="bfloat16", gpu_memory_utilization=0.25, max_model_len=8192, seed=seed, enforce_eager=True)
         sp = SamplingParams(n=k, temperature=0.8, top_p=0.95, max_tokens=2048, seed=seed)
         outs = llm.generate(texts, sp)
         print("sampler: vllm", flush=True)
