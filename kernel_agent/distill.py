@@ -34,6 +34,10 @@ DATA = RUNS / "distill_data.jsonl"
 STEPS = RUNS / "distill_steps.jsonl"
 MAX_PER_TASK = 3
 MAX_LEN = int(__import__("os").environ.get("KA_MAX_LEN", "3072"))   # L2/L3 runs use 8192 (longer tasks)
+# LoRA (5 Dec): train only small low-rank adapters (~1.7% of the 0.5B's weights) instead of every weight. Added after
+# the fixed trainer memorised the training set (train loss 0.07, held-out loss best after 1-2 epochs, test score flat).
+LORA_R = int(__import__("os").environ.get("KA_LORA", "0"))
+LR = __import__("os").environ.get("KA_LR")             # learning-rate override (e.g. a lower one against overfitting)
 
 
 def build_data(sources: list[str] | None = None) -> list[dict]:
@@ -109,8 +113,15 @@ def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: s
     return torch.tensor(pi + ai), torch.tensor([-100] * len(pi) + ai)
 
 
+def _merged(model):
+    """a plain model with the LoRA adapters added into its weights (the training model is left as it is)"""
+    import copy
+    return copy.deepcopy(model).merge_and_unload() if LORA_R else model
+
+
 def _save(model, tok, out):
     """weights saved in bf16 (half the disk); training itself keeps fp32 master weights"""
+    model = _merged(model)
     model.save_pretrained(out, state_dict={k: v.to(torch.bfloat16) for k, v in model.state_dict().items()})
     tok.save_pretrained(out)
 
@@ -157,6 +168,16 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
     model.config.use_cache = False
     model.cuda().train()
     n_params = sum(p.numel() for p in model.parameters())
+    if LORA_R:
+        import peft
+        model.enable_input_require_grads()             # needed with gradient checkpointing + frozen weights
+        model = peft.get_peft_model(model, peft.LoraConfig(
+            r=LORA_R, lora_alpha=2 * LORA_R, lora_dropout=0.05, task_type="CAUSAL_LM",
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
+        lr = 2e-4                                      # usual LoRA learning rate (adapters start at zero)
+    if LR:
+        lr = float(LR)
+    n_trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     data = [json.loads(l) for l in pathlib.Path(data_file or DATA).read_text().splitlines() if l.strip()]
     if student in ("C", "D"):                          # C = B + steps, D = A + steps (2x2 design)
         sf = pathlib.Path(steps_file or STEPS)
@@ -175,7 +196,7 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
         enc_val = [e for e in (_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback"))
                                for d in vd) if e is not None]
     best = float("inf")
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0)
     accum, step, t0, log = 8, 0, time.time(), []
     total = epochs * len(enc) // accum
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / max(1, total // 10)))
@@ -201,19 +222,21 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
                 if save:
                     _save(model, tok, out)
                 else:
-                    best_state = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()}
+                    best_state = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()
+                                  if not LORA_R or "lora_" in k}
         print(log[-1], flush=True)
     out.mkdir(parents=True, exist_ok=True)
     if not enc_val and save:
         _save(model, tok, out)
-    (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "examples": len(enc), "skipped_too_long": skipped, "max_len": MAX_LEN,
+    (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "trainable": n_trainable, "lora_r": LORA_R, "examples": len(enc), "skipped_too_long": skipped, "max_len": MAX_LEN,
                                                      "data_file": str(data_file or DATA), "val_examples": len(enc_val),
                                                      "best_val_loss": best if enc_val else None, "seed": seed,
                                                      "lr": lr, "epochs": epochs, "log": log}, indent=1))
     print(f"student {student}: {n_params/1e6:.1f}M params, {'saved to ' + str(out) if save else 'kept in memory'}")
     if not save:
         if enc_val:
-            model.load_state_dict(best_state)
+            model.load_state_dict(best_state, strict=not LORA_R)
+        model = model.merge_and_unload() if LORA_R else model
         model.config.use_cache = True
         return model.to(torch.bfloat16).eval(), tok
 
