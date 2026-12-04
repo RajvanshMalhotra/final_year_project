@@ -51,7 +51,8 @@ def _op(task: str) -> str:
     return re.split(r"_v\d|_dim\d", rest)[0]
 
 
-def build(name: str, sources: list[str], max_l23: float, seed: int = 0, val_ops: set[str] | None = None) -> dict:
+def build(name: str, sources: list[str], max_l23: float, seed: int = 0, val_ops: set[str] | None = None,
+          max_per_task: int = MAX_PER_TASK) -> dict:
     """val_ops: hold out exactly these synthetic ops (e.g. v2's, so later datasets share one validation set)."""
     rng = random.Random(seed)
     card = Counter()
@@ -79,7 +80,7 @@ def build(name: str, sources: list[str], max_l23: float, seed: int = 0, val_ops:
             if h in seen:
                 card["drop_duplicate"] += 1; continue
             lst = kept.setdefault(r["task"], [])
-            if len(lst) >= MAX_PER_TASK:
+            if len(lst) >= max_per_task:
                 card["drop_task_full"] += 1; continue
             seen.add(h); lst.append({"task": r["task"], "code": code, "source": src})
     synth_ops = sorted({_op(t) for t in kept if t.startswith("L0_")})
@@ -101,7 +102,7 @@ def build(name: str, sources: list[str], max_l23: float, seed: int = 0, val_ops:
         (RUNS / f"ds_{name}_{split}.jsonl").write_text("\n".join(json.dumps(x) for x in rows) + "\n")
     out = dict(card, train=len(train), val=len(val), train_tasks=len({x["task"] for x in train}),
                val_ops=sorted(val_ops), l23_in_train=len(l23),
-               filters={"min_coverage": MIN_COVERAGE, "max_per_task": MAX_PER_TASK, "val_fraction": VAL_FRACTION,
+               filters={"min_coverage": MIN_COVERAGE, "max_per_task": max_per_task, "val_fraction": VAL_FRACTION,
                         "max_l23_share": max_l23}, sources=sources)
     (RUNS / f"ds_{name}_card.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))

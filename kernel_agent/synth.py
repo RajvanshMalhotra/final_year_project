@@ -107,6 +107,35 @@ CHANNEL = [  # 4-D input, fixed channel dim 1
     ("ChannelCenter", "x - torch.mean(x, dim=1, keepdim=True)"),
 ]
 
+# Round 3 (5 Dec), aimed at the patterns the best student (1.5B, v3 data) still gets 0/24 on, while the teacher
+# solves them: reduce-then-rescale rows (softmax, layer/RMS/L2 norm), rows too wide for one block (looped
+# reductions), tiled matmul with an epilogue, losses that reduce to a scalar, and scans. All are different
+# operations from level 1 (no softmax, norm, cumsum or level-1 loss is used, by name or by formula).
+TWOPASS = [  # over the last dimension, fixed
+    ("RowEnergyShare", "x * x / (torch.sum(x * x, dim=-1, keepdim=True) + 1e-6)"),
+    ("RowMeanAbsDevNorm", "(x - torch.mean(x, dim=-1, keepdim=True)) / "
+                          "(torch.mean(torch.abs(x - torch.mean(x, dim=-1, keepdim=True)), dim=-1, keepdim=True) + 1e-5)"),
+    ("RowRangeNorm", "(x - torch.amin(x, dim=-1, keepdim=True)) / "
+                     "(torch.amax(x, dim=-1, keepdim=True) - torch.amin(x, dim=-1, keepdim=True) + 1e-6)"),
+    ("RowQuarticNorm", "x / torch.sqrt(torch.sqrt(torch.mean(x * x * x * x, dim=-1, keepdim=True) + 1e-6))"),
+    ("RowSigmoidShare", "torch.sigmoid(x) / torch.sum(torch.sigmoid(x), dim=-1, keepdim=True)"),
+]
+GEMM = [  # (m, k) @ (k, n) with an elementwise epilogue; shapes not in level 1
+    ("MatmulSigmoid", "torch.sigmoid(x @ y)"), ("MatmulTanhScale", "2.0 * torch.tanh(x @ y)"),
+    ("MatmulSquare", "(x @ y) * (x @ y)"), ("MatmulAbsSub", "torch.abs(x @ y) - 0.5"),
+]
+LOSS3 = [  # two inputs -> scalar
+    ("SquaredHingeLoss", "torch.mean(torch.relu(1.0 - x * torch.sign(y)) * torch.relu(1.0 - x * torch.sign(y)))"),
+    ("MeanRowLogSumExp", "torch.mean(torch.logsumexp(x - y, dim=1))"),
+    ("RelativeL1Loss", "torch.mean(torch.abs(x - y) / (torch.abs(y) + 1.0))"),
+]
+DECAY_SCAN = (  # y_t = 0.9 * y_{t-1} + x_t along dim 1 (a linear recurrence; written as a loop in the reference)
+    "class Model(nn.Module):\n    \"\"\"Exponentially decayed running sum along dim 1: y[:, t] = 0.9 * y[:, t-1] + x[:, t].\"\"\"\n"
+    "    def __init__(self):\n        super().__init__()\n\n"
+    "    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        y = torch.empty_like(x)\n"
+    "        acc = torch.zeros_like(x[:, 0])\n        for t in range(x.shape[1]):\n"
+    "            acc = 0.9 * acc + x[:, t]\n            y[:, t] = acc\n        return y\n\n")
+
 SHAPES_2D = [("rows", "cols", 2048, 4096), ("rows", "cols", 512, 8191), ("rows", "cols", 16384, 256)]
 SHAPES_3D = [("b", "n", "d", 32, 512, 384)]
 
@@ -206,6 +235,29 @@ def tasks() -> list[tuple[str, str]]:
         out.append((name, _module(name, f"{name} over the channel dimension.", body)
                     + "batch = 16\nchannels = 96\nheight = 64\nwidth = 63\n\ndef get_inputs():\n"
                       "    return [torch.randn(batch, channels, height, width)]\n\ndef get_init_inputs():\n    return []\n"))
+    # ---- round 3 ----
+    wide = shapes[:2] + [("wide", "rows = 128\ncols = 32768\n", "torch.randn(rows, cols)")]   # a row > one block
+    for name, body in TWOPASS:
+        for i, (_, consts, gen) in enumerate(wide):
+            out.append((f"{name}_v{i}", _module(name, f"{name} over the last dimension.", body) + consts
+                        + f"\ndef get_inputs():\n    return [{gen}]\n\ndef get_init_inputs():\n    return []\n"))
+    for name, body in GEMM:
+        for i, (m, k, n) in enumerate([(1024, 768, 1536), (777, 512, 1000)]):
+            out.append((f"{name}_v{i}", _module(name, f"{name}: (m, k) @ (k, n), then an elementwise op.", body,
+                                                ninputs=2)
+                        + f"m = {m}\nk = {k}\nn = {n}\n\ndef get_inputs():\n    return [torch.randn(m, k), "
+                          "torch.randn(k, n)]\n\ndef get_init_inputs():\n    return []\n"))
+    for name, body in LOSS3:
+        for i, (r, c) in enumerate([(4096, 1024), (1000, 3001)]):
+            out.append((f"{name}_v{i}", _module(name, f"{name}, reduced to a scalar.", body, ninputs=2)
+                        + _inputs2d("rows", "cols", r, c, 2) + "def get_init_inputs():\n    return []\n"))
+    for name, body in [("CumAbsMax", "torch.cummax(torch.abs(x), dim=1).values")]:
+        for i, (r, c) in enumerate([(4096, 1024), (1000, 777)]):
+            out.append((f"{name}_v{i}", _module(name, "Running max of |x| along dim 1.", body)
+                        + _inputs2d("rows", "cols", r, c, 1) + "def get_init_inputs():\n    return []\n"))
+    for i, (r, c) in enumerate([(4096, 256), (1000, 300)]):
+        out.append((f"DecayScan_v{i}", HEADER + DECAY_SCAN + _inputs2d("rows", "cols", r, c, 1)
+                    + "def get_init_inputs():\n    return []\n"))
     return out
 
 

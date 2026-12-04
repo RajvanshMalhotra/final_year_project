@@ -169,7 +169,8 @@ def main():
     sets = {"eval": EVAL_TASKS, "train": [t.tid for t in train_tasks()],
             "l2": [t.tid for t in all_tasks(2)], "l3": [t.tid for t in all_tasks(3)],
             "synth": [t.tid for t in all_tasks(0)],
-            "synth2": [t.tid for t in all_tasks(0) if int(t.tid.split("_")[1]) > 121]}   # round-2 tasks (4 Dec)
+            "synth2": [t.tid for t in all_tasks(0) if 121 < int(t.tid.split("_")[1]) <= 151],   # round 2 (4 Dec)
+            "synth3": [t.tid for t in all_tasks(0) if int(t.tid.split("_")[1]) > 151]}           # round 3 (5 Dec)
     ids = sets.get(a.tasks, a.tasks.split(","))
     RUNS.mkdir(parents=True, exist_ok=True)
     log_path = RUNS / f"{a.experiment}.jsonl"
