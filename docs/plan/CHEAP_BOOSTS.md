@@ -91,3 +91,14 @@ validation ops, 3 seeds, 20 validation tasks, k = 8):
 - `b15_cap8` (v3 sources, cap 8) vs `b15_v3`: effect of more kernels per task
 - `b15_v4` (v3 sources + synth3, cap 8) vs `b15_cap8`: effect of the round-3 tasks
 Primary: pass@1, paired permutation by task on 3-seed means, Holm over the two. Secondary: pass@8, tasks solved.
+
+## Repair data (pre-registered 5 Dec, before any run)
+The student fixed 0 kernels when retried with the checker's message (#2), because it never saw a repair. New data
+(`kernel_agent/repair.py`): 340 of the student's own failed kernels from the STaR round (2 per training task, 172
+tasks, different failure stages first; no level 1, no validation ops). The teacher writes one fix per failure
+from the agent-loop prompt (task, broken code, checker message); the checker keeps the correct ones. Cost cap Rs 40.
+Arm `b15_v4r`: `b15_v4` data + the correct repairs (`prev_code` + `feedback` rows), same recipe, 3 seeds.
+- Primary (model alone): one-try pass@1 vs `b15_v4`, paired permutation on 3-seed means (added to round 3's Holm
+  family, now three tests).
+- Secondary (model + tool, reported separately): pass@1 after 1-4 tries with checker feedback, seed 0 of `b15_v4`
+  and `b15_v4r`. Expected sign if repairs teach feedback use: more fixes after try 1 than `b15_v4`'s.
