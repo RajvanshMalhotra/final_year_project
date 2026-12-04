@@ -63,3 +63,15 @@ same validation protocol), each vs `v3_s0..2` (full fine-tune, lr 2e-5, 5 epochs
 - `lowlr05`: 0.5B, full fine-tune, lr 5e-6, 2 epochs
 - `lora15`: 1.5B, LoRA r = 16, lr 2e-4, 3 epochs (vs `b15_v3`)
 Primary: pass@1, paired permutation by task on 3-seed means, Holm over the three.
+
+## Fine-tuning method comparison (pre-registered 5 Dec, before any run)
+Same setting as `lora05` (0.5B, v3 data, template, 3 epochs, lr 2e-4, 3 seeds, same validation protocol):
+| Arm | Change | Reference |
+|---|---|---|
+| `qlora05` | LoRA r16 on a 4-bit NF4 frozen base (double quantisation); adapters merged into the full-precision base for testing | Dettmers et al. 2023 |
+| `dora05` | DoRA: LoRA with magnitude/direction split | Liu et al. 2024 |
+| `neft05` | LoRA r16 + NEFTune noise on input embeddings, alpha 5 | Jain et al. 2023 |
+| `lora05r8`, `lora05r64` | LoRA rank 8 and 64 (fewer / more trainable weights) | |
+Primary: pass@1, paired permutation by task on 3-seed means vs `lora05`; Holm over the five. Also reported vs full
+fine-tune (`v3`). Distillation is the goal throughout: all arms train on the same checked teacher kernels; the
+arms differ only in which weights are trained and how.
