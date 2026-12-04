@@ -102,3 +102,22 @@ Arm `b15_v4r`: `b15_v4` data + the correct repairs (`prev_code` + `feedback` row
   family, now three tests).
 - Secondary (model + tool, reported separately): pass@1 after 1-4 tries with checker feedback, seed 0 of `b15_v4`
   and `b15_v4r`. Expected sign if repairs teach feedback use: more fixes after try 1 than `b15_v4`'s.
+
+## Thinking, not more kernels (pre-registered 5 Dec, before any run)
+Direction from the user: stop buying kernels; distil the teacher's reasoning and learn from failures. No new
+kernels are bought for these arms. Literature checked first (web, 5 Dec): kernel-specific reasoning + code SFT
+lifted an 8B model from 14% to 44% correct (pass@10, KernelBench L1; TritonRL, arXiv 2510.17891); shorter traces
+did better (ConCuR, arXiv 2510.07356); no paper compares reasoning + code with code only on the same kernels; a
+general R1-distilled 70B scored 11% vs 13% for its base on KernelBench-Triton L1 (KernelLLM model card), so
+transfer from general/competitive-programming reasoning is not established.
+All arms: 1.5B, recipe of `b15_cap8` (cap8 data, template, 5 epochs, lr 2e-5, early stopping), 3 seeds, same
+validation protocol (20 tasks, k = 8). Each is compared with `b15_cap8`, paired permutation on 3-seed means,
+Holm over the three; secondary pass@8 / tasks solved.
+| Arm | What changes | Tests |
+|---|---|---|
+| `b15_plan` | every kernel (train + validation) gets the teacher's short plan (`reason.py`; rationalization, max ~120 words, no code); the student writes plan, then code | does learning the plan behind each kernel beat learning the code alone, on the SAME kernels |
+| `b15_dpo` | after SFT, DPO + NLL (RPO) with LoRA r16 on failed vs fixed kernels (`dpo.py`; repair pairs + own correct/failed pairs; beta 0.1, lr 5e-5, 1 epoch) | does teaching what NOT to write help, with no new kernels |
+| `dc15` | base model DeepCoder-1.5B-Preview (R1-distilled, RL on competitive programming) instead of Qwen2.5-Coder-1.5B; same data | does competitive-programming reasoning carry over to kernels (the user's Codeforces hypothesis) |
+Checks before trusting a result: DPO logs the fraction of weights changed after the bf16 merge (smoke test:
+8-16% after 2 steps at lr 5e-5, 1.5% at 1e-5); plan models must still produce code in >= 95% of samples
+(no_code is counted as a failure, not left out).
