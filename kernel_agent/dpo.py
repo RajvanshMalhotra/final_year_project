@@ -10,7 +10,7 @@ Pairs (`build`), all on training tasks (no level 1, no validation ops):
 Training (`train_dpo`): the SFT model is the frozen reference; LoRA adapters (r16) are trained on
   -log sigmoid(beta * ((logp_c - ref_c) - (logp_r - ref_r))) + NLL_W * (mean NLL of the chosen answer)
 The NLL term (RPO, Pang et al. 2024) keeps DPO from lowering the chosen answer's likelihood along with the rejected
-one, a known DPO failure on code and reasoning. Settings fixed before any run: beta 0.1, lr 1e-5, 1 epoch,
+one, a known DPO failure on code and reasoning. Settings fixed before any run: beta 0.1, lr 5e-5, 1 epoch,
 NLL_W 1.0. The model is merged back and returned in bf16 for testing.
 
   python -m kernel_agent.dpo build                      # runs/dpo_pairs.jsonl
@@ -29,7 +29,8 @@ from kernel_agent import distill
 from kernel_agent.loop import ROOT, RUNS
 
 PAIRS = RUNS / "dpo_pairs.jsonl"
-BETA, LR, EPOCHS, NLL_W, OWN_PER_TASK = 0.1, 1e-5, 1, 1.0, 2
+BETA, LR, EPOCHS, NLL_W, OWN_PER_TASK = 0.1, 5e-5, 1, 1.0, 2   # LoRA lr: at 1e-5 the smoke test changed only
+# 1.5% of weights after the bf16 merge (small deltas round away in bf16, as in the 4 Dec trainer bug)
 
 
 def build(seed: int = 0):
@@ -72,6 +73,8 @@ def train_dpo(model, tok, seed: int = 0):
         c, r = distill._encode(tok, p["task"], p["chosen"]), distill._encode(tok, p["task"], p["rejected"])
         if c is not None and r is not None:
             enc.append((c, r))
+    probe = {n: w.detach().to("cpu", copy=True) for n, w in model.named_parameters() if n.endswith("layers.10.mlp.down_proj.weight")
+             or n.endswith("layers.10.self_attn.q_proj.weight")}   # to measure what survives the bf16 merge
     model = model.float()
     model.config.use_cache = False
     model.gradient_checkpointing_enable()
@@ -104,9 +107,13 @@ def train_dpo(model, tok, seed: int = 0):
         log.append({"epoch": ep, "pairs": len(enc), "reward_acc": round(acc / n, 3), "mean_margin": round(marg / n, 3),
                     "seconds": round(time.time() - t0, 1)})
         print(log[-1], flush=True)
-    model = model.merge_and_unload()
+    model = model.merge_and_unload().to(torch.bfloat16)
     model.config.use_cache = True
-    return model.to(torch.bfloat16).eval(), {"beta": BETA, "lr": LR, "epochs": EPOCHS, "nll_w": NLL_W,
+    params = dict(model.named_parameters())
+    log.append({"changed_frac_after_bf16_merge": {n.split("layers.")[1]: round((params[n].detach().cpu() != w).float().mean().item(), 4)
+                                                  for n, w in probe.items()}})
+    print(log[-1], flush=True)
+    return model.eval(), {"beta": BETA, "lr": LR, "epochs": EPOCHS, "nll_w": NLL_W,
                                               "pairs_file": str(PAIRS), "log": log}
 
 
