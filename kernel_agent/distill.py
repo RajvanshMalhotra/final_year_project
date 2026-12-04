@@ -38,6 +38,15 @@ MAX_LEN = int(__import__("os").environ.get("KA_MAX_LEN", "3072"))   # L2/L3 runs
 # the fixed trainer memorised the training set (train loss 0.07, held-out loss best after 1-2 epochs, test score flat).
 LORA_R = int(__import__("os").environ.get("KA_LORA", "0"))
 LR = __import__("os").environ.get("KA_LR")             # learning-rate override (e.g. a lower one against overfitting)
+QLORA = __import__("os").environ.get("KA_QLORA") == "1"   # QLoRA: LoRA on a 4-bit (NF4) frozen base (Dettmers 2023)
+DORA = __import__("os").environ.get("KA_DORA") == "1"     # DoRA: weight-decomposed LoRA (Liu et al. 2024)
+NEFT = float(__import__("os").environ.get("KA_NEFT", "0"))  # NEFTune noise alpha (Jain et al. 2023), training only
+
+
+def _lora_config():
+    import peft
+    return peft.LoraConfig(r=LORA_R, lora_alpha=2 * LORA_R, lora_dropout=0.05, task_type="CAUSAL_LM", use_dora=DORA,
+                           target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
 
 
 def build_data(sources: list[str] | None = None) -> list[dict]:
@@ -113,15 +122,26 @@ def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: s
     return torch.tensor(pi + ai), torch.tensor([-100] * len(pi) + ai)
 
 
-def _merged(model):
-    """a plain model with the LoRA adapters added into its weights (the training model is left as it is)"""
+def _merged(model, base: str | None = None):
+    """a plain model with the LoRA adapters added into its weights (the training model is left as it is).
+    QLoRA: the adapters are merged into the full-precision base, as QLoRA models are deployed."""
     import copy
-    return copy.deepcopy(model).merge_and_unload() if LORA_R else model
+    if not LORA_R:
+        return model
+    if not QLORA:
+        return copy.deepcopy(model).merge_and_unload()
+    import peft
+    from transformers import AutoModelForCausalLM
+    full = AutoModelForCausalLM.from_pretrained(base or model.peft_config["default"].base_model_name_or_path,
+                                                dtype=torch.bfloat16)
+    full = peft.get_peft_model(full, _lora_config())
+    full.load_state_dict({k: v for k, v in model.state_dict().items() if "lora_" in k}, strict=False)
+    return full.merge_and_unload().cuda()
 
 
-def _save(model, tok, out):
+def _save(model, tok, out, base: str | None = None):
     """weights saved in bf16 (half the disk); training itself keeps fp32 master weights"""
-    model = _merged(model)
+    model = _merged(model, base)
     model.save_pretrained(out, state_dict={k: v.to(torch.bfloat16) for k, v in model.state_dict().items()})
     tok.save_pretrained(out)
 
@@ -150,6 +170,12 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
     if init:                                            # continue an existing student (rounds)
         model = AutoModelForCausalLM.from_pretrained(init, dtype=torch.float32)
         lr, epochs = (2e-5, 2) if student in ("B", "C") else (5e-4, 10)
+    elif student in ("B", "C") and QLORA:
+        from transformers import BitsAndBytesConfig
+        model = AutoModelForCausalLM.from_pretrained(base, device_map={"": 0}, quantization_config=BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.bfloat16))
+        lr, epochs = 2e-5, 3
     elif student in ("B", "C"):                        # C = B's recipe + improvement steps
         model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.float32)
         lr, epochs = 2e-5, 3
@@ -166,15 +192,23 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
         lr, epochs = 5e-4, 30
     model.gradient_checkpointing_enable()             # trade compute for memory on the shared GPU
     model.config.use_cache = False
-    model.cuda().train()
+    if not QLORA:
+        model.cuda()
+    model.train()
     n_params = sum(p.numel() for p in model.parameters())
     if LORA_R:
         import peft
+        if QLORA:
+            model = peft.prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
         model.enable_input_require_grads()             # needed with gradient checkpointing + frozen weights
-        model = peft.get_peft_model(model, peft.LoraConfig(
-            r=LORA_R, lora_alpha=2 * LORA_R, lora_dropout=0.05, task_type="CAUSAL_LM",
-            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
+        model = peft.get_peft_model(model, _lora_config())
         lr = 2e-4                                      # usual LoRA learning rate (adapters start at zero)
+    if NEFT:                                           # uniform noise on input embeddings, scaled alpha/sqrt(L*d)
+        def _neft(mod, inp, out):
+            if mod.training:
+                return out + torch.zeros_like(out).uniform_(-1, 1) * NEFT / (out.shape[1] * out.shape[2]) ** 0.5
+            return out
+        model.get_input_embeddings().register_forward_hook(_neft)
     if LR:
         lr = float(LR)
     n_trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -220,15 +254,16 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
                 best = log[-1]["val_loss"]; log[-1]["saved"] = True
                 out.mkdir(parents=True, exist_ok=True)
                 if save:
-                    _save(model, tok, out)
+                    _save(model, tok, out, base)
                 else:
                     best_state = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()
                                   if not LORA_R or "lora_" in k}
         print(log[-1], flush=True)
     out.mkdir(parents=True, exist_ok=True)
     if not enc_val and save:
-        _save(model, tok, out)
-    (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "trainable": n_trainable, "lora_r": LORA_R, "examples": len(enc), "skipped_too_long": skipped, "max_len": MAX_LEN,
+        _save(model, tok, out, base)
+    (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "trainable": n_trainable, "lora_r": LORA_R,
+                                                     "qlora": QLORA, "dora": DORA, "neftune_alpha": NEFT, "examples": len(enc), "skipped_too_long": skipped, "max_len": MAX_LEN,
                                                      "data_file": str(data_file or DATA), "val_examples": len(enc_val),
                                                      "best_val_loss": best if enc_val else None, "seed": seed,
                                                      "lr": lr, "epochs": epochs, "log": log}, indent=1))
@@ -236,7 +271,7 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
     if not save:
         if enc_val:
             model.load_state_dict(best_state, strict=not LORA_R)
-        model = model.merge_and_unload() if LORA_R else model
+        model = _merged(model, base) if QLORA else (model.merge_and_unload() if LORA_R else model)
         model.config.use_cache = True
         return model.to(torch.bfloat16).eval(), tok
 
