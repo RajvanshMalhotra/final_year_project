@@ -43,3 +43,14 @@ Why (checked, not assumed):
   shows the interface and says tl.tanh is missing: the 0.5B model follows its training data over the prompt.
 Next (4 Dec): fix it in the DATA (30 round-2 synthetic tasks aimed at these crashes, teacher cap Rs 30) and test
 capacity (1.5B, trained and scored in memory because of the disk).
+
+## Bug found in self-review (4 Dec, 23:25)
+Training kept the weights in bf16. An AdamW step (~lr = 2e-5) is smaller than half a bf16 step for most weights
+(|w| ~ 0.01), so it was rounded away. Measured: only **18.5%** of student v2's weights differ from the base model
+at all; layer-norm weights **0%**. Every student before 4 Dec (A-D, L23, pgates arms, v2, template, STaR) was
+trained this way, so their "no effect" results are weak evidence and get rerun on the fixed trainer.
+Fix (commit 89e1939): fp32 master weights + bf16 autocast (standard mixed precision); saved in bf16. Smoke test:
+36% of weights changed after 2 optimizer steps; save/reload checked.
+Control so the data change is not confused with the trainer change: `v2fix_s0..2` (v2 data, template, fixed
+trainer) vs `tpl_s0..2` (same, old trainer) measures the fix; `v3` vs `v2fix` measures the round-2 data; 1.5B vs
+`v2fix` measures size.
