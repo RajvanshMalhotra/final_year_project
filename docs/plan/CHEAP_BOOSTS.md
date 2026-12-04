@@ -54,3 +54,12 @@ Fix (commit 89e1939): fp32 master weights + bf16 autocast (standard mixed precis
 Control so the data change is not confused with the trainer change: `v2fix_s0..2` (v2 data, template, fixed
 trainer) vs `tpl_s0..2` (same, old trainer) measures the fix; `v3` vs `v2fix` measures the round-2 data; 1.5B vs
 `v2fix` measures size.
+
+## Against memorising (pre-registered 5 Dec, before any run)
+Seen after the trainer fix: train loss 0.07, held-out loss lowest after 1-2 epochs then rising; test pass@1 not
+better (v2fix 12.5 / 8.8%, v3 12.5 / 9.4%, 1.5B seed 0 10.0%). Arms (v3 data, template, fixed trainer, 3 seeds,
+same validation protocol), each vs `v3_s0..2` (full fine-tune, lr 2e-5, 5 epochs with early stopping):
+- `lora05`: 0.5B, LoRA r = 16 on all attention + MLP projections (~1.7% of weights trainable), lr 2e-4, 3 epochs
+- `lowlr05`: 0.5B, full fine-tune, lr 5e-6, 2 epochs
+- `lora15`: 1.5B, LoRA r = 16, lr 2e-4, 3 epochs (vs `b15_v3`)
+Primary: pass@1, paired permutation by task on 3-seed means, Holm over the three.
