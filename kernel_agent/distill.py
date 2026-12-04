@@ -109,13 +109,14 @@ def _messages(task_name: str) -> list[dict]:
     return [prompts.system_prompt("NVIDIA GPU (strict FP32)"), prompts.first_turn(t.prompt_source())]
 
 
-def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: str | None = None):
+def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: str | None = None,
+            plan: str | None = None):
     msgs = _messages(task)
     if prev_code is not None:                           # an improvement step: same format the agent loop uses
         msgs += [{"role": "assistant", "content": f"```python\n{prev_code.strip()}\n```"},
                  prompts.next_turn(feedback or "")]
     p = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-    a = f"```python\n{code.strip()}\n```" + tok.eos_token
+    a = (f"Plan:\n{plan.strip()}\n\n" if plan else "") + f"```python\n{code.strip()}\n```" + tok.eos_token   # plan: reason.py
     pi, ai = tok(p, add_special_tokens=False)["input_ids"], tok(a, add_special_tokens=False)["input_ids"]
     if len(pi) + len(ai) > MAX_LEN:                     # never train on a cut-off answer (half a kernel; an
         return None                                     # answer cut to nothing even gives a NaN loss)
@@ -220,14 +221,14 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
         data = data + [json.loads(l) for l in pathlib.Path(f).read_text().splitlines() if l.strip()]
     if epochs_override:
         epochs = epochs_override
-    enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback")) for d in data]
+    enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback"), d.get("plan")) for d in data]
     skipped = sum(e is None for e in enc)
     enc = [e for e in enc if e is not None]
     print(f"{len(enc)} examples fit in {MAX_LEN} tokens, {skipped} longer ones skipped", flush=True)
     enc_val = []
     if val_file:
         vd = [json.loads(l) for l in pathlib.Path(val_file).read_text().splitlines() if l.strip()]
-        enc_val = [e for e in (_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback"))
+        enc_val = [e for e in (_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback"), d.get("plan"))
                                for d in vd) if e is not None]
     best = float("inf")
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0)
@@ -334,6 +335,11 @@ def main():
         from kernel_agent import pgates
         m = train(a.student, a.base, out, seed=a.seed, init=a.init, extra=[x for x in a.extra.split(",") if x],
                   epochs_override=a.epochs, data_file=a.data, steps_file=a.steps_file, val_file=a.val, save=False)
+        if __import__("os").environ.get("KA_DPO") == "1":            # preference step on failed vs fixed kernels (dpo.py)
+            from kernel_agent import dpo
+            model, info = dpo.train_dpo(*m, seed=a.seed)
+            (out / "dpo_log.json").write_text(json.dumps(info, indent=1))
+            m = (model, m[1])
         pgates.evaluate(m, out.name.replace("student_", ""), a.k); pgates.score(out.name.replace("student_", ""), a.k)
     else:
         evaluate(a.student, out, a.k)
