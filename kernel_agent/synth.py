@@ -274,7 +274,7 @@ def write():
 _CALL = re.compile(r"(?:torch|F|torch\.nn\.functional|nn)\.([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 _IGNORE = {"randn", "rand", "Parameter", "Module", "tensor", "zeros", "ones", "float", "where", "abs", "sigmoid",
            "tanh", "relu", "mean", "sqrt", "exp", "log", "sum", "amax", "amin", "matmul", "softplus", "gelu",
-           "cosine_similarity", "sign", "t", "view"}
+           "cosine_similarity", "sign", "t", "view", "zeros_like"}   # zeros_like: buffer for DecayScan, not its op
 
 
 def decontam() -> dict:
