@@ -20,3 +20,26 @@ Rules fixed now:
   because it costs nothing at test time). This choice is about which line to build on, not a claim of an effect.
 - #2 is never mixed into model-only scores. Headline tables show "model alone" and "model + checker retries".
 - The 80 test tasks stay untouched. Every result is reported, including no change.
+
+## Results (runs finished 4 Dec 00:57; 20 validation tasks, k = 8)
+| Model | pass@1 (3 seeds) | mean | vs previous line |
+|---|---|---|---|
+| v2 (no template) | 13.8 / 13.1 / 13.1% | 13.3% | |
+| #1 template | 15.0 / 15.6 / 13.1% | 14.6% | +1.25 points, p = 0.38: **no effect established** (kept by the pre-set rule) |
+| #3 STaR round 1 (template) | 10.0 / 13.8 / 14.4% | 12.7% | -1.9 points vs template, p = 1.0: **no gain** |
+| #2 retry, v2_s0 | 13.75% after 1, 2, 3 and 4 tries | | **0 fixes in 3 extra tries** |
+| #2 retry, tpl_s0 | 15.0% after 1-4 tries | | **0 fixes** |
+| #4 1.5B | skipped: 6 GB free at the time (needed 8) | | rerun 4 Dec in memory |
+
+Why (checked, not assumed):
+- Solved tasks are the same 3 easy elementwise ones in every arm (ReLU, Sigmoid, GELU ~90-100%); 17 tasks stay
+  near 0. Arms only move those 3 a little, so nothing reaches significance.
+- Retry: the student was trained only on final answers. Given an error, it rewrites around it (e.g. edits the
+  docstring, keeps the failing `assert x.shape[-1] == 1`). It never learned to use feedback.
+- STaR: the student's correct kernels were all on 53 synthetic tasks the teacher had already solved (0 on level 2).
+  With 3 examples per task, 142 of its kernels replaced teacher kernels of the same tasks: no new task, no new skill.
+  STaR helps when the model solves tasks that were not in its data; here it did not.
+- The template did not stop the extra `dim` argument (13 crashes still) or `tl.tanh` (17), although the prompt
+  shows the interface and says tl.tanh is missing: the 0.5B model follows its training data over the prompt.
+Next (4 Dec): fix it in the DATA (30 round-2 synthetic tasks aimed at these crashes, teacher cap Rs 30) and test
+capacity (1.5B, trained and scored in memory because of the disk).
