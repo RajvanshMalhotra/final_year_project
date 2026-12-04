@@ -193,8 +193,12 @@ def evaluate_retry(model_dir, name: str, k: int, turns: int):
     log_path = RUNS / f"{name}.jsonl"
     log_path.unlink(missing_ok=True)
     code_dir = RUNS / name; code_dir.mkdir(parents=True, exist_ok=True)
-    tok = AutoTokenizer.from_pretrained(model_dir); tok.padding_side = "left"
-    model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
+    if isinstance(model_dir, tuple):                    # (model, tokenizer) already in memory (distill train-eval)
+        model, tok = model_dir
+    else:
+        tok = AutoTokenizer.from_pretrained(model_dir)
+        model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
+    tok.padding_side = "left"
     cache = RUNS / "baseline_cache.json"
 
     def check(tid, task, i, turn, text):

@@ -53,7 +53,8 @@ def run(per_task: int, workers: int, model: str):
     code_dir.mkdir(parents=True, exist_ok=True)
     done = set()
     if log_path.exists():                                 # resume after a stop
-        done = {r["prev_code_file"] for r in map(json.loads, log_path.read_text().splitlines()) if r}
+        done = {r["prev_code_file"] for r in map(json.loads, log_path.read_text().splitlines())
+                if r and r.get("stage") != "llm_error"}      # API timeouts / budget stops are retried
     todo = [r for r in pick(per_task) if r["code_file"] not in done]
     print(f"{len(todo)} repairs to run -> {log_path}", flush=True)
 

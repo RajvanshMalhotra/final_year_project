@@ -340,7 +340,10 @@ def main():
             model, info = dpo.train_dpo(*m, seed=a.seed)
             (out / "dpo_log.json").write_text(json.dumps(info, indent=1))
             m = (model, m[1])
-        pgates.evaluate(m, out.name.replace("student_", ""), a.k); pgates.score(out.name.replace("student_", ""), a.k)
+        pgates.evaluate(m, out.name.replace("student_", ""), a.k)
+        if __import__("os").environ.get("KA_RETRY"):     # also: tries with checker feedback (model + tool), in memory
+            n = int(__import__("os").environ["KA_RETRY"]); name = out.name.replace("student_", "") + "_retry"
+            pgates.evaluate_retry(m, name, a.k, n); pgates.score_retry(name, n); pgates.score(out.name.replace("student_", ""), a.k)
     else:
         evaluate(a.student, out, a.k)
 
