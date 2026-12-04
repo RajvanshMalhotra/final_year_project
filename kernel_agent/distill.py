@@ -119,11 +119,14 @@ def _val_loss(model, enc_val) -> float:
 
 def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str | None = None,
           extra: list[str] | None = None, epochs_override: int | None = None,
-          data_file: str | None = None, steps_file: str | None = None, val_file: str | None = None):
+          data_file: str | None = None, steps_file: str | None = None, val_file: str | None = None,
+          save: bool = True):
     """init: continue from an existing student folder (a new version is saved to `out`, the old one is kept).
     extra: more example files (e.g. runs/correct_r1_steps.jsonl), added to the student's usual data.
     data_file / steps_file: use these instead of the default DATA / STEPS (e.g. a dataset.py build).
-    val_file: held-out examples; their loss is measured every epoch and the BEST epoch is the one saved."""
+    val_file: held-out examples; their loss is measured every epoch and the BEST epoch is the one saved.
+    save=False: the best epoch is kept in CPU memory instead of on disk and (model, tokenizer) is returned
+    (the shared /home disk cannot hold a trained 1.5B model; only the logs are written)."""
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
     torch.manual_seed(seed); random.seed(seed)
     tok = AutoTokenizer.from_pretrained(base)
@@ -186,16 +189,24 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
             if log[-1]["val_loss"] < best:              # early stopping: keep only the best epoch on disk
                 best = log[-1]["val_loss"]; log[-1]["saved"] = True
                 out.mkdir(parents=True, exist_ok=True)
-                model.save_pretrained(out); tok.save_pretrained(out)
+                if save:
+                    model.save_pretrained(out); tok.save_pretrained(out)
+                else:
+                    best_state = {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()}
         print(log[-1], flush=True)
     out.mkdir(parents=True, exist_ok=True)
-    if not enc_val:
+    if not enc_val and save:
         model.save_pretrained(out); tok.save_pretrained(out)
     (out / "train_log.json").write_text(json.dumps({"student": student, "params": n_params, "examples": len(enc), "skipped_too_long": skipped, "max_len": MAX_LEN,
                                                      "data_file": str(data_file or DATA), "val_examples": len(enc_val),
                                                      "best_val_loss": best if enc_val else None, "seed": seed,
                                                      "lr": lr, "epochs": epochs, "log": log}, indent=1))
-    print(f"student {student}: {n_params/1e6:.1f}M params, saved to {out}")
+    print(f"student {student}: {n_params/1e6:.1f}M params, {'saved to ' + str(out) if save else 'kept in memory'}")
+    if not save:
+        if enc_val:
+            model.load_state_dict(best_state)
+        model.config.use_cache = True
+        return model.eval(), tok
 
 
 def evaluate(student: str, model_dir: pathlib.Path, k: int = 2):
@@ -230,7 +241,7 @@ def evaluate(student: str, model_dir: pathlib.Path, k: int = 2):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["data", "steps", "train", "eval"])
+    ap.add_argument("cmd", choices=["data", "steps", "train", "eval", "train-eval"])
     ap.add_argument("--student", choices=["A", "B", "C", "D"])
     ap.add_argument("--base", default="")
     ap.add_argument("--k", type=int, default=2)
@@ -252,6 +263,11 @@ def main():
     elif a.cmd == "train":
         train(a.student, a.base, out, seed=a.seed, init=a.init, extra=[x for x in a.extra.split(",") if x],
               epochs_override=a.epochs, data_file=a.data, steps_file=a.steps_file, val_file=a.val)
+    elif a.cmd == "train-eval":                        # train, score with the validation protocol, keep no weights
+        from kernel_agent import pgates
+        m = train(a.student, a.base, out, seed=a.seed, init=a.init, extra=[x for x in a.extra.split(",") if x],
+                  epochs_override=a.epochs, data_file=a.data, steps_file=a.steps_file, val_file=a.val, save=False)
+        pgates.evaluate(m, out.name.replace("student_", ""), a.k); pgates.score(out.name.replace("student_", ""), a.k)
     else:
         evaluate(a.student, out, a.k)
 

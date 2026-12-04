@@ -85,6 +85,28 @@ MATMUL = [  # matmul shapes that are NOT in level 1
     ("MatmulScaleRelu", "torch.relu(x @ y) * 0.5", "mm"),
 ]
 
+# Round 2 (4 Dec), aimed at the v2/template students' remaining crash causes (counted over 480 samples):
+# __init__ given a `dim` the task does not take (13), tl.tanh (17), view/reshape and unpack errors on 3-D inputs
+# (~30), non-power-of-2 widths and reduction masks (~25). So: reductions over a FIXED dim with no __init__ argument
+# (keepdim outputs too), tanh-based activations, 3-D and 4-D inputs, odd widths. Appended after round 1 so the
+# task ids L0_1..L0_121 do not change.
+FIXED = [  # fixed dim written in the body, no __init__ argument
+    ("RowCenter", "x - torch.mean(x, dim=-1, keepdim=True)"),
+    ("RowMinSubtract", "x - torch.amin(x, dim=-1, keepdim=True)"),
+    ("RowAbsMaxScale", "x / (torch.amax(torch.abs(x), dim=-1, keepdim=True) + 1e-6)"),
+    ("LastDimMeanSquare", "torch.mean(x * x, dim=-1)"),
+    ("LastDimVar", "torch.var(x, dim=-1, unbiased=False)"),
+    ("LastDimRange", "torch.amax(x, dim=-1) - torch.amin(x, dim=-1)"),
+]
+TANH = [
+    ("ScaledTanh", "1.7159 * torch.tanh(0.6667 * x)"), ("TanhOfSigmoid", "x * torch.tanh(torch.sigmoid(x))"),
+    ("SoftClip", "3.0 * torch.tanh(x / 3.0)"), ("TanhSquare", "torch.tanh(x) * torch.tanh(x)"),
+]
+CHANNEL = [  # 4-D input, fixed channel dim 1
+    ("ChannelAbsMax", "torch.amax(torch.abs(x), dim=1)"), ("ChannelMeanSquare", "torch.mean(x * x, dim=1)"),
+    ("ChannelCenter", "x - torch.mean(x, dim=1, keepdim=True)"),
+]
+
 SHAPES_2D = [("rows", "cols", 2048, 4096), ("rows", "cols", 512, 8191), ("rows", "cols", 16384, 256)]
 SHAPES_3D = [("b", "n", "d", 32, 512, 384)]
 
@@ -165,6 +187,25 @@ def tasks() -> list[tuple[str, str]]:
                 "m = 1024\nk = 768\nn = 1536\n\ndef get_inputs():\n    return [torch.randn(m, k), torch.randn(k, n)]\n\n"
                 "def get_init_inputs():\n    return []\n")
         out.append((name, src))
+    # ---- round 2 ----
+    shapes = [("2d", "rows = 2048\ncols = 4096\n", "torch.randn(rows, cols)"),
+              ("odd", "rows = 512\ncols = 1000\n", "torch.randn(rows, cols)"),
+              ("3d", "b = 32\nn = 512\nd = 384\n", "torch.randn(b, n, d)")]
+    for name, body in FIXED:
+        for i, (_, consts, gen) in enumerate(shapes):
+            out.append((f"{name}_v{i}", _module(name, f"{name} over the last dimension.", body) + consts
+                        + f"\ndef get_inputs():\n    return [{gen}]\n\ndef get_init_inputs():\n    return []\n"))
+    for name, body in TANH:
+        for i, (_, consts, gen) in enumerate(shapes[1:]):
+            out.append((f"{name}_v{i}", _module(name, f"Applies {name} elementwise.", body) + consts
+                        + f"\ndef get_inputs():\n    return [{gen}]\n\ndef get_init_inputs():\n    return []\n"))
+    out.append(("TanhGate", _module("TanhGate", "tanh(x) gated by sigmoid(y).", "torch.tanh(x) * torch.sigmoid(y)",
+                                    ninputs=2) + _inputs2d("rows", "cols", 512, 1000, 2)
+                + "def get_init_inputs():\n    return []\n"))
+    for name, body in CHANNEL:
+        out.append((name, _module(name, f"{name} over the channel dimension.", body)
+                    + "batch = 16\nchannels = 96\nheight = 64\nwidth = 63\n\ndef get_inputs():\n"
+                      "    return [torch.randn(batch, channels, height, width)]\n\ndef get_init_inputs():\n    return []\n"))
     return out
 
 

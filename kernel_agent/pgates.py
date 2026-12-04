@@ -148,8 +148,11 @@ def evaluate(model_dir, name: str, k: int):
         return                                          # already scored (resume after a stop)
     log_path.unlink(missing_ok=True)
     code_dir = RUNS / name; code_dir.mkdir(parents=True, exist_ok=True)
-    tok = AutoTokenizer.from_pretrained(model_dir)
-    model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
+    if isinstance(model_dir, tuple):                    # (model, tokenizer) already in memory (distill train-eval)
+        model, tok = model_dir
+    else:
+        tok = AutoTokenizer.from_pretrained(model_dir)
+        model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
     cache = RUNS / "baseline_cache.json"
 
     def check(tid, task, i, text):

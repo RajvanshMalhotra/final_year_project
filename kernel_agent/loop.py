@@ -168,7 +168,8 @@ def main():
     gpu_desc = f"{gpu} (strict FP32: TF32 is disabled and not allowed; inputs are float32)"
     sets = {"eval": EVAL_TASKS, "train": [t.tid for t in train_tasks()],
             "l2": [t.tid for t in all_tasks(2)], "l3": [t.tid for t in all_tasks(3)],
-            "synth": [t.tid for t in all_tasks(0)]}
+            "synth": [t.tid for t in all_tasks(0)],
+            "synth2": [t.tid for t in all_tasks(0) if int(t.tid.split("_")[1]) > 121]}   # round-2 tasks (4 Dec)
     ids = sets.get(a.tasks, a.tasks.split(","))
     RUNS.mkdir(parents=True, exist_ok=True)
     log_path = RUNS / f"{a.experiment}.jsonl"
