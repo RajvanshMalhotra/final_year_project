@@ -100,8 +100,19 @@ nothing added or removed):
 ```"""
 
 
+# KA_SPEED_PLAN=1 (6 Dec, user's idea): the model must argue, before the code, why its kernel will be fast. Tested
+# against the plain prompt on the held-out sets with timing on (does stated speed reasoning give faster kernels?).
+SPEED_PLAN = os.environ.get("KA_SPEED_PLAN") == "1"
+SPEED_NOTE = ("\nBefore the code, write a short **Speed plan**: (1) how many bytes your kernel reads and writes "
+              "versus PyTorch, (2) which PyTorch operations you fuse into one kernel, (3) why it should beat "
+              "torch.compile, not only eager, (4) your block size and number of warps and why. Then give the code. "
+              "The kernel must stay correct; speed counts only if it is correct.")
+
+
 def first_turn(task_source: str, template: bool | None = None) -> dict:
     text = FIRST.format(source=task_source.strip())
+    if SPEED_PLAN:
+        text += SPEED_NOTE
     sk = skeleton(task_source) if (TEMPLATE if template is None else template) else ""
     if sk:
         text += "\n" + TEMPLATE_NOTE.format(skeleton=sk)
