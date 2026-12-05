@@ -43,3 +43,10 @@ spiral2 (same, but trains on the model's full own reply + LoRA r16, lr 1e-4; rou
   -> alpha 1.5 accepted. test80 61.54 -> 58.97%, real 21.43 -> 19.64%.
 - Reading: no collapse, but no held-out gain either (test80 standard error ~5.5 points at k=1). Round 2 was
   sampling (72/128) when the instance stopped.
+
+spiral2 round 2 (after the restart; resumed from the round-1 model): train solved 65.2%, 171 own examples,
+loss 0.031; sel 63.75 / 71.25 / 68.75% -> alpha 1.5 accepted (tie with round 1). test80 58.44%, real 17.86%.
+Held-out curve over rounds 0-1-2: test80 61.5 -> 59.0 -> 58.4; real 21.4 -> 19.6 -> 17.9. Each step is within
+noise, but all steps go down: self-training on everything the model already solves does not help it.
+Round 3 of spiral2 was stopped; replaced by spiral3 (19:36 UTC): same start (round 0), 256 train tasks, trains only
+on tasks solved in at most half of its 4 samples (--max-solve 0.5).
