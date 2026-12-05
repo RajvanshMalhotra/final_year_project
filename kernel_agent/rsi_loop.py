@@ -8,8 +8,11 @@ Each round, starting from the last ACCEPTED model M_r (no teacher anywhere in th
               along the improvement direction, idea 4), scored on the SELECTION set
   5. gate     accept the best candidate only if it does not score below M_r on the selection set; otherwise
               roll back (ideas 7 / 14). The accepted model starts the next round (recursive).
-  6. test     the accepted model is scored on the FINAL TEST sets, never used for any choice: the 80 level-1
-              tasks outside the 20 validation tasks (our resized versions) and the 14 real-model tasks.
+  6. test     the accepted model is scored on the FINAL TEST sets, never used for any choice. With --official
+              (6 Dec, the user's rule: official benchmarks everywhere): OFFICIAL KernelBench level 1 (official
+              problems, sizes, prompt, greedy, official eval; numbers for all 100 and for the 80 outside the
+              selection set) and our 14 real-model tasks. Without it: our resized level-1 copies (used before
+              6 Dec; internal numbers only).
 Every round appends one row to runs/rsi_<name>.jsonl (what a live dashboard reads).
 
 Task sets (three-way split, fixed before any run):
@@ -27,6 +30,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import pathlib
 import random
 import shutil
 import time
@@ -45,9 +50,18 @@ ALPHAS = [1.0, 1.5, 2.0]
 WORK = RUNS / "rsi"
 
 
+def l1_clean(tasks):
+    """Drop training tasks whose operations all appear in one official level-1 problem (ext_data.contaminated's
+    rule). 6 Dec: 48 of 135 synthetic tasks failed it (Square, Reciprocal, Abs, ...), so earlier RSI runs trained
+    on near-copies of test problems; level 2 and the outside tasks had none."""
+    from kernel_agent.ext_data import ops_of
+    l1 = [ops_of(p.read_text()) for p in (ROOT / "kernel_agent" / "kb_level1").glob("*.py")]
+    return [t for t in tasks if not any(ops_of(t.prompt_source()) <= o for o in l1)]
+
+
 def task_sets(n_train: int, seed: int):
     val = _val_ops()
-    pool = [t for t in all_tasks(0) if _op(t.name) not in val] + all_tasks(2) + all_tasks(5)
+    pool = l1_clean([t for t in all_tasks(0) if _op(t.name) not in val]) + all_tasks(2) + all_tasks(5)
     random.Random(seed).shuffle(pool)
     return pool[:n_train], list(EVAL_TASKS), [t.tid for t in train_tasks()], [t.tid for t in all_tasks(6)]
 
@@ -141,6 +155,49 @@ def speed(name: str) -> dict:
             "per_task": dict(per)}                      # rounds are compared on tasks correct in both (paired)
 
 
+KB = pathlib.Path(os.environ.get("KA_KB", "/workspace/KernelBench"))
+KB_ENV = dict(os.environ, PYTHONPATH=f"{KB / 'src'}:{ROOT}")
+
+
+def official_score(run: str, sel_ids: list[str]) -> dict:
+    """Official KernelBench level-1 numbers of one generated run (protocol: docs/research/2026-12-02-...):
+    fast_p vs eager and vs torch.compile, baselines timed on this GPU (kb_baseline.py). Reported for all 100
+    problems and for the 80 never used for selection (the 20 selection tasks are level-1 problems)."""
+    res = json.loads((KB / "runs" / run / "eval_results.json").read_text())
+    out = {}
+    for bname, key in (("baseline_time_torch", "eager"), ("baseline_time_torch_compile_inductor_default", "compile")):
+        raw = json.loads((KB / "results/timing/H100_SXM_vast" / f"{bname}.json").read_text())["level1"]
+        base = {k.split("_")[0]: (v or {}).get("mean") for k, v in raw.items()}
+        for subset, ids in (("all100", [str(i) for i in range(1, 101)]),
+                            ("held80", [str(i) for i in range(1, 101) if str(i) not in sel_ids])):
+            sp = []
+            for pid in ids:
+                x = (res.get(pid) or [{}])[0]
+                if x.get("correctness") and base.get(pid):
+                    sp.append(base[pid] / x["runtime"])
+            n = len(ids)
+            out.setdefault(subset, {})["fast_0"] = round(sum(1 for pid in ids if (res.get(pid) or [{}])[0].get("correctness")) / n, 4)
+            out[subset][f"fast_1_{key}"] = round(sum(x > 1 for x in sp) / n, 4)
+            out[subset][f"fast_1.5_{key}"] = round(sum(x > 1.5 for x in sp) / n, 4)
+            out[subset][f"median_speedup_{key}"] = round(sorted(sp)[len(sp) // 2], 3) if sp else None
+    out["per_problem"] = {pid: [(v or [{}])[0].get("correctness", False), (v or [{}])[0].get("runtime")]
+                          for pid, v in res.items()}
+    return out
+
+
+def official(model_dir, run: str, sel_ids: list[str]) -> dict:
+    """Official KernelBench level 1 for one model: official prompt, greedy, official extraction (kb_generate),
+    then KernelBench's own eval_from_generations (fp32, tolerance 1e-4, 5 correctness and 100 timing trials)."""
+    import subprocess, sys
+    if not (KB / "runs" / run / "eval_results.json").exists():
+        subprocess.run([sys.executable, "-m", "kernel_agent.kb_generate", "--model", str(model_dir), "--name", run,
+                        "--kb", str(KB), "--level", "1"], check=True, env=KB_ENV, cwd=ROOT)
+        subprocess.run([sys.executable, "scripts/eval_from_generations.py", f"run_name={run}", "dataset_src=local",
+                        "level=1", "backend=triton", "precision=fp32", "gpu=H100", 'gpu_arch=["Hopper"]',
+                        "num_gpu_devices=1", "timeout=300"], check=True, env=KB_ENV, cwd=KB)
+    return official_score(run, sel_ids)
+
+
 def score(model_dir, name: str, tids: list[str], k: int) -> float:
     pgates.evaluate_ids(model_dir, name, tids, k)
     return pgates.score(name, k)["pass@1"]
@@ -158,6 +215,8 @@ def main():
     ap.add_argument("--grpo-steps", type=int, default=0,
                     help="> 0: the round trains with GRPO (correct first, then faster; grpo.py) instead of SFT on own kernels")
     ap.add_argument("--alphas", default="1.0,1.5,2.0")
+    ap.add_argument("--official", action="store_true", help="held-out test = official KernelBench level 1 each round")
+    ap.add_argument("--official-r0", default=None, help="existing official run of the starting model (e.g. grpo10_l1)")
     ap.add_argument("--max-solve", type=float, default=1.0, help="train only on tasks solved in <= this share")
     ap.add_argument("--control", action="store_true", help="train on fixed outside data instead of own kernels")
     a = ap.parse_args()
@@ -174,7 +233,10 @@ def main():
                "real": score(cur, f"rsi_{a.name}_r0_real", real, a.k), "time": time.time()}
         log.write_text(json.dumps(row) + "\n"); print(row, flush=True)
     done = [json.loads(l) for l in log.read_text().splitlines() if l.strip()]
-    if "test80_speed" not in done[0]:                  # round 0's speed, the bar for later rounds
+    if a.official and "kernelbench" not in done[0]:   # round 0 on official KernelBench (same model, same protocol)
+        done[0]["kernelbench"] = official(cur, a.official_r0 or f"rsi_{a.name}_r0", sel)
+        log.write_text("".join(json.dumps(x) + "\n" for x in done)); print(done[0], flush=True)
+    elif not a.official and "test80_speed" not in done[0]:
         done[0]["test80_speed"] = speed(f"rsi_{a.name}_r0_test80")
         log.write_text("".join(json.dumps(x) + "\n" for x in done)); print(done[0], flush=True)
     for row in done[1:]:                               # resume: continue from the last accepted model
@@ -224,11 +286,15 @@ def main():
         if accepted:
             cur = cand[best]["dir"]
             row["sel"] = cand[best]["sel"]
-            row["test80"] = score(cur, f"rsi_{a.name}_r{r}_test80", test80, a.k_test)
+            if a.official:
+                row["kernelbench"] = official(cur, f"rsi_{a.name}_r{r}", sel)
+            else:
+                row["test80"] = score(cur, f"rsi_{a.name}_r{r}_test80", test80, a.k_test)
+                row["test80_speed"] = speed(f"rsi_{a.name}_r{r}_test80")
             row["real"] = score(cur, f"rsi_{a.name}_r{r}_real", real, a.k)
-            row["test80_speed"] = speed(f"rsi_{a.name}_r{r}_test80")
         else:
             row["sel"], row["test80"], row["real"] = prev["sel"], prev.get("test80"), prev.get("real")
+            row["kernelbench"] = prev.get("kernelbench")
         for al, c in cand.items():                     # keep only the model that continues
             if c["dir"] != cur:
                 shutil.rmtree(c["dir"], ignore_errors=True)
