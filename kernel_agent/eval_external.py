@@ -22,7 +22,7 @@ import torch
 
 from kernel_agent import distill, pgates, prompts
 from kernel_agent.loop import ROOT, RUNS, _log, run_checker
-from kernel_agent.tasks import EVAL_TASKS, get_task
+from kernel_agent.tasks import EVAL_TASKS, all_tasks, get_task
 
 CARD_HEAD = ("Here is the reference PyTorch module. `get_inputs()` and `get_init_inputs()` show how it will be "
              "constructed and called.")
@@ -36,7 +36,8 @@ def _prompt(tok, task, mode: str) -> str:
     return tok.apply_chat_template(msg, tokenize=False, add_generation_prompt=True, enable_thinking=False)
 
 
-def run(model_dir: str, name: str, mode: str, k: int):
+def run(model_dir: str, name: str, mode: str, k: int, tasks: str = "val"):
+    ids = EVAL_TASKS if tasks == "val" else [t.tid for t in all_tasks(6)]   # real: kernel_agent/real_tasks.py
     from transformers import AutoModelForCausalLM, AutoTokenizer
     log_path = RUNS / f"{name}.jsonl"
     log_path.unlink(missing_ok=True)
@@ -60,7 +61,7 @@ def run(model_dir: str, name: str, mode: str, k: int):
 
     with ThreadPoolExecutor(8) as pool:
         futs = []
-        for j, tid in enumerate(EVAL_TASKS):
+        for j, tid in enumerate(ids):
             task = get_task(tid)
             ids = tok(_prompt(tok, task, mode), return_tensors="pt", add_special_tokens=False).input_ids.cuda()
             torch.manual_seed(1000 + j)                    # same seeds as pgates.evaluate
@@ -80,5 +81,6 @@ if __name__ == "__main__":
     ap.add_argument("--name", required=True)
     ap.add_argument("--mode", choices=["ours", "card"], default="ours")
     ap.add_argument("--k", type=int, default=8)
+    ap.add_argument("--tasks", choices=["val", "real"], default="val")
     a = ap.parse_args()
-    run(a.model, a.name, a.mode, a.k)
+    run(a.model, a.name, a.mode, a.k, a.tasks)

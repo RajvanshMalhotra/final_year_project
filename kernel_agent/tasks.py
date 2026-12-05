@@ -11,6 +11,7 @@ Every resize is recorded in the task's `sizes`, so results say exactly what was 
 from __future__ import annotations
 
 import math
+import os
 import pathlib
 import re
 import types
@@ -23,8 +24,10 @@ TASK_DIR = pathlib.Path(__file__).parent / "kb_level1"
 # Level 1 = the TEST set (official headline). Levels 2-3 = training data only, never scored as headline.
 TASK_DIRS = {1: TASK_DIR, 2: pathlib.Path(__file__).parent / "kb_level2", 3: pathlib.Path(__file__).parent / "kb_level3",
              0: pathlib.Path(__file__).parent / "synth_tasks",    # level 0 = synthetic single-op training tasks (synth.py)
-             5: pathlib.Path(__file__).parent / "ext_tasks"}      # level 5 = outside datasets, re-verified (ext_data.py)
-MAX_INPUT_ELEMS = 1 << 24          # 16M elements per call (64 MB in fp32)
+             5: pathlib.Path(__file__).parent / "ext_tasks",      # level 5 = outside datasets, re-verified (ext_data.py)
+             6: pathlib.Path(__file__).parent / "real_tasks"}     # level 6 = kernels real LLM / speech / vision training needs
+MAX_INPUT_ELEMS = int(os.environ.get("KA_MAX_INPUT_ELEMS", 1 << 24))   # 16M elements per call (64 MB fp32; T4-era limit).
+# Real-model tasks (level 6) are run with a larger limit on an 80 GB GPU so their sizes stay real.
 MIN_SHRINKABLE = 64                # constants below this are ranks, kernel sizes, dims...
 MIN_SHRINK_TO = 16                 # never shrink a size below this
 NOT_SIZES = re.compile(r"(reduce|axis|kernel|stride|pad|dilation|groups|eps|negative|alpha|beta|margin|^p$)")
