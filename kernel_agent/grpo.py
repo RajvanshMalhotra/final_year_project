@@ -92,6 +92,7 @@ def train_grpo(model, tok, seed: int = 0, phase: str = "correct", name: str = "g
         tasks = _sample_tasks(pool, stats, rng)
         prompts_txt = [tok.apply_chat_template(distill._messages(t.name), tokenize=False, add_generation_prompt=True)
                        for t in tasks]
+        t_gen = time.time()
         model.eval(); model.config.use_cache = True
         enc = tok(prompts_txt, return_tensors="pt", padding=True, add_special_tokens=False).to("cuda")
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
@@ -112,8 +113,10 @@ def train_grpo(model, tok, seed: int = 0, phase: str = "correct", name: str = "g
             path.unlink(missing_ok=True)                  # keep disk use flat; results are in the step log
             return res
 
+        t_check = time.time()
         with ThreadPoolExecutor(CHECK_WORKERS) as ex:
             results = list(ex.map(check, range(len(texts))))
+        t_train = time.time()
         rewards = torch.tensor([reward(r, phase) for r in results])
         with (RUNS / f"{name}_texts.jsonl").open("a") as f:   # best and worst reply of each group: read the reasoning
             for b, t in enumerate(tasks):
@@ -157,7 +160,8 @@ def train_grpo(model, tok, seed: int = 0, phase: str = "correct", name: str = "g
         row = {"step": step, "mean_reward": round(rewards.mean().item(), 4),
                "median_speedup_compile_of_correct": round(sorted(sp)[len(sp) // 2], 3) if sp else None,
                "correct_rate": round(sum(r.get("correct", False) for r in results) / len(results), 4),
-               "groups_used": used, "stages": dict(st), "loss": loss_sum, "seconds": round(time.time() - t0, 1)}
+               "groups_used": used, "stages": dict(st), "loss": loss_sum, "seconds": round(time.time() - t0, 1),
+               "gen_s": round(t_check - t_gen), "check_s": round(t_train - t_check), "train_s": round(time.time() - t_train)}
         with log_path.open("a") as f:
             f.write(json.dumps(row) + "\n")
         print(row, flush=True)
