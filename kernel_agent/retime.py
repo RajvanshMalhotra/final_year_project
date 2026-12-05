@@ -7,6 +7,7 @@ rounds against PyTorch eager and torch.compile, median ratio; checker.py), one k
 Selection (to fit the GPU budget):
   - every correct kernel the teacher wrote for the 20 validation tasks (principles_glm, all arms and turns)
   - one correct kernel per training task from the teacher runs (synthetic, level 2, level 3), the first one found
+  - every correct kernel of an outside model scored with eval_external (sources named ext_*)
 Output: runs/retime.jsonl (one row per kernel) and a summary printed at the end: how many are faster than eager,
 faster than torch.compile, by task level.
 
@@ -34,7 +35,7 @@ def select(sources: list[str]) -> list[dict]:
             res = r.get("result") or {}
             if not res.get("correct") or not r.get("code_file") or not (ROOT / r["code_file"]).exists():
                 continue
-            all_of_task = src == "principles_glm"       # validation tasks: keep every correct kernel
+            all_of_task = src == "principles_glm" or src.startswith("ext_")   # validation tasks: every kernel
             if not all_of_task and r["task"] in seen_task:
                 continue
             seen_task.add(r["task"])
@@ -54,6 +55,7 @@ def run(sources: list[str]):
         res = run_checker(k["tid"], ROOT / k["code_file"], cache, timing=True)
         row = dict(k, stage=res.get("stage"), correct=res.get("correct"), speedup_eager=res.get("speedup_eager"),
                    speedup_compile=res.get("speedup_compile"), rounds=res.get("speedup_eager_rounds"),
+                   coverage=res.get("coverage"),
                    gpu=res.get("gpu"))
         with OUT.open("a") as f:
             f.write(json.dumps(row) + "\n")
@@ -66,7 +68,8 @@ def summary():
     rows = [json.loads(l) for l in OUT.read_text().splitlines() if l.strip()]
     by = defaultdict(list)
     for r in rows:
-        lvl = "val_L1" if r["source"] == "principles_glm" else ("L0" if r["task"].startswith("L0_") else r["task"][:2])
+        lvl = (r["source"] if r["source"].startswith("ext_") else "val_L1" if r["source"] == "principles_glm"
+               else "L0" if r["task"].startswith("L0_") else r["task"][:2])
         by[lvl].append(r)
     out = {}
     for lvl, rs in sorted(by.items()):
@@ -78,7 +81,8 @@ def summary():
                     # > 1.0 includes timing noise; >= 1.1 is the count we would actually claim
                     "eager_x1.1_or_more": sum(x >= 1.1 for x in se), "compile_x1.1_or_more": sum(x >= 1.1 for x in sc),
                     "median_speedup_eager": round(statistics.median(se), 3) if se else None,
-                    "median_speedup_compile": round(statistics.median(sc), 3) if sc else None}
+                    "median_speedup_compile": round(statistics.median(sc), 3) if sc else None,
+                    "lazy_coverage_below_0.3": sum(1 for r in ok if (r.get("coverage") or 1) < 0.3)}
     print("SUMMARY", json.dumps(out), flush=True)
     return out
 
