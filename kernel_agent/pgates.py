@@ -170,8 +170,8 @@ def evaluate(model_dir, name: str, k: int, tids: list[str] | None = None):
         else:
             path.write_text(code)
             res = run_checker(tid, path, cache, timing=False)
-        _log(log_path, dict(experiment=name, task=task.name, tid=tid, sample=i, result=res,
-                            code_file=str(path.relative_to(ROOT)) if code else None))
+        return dict(experiment=name, task=task.name, tid=tid, sample=i, result=res,
+                    code_file=str(path.relative_to(ROOT)) if code else None)
 
     with ThreadPoolExecutor(4) as pool_:
         futs = []
@@ -186,9 +186,16 @@ def evaluate(model_dir, name: str, k: int, tids: list[str] | None = None):
             for i in range(k):
                 futs.append(pool_.submit(check, tid, task, i, tok.decode(gen[i, ids.shape[1]:],
                                                                          skip_special_tokens=True)))
-        for f in futs:
-            f.result()
+        rows = [f.result() for f in futs]
     del model; torch.cuda.empty_cache()
+    # out-of-memory from 4 parallel checks next to the loaded model: re-check those samples one at a time with
+    # the GPU free, so every round is scored on the same tasks (otherwise rounds drop different samples)
+    for n, r in enumerate(rows):
+        if r["result"].get("infra") and r["code_file"]:
+            res = run_checker(r["tid"], ROOT / r["code_file"], cache, timing=False)
+            rows[n] = {**r, "result": res, "rechecked_alone": True}
+    for r in rows:
+        _log(log_path, r)
     print(f"evaluated {name}", flush=True)
 
 
