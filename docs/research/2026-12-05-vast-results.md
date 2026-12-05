@@ -50,3 +50,16 @@ Held-out curve over rounds 0-1-2: test80 61.5 -> 59.0 -> 58.4; real 21.4 -> 19.6
 noise, but all steps go down: self-training on everything the model already solves does not help it.
 Round 3 of spiral2 was stopped; replaced by spiral3 (19:36 UTC): same start (round 0), 256 train tasks, trains only
 on tasks solved in at most half of its 4 samples (--max-solve 0.5).
+
+spiral3 (hard tasks only, --max-solve 0.5, 256 train tasks; same round 0):
+- round 1: 47 own examples (hard tasks), sel 70.0 / 72.5 / 67.5 -> alpha 1.5 accepted; test80 56.41%, real 23.21%
+- round 2: 35 own examples, sel 71.25 / 70.0 / 67.5 -> REJECTED (below 72.5); model stays at round 1
+- round 3 sampling at 23:04 UTC.
+Held-out after one accepted round: test80 61.5 -> 56.4 (down ~5, about 1 standard error), real 21.4 -> 23.2
+(one more correct sample of 56). No reliable improvement from either self-training recipe.
+
+## HPC pg6 (0.5B Qwen2.5-Coder-Instruct, repair pool, round 1, k=8, 20 validation tasks), pass@1 seeds 0 / 1 (mean)
+base (untrained on Triton) 0%; G0 all fixes 15.0 / 13.1 (14.1); V verified fixes 16.3 / 12.5 (14.4);
+K- final answer only 11.3 / 14.4 (12.8); S equal weight 12.5 / 9.4 (10.9); A0.5 10.0 / 10.0 (10.0);
+A1.5 12.5 / 9.4 (10.9; stage score 1.37 / 1.64 vs ~2.4 for the rest: many more compile errors).
+Paired tests pending (pgates analyze).
