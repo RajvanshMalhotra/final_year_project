@@ -90,13 +90,17 @@ def sample(model, tok, tasks, k: int, out_dir, seed: int, batch: int = 8) -> lis
         return list(ex.map(check, jobs))
 
 
-def own_data(rows: list[dict], per_task: int = 2) -> list[dict]:
-    """Verified own kernels; rarely solved tasks first (they carry the most new skill), at most 2 per task."""
+def own_data(rows: list[dict], per_task: int = 2, max_solve: float = 1.0) -> list[dict]:
+    """Verified own kernels; rarely solved tasks first (they carry the most new skill), at most 2 per task.
+    max_solve < 1: only tasks the model solved in at most that share of its samples (hard tasks; easy ones repeat
+    what it already writes; spiral2 rounds 1-2 trained on all and held-out accuracy drifted down)."""
     by = defaultdict(list)
     for r in rows:
         by[r["task"]].append(r)
     data = []
     for task, rs in sorted(by.items(), key=lambda kv: sum(r["correct"] for r in kv[1]) / len(kv[1])):
+        if sum(r["correct"] for r in rs) / len(rs) > max_solve:
+            continue
         seen = set()
         for r in rs:
             if r["correct"] and len(seen) < per_task:
@@ -136,6 +140,7 @@ def main():
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--k-test", type=int, default=2, help="samples per task on the 80 test tasks")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--max-solve", type=float, default=1.0, help="train only on tasks solved in <= this share")
     ap.add_argument("--control", action="store_true", help="train on fixed outside data instead of own kernels")
     a = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
@@ -159,7 +164,7 @@ def main():
         rows = sample(model, tok, train_set, a.k, WORK / f"{a.name}_samples_r{r}", a.seed + r)
         del model; torch.cuda.empty_cache()
         solved = sum(r_["correct"] for r_ in rows) / len(rows)
-        data = own_data(rows)
+        data = own_data(rows, max_solve=a.max_solve)
         if a.control:                                  # same number of examples from fixed outside data
             ext = [json.loads(l) for l in (RUNS / "ext_verified.jsonl").read_text().splitlines()]
             ok = [e for e in ext if e["correct"]]
