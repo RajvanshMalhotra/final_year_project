@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import os
 import math
 import random
 import statistics
@@ -56,9 +57,14 @@ def pool(rnd: int) -> dict:
             out["verified" if r["result"].get("correct") else "rejected"].append(ex)
     n = {k: len(v) for k, v in out.items()}
     n["faked_fix_rate"] = round(n["rejected"] / max(1, n["rejected"] + n["verified"]), 3)
-    (RUNS / f"pg_r{rnd}_pool.json").write_text(json.dumps(n, indent=1))
+    (RUNS / f"{PG}_r{rnd}_pool.json").write_text(json.dumps(n, indent=1))
     print("pool:", n)
     return out
+
+
+# run-name prefix: a new tag gives a clean run (the resume logic reuses any model folder or score log with the same
+# name; on 6 Dec the fixed-trainer rerun silently reused the broken-trainer files of 1 Dec under "pg")
+PG = os.environ.get("KA_PG_TAG", "pg")
 
 
 def arm_data(arm: str, p: dict, seed: int) -> list[dict]:
@@ -80,7 +86,7 @@ def arm_data(arm: str, p: dict, seed: int) -> list[dict]:
 
 
 def _dir(rnd, arm, seed):
-    return RUNS / f"pg_r{rnd}_{arm.replace('-', 'm')}_s{seed}"
+    return RUNS / f"{PG}_r{rnd}_{arm.replace('-', 'm')}_s{seed}"
 
 
 def train_all(rnd: int, init: str, base: str, seeds: list[int]):
@@ -89,7 +95,7 @@ def train_all(rnd: int, init: str, base: str, seeds: list[int]):
         out = _dir(rnd, arm, seed)
         if (out / "train_log.json").exists():
             continue
-        f = RUNS / f"pg_r{rnd}_{arm.replace('-', 'm')}_s{seed}.jsonl"
+        f = RUNS / f"{PG}_r{rnd}_{arm.replace('-', 'm')}_s{seed}.jsonl"
         f.write_text("\n".join(json.dumps(x) for x in arm_data(arm, p, seed)) + "\n")
         distill.train("C", base, out, seed=seed, init=init, extra=[str(f)])
     for seed, a in itertools.product(seeds, ALPHAS):     # arm A: push the V update by a (no training)
@@ -106,20 +112,20 @@ def run_all(rnd: int, init: str, base: str, seeds: list[int], k: int):
     """train -> score -> drop weights, one model at a time (peak disk ~3 models instead of 14).
     V's weights are kept: the A arm is built from them, and V starts the next round."""
     p = pool(rnd)
-    evaluate(init, f"pg_r{rnd}_eval_base", k)
+    evaluate(init, f"{PG}_r{rnd}_eval_base", k)
     for seed in seeds:
         for arm in ["V"] + [a for a in ARMS if a != "V"]:
             out = _dir(rnd, arm, seed)
             if not (out / "train_log.json").exists():
-                f = RUNS / f"pg_r{rnd}_{arm.replace('-', 'm')}_s{seed}.jsonl"
+                f = RUNS / f"{PG}_r{rnd}_{arm.replace('-', 'm')}_s{seed}.jsonl"
                 f.write_text("\n".join(json.dumps(x) for x in arm_data(arm, p, seed)) + "\n")
                 distill.train("C", base, out, seed=seed, init=init, extra=[str(f)])
-            evaluate(out, f"pg_r{rnd}_eval_{arm.replace('-', 'm')}_s{seed}", k)
+            evaluate(out, f"{PG}_r{rnd}_eval_{arm.replace('-', 'm')}_s{seed}", k)
             if arm == "V":
                 for a in ALPHAS:
                     m = _dir(rnd, f"A{a}", seed)
                     merge(init, out, m, a)
-                    evaluate(m, f"pg_r{rnd}_eval_A{a}_s{seed}", k)
+                    evaluate(m, f"{PG}_r{rnd}_eval_A{a}_s{seed}", k)
                     _drop_weights(m)
             else:
                 _drop_weights(out)
@@ -293,11 +299,11 @@ def _models(rnd, seeds):
 
 
 def eval_all(rnd: int, init: str, seeds: list[int], k: int):
-    evaluate(init, f"pg_r{rnd}_eval_base", k)
+    evaluate(init, f"{PG}_r{rnd}_eval_base", k)
     for arm, ss in _models(rnd, seeds).items():
         for s in ss:
             if arm != "base":
-                evaluate(_dir(rnd, arm, s), f"pg_r{rnd}_eval_{arm.replace('-', 'm')}_s{s}", k)
+                evaluate(_dir(rnd, arm, s), f"{PG}_r{rnd}_eval_{arm.replace('-', 'm')}_s{s}", k)
 
 
 def _scores(name):
@@ -350,7 +356,7 @@ def _perm_p(d: list[float], n: int = 20000) -> float:
 def analyze(rnd: int, seeds: list[int]):
     S = {}
     for arm, ss in _models(rnd, seeds).items():
-        per = [_scores(f"pg_r{rnd}_eval_base" if arm == "base" else f"pg_r{rnd}_eval_{arm.replace('-', 'm')}_s{s}")
+        per = [_scores(f"{PG}_r{rnd}_eval_base" if arm == "base" else f"{PG}_r{rnd}_eval_{arm.replace('-', 'm')}_s{s}")
                for s in ss]
         S[arm] = {t: (statistics.mean(p[t][0] for p in per), statistics.mean(p[t][1] for p in per)) for t in EVAL_TASKS}
         S[arm + "_seeds"] = per
@@ -383,7 +389,7 @@ def analyze(rnd: int, seeds: list[int]):
                          f"needed (we have 20 validation tasks)")
         lines.append(f"- seed-to-seed variance per task {seed_var:.4f}; task-by-arm variance {task_var:.4f}")
     report = "\n".join(lines)
-    (RUNS / f"pg_r{rnd}_report.md").write_text(report + "\n")
+    (RUNS / f"{PG}_r{rnd}_report.md").write_text(report + "\n")
     print(report)
 
 
