@@ -340,6 +340,12 @@ def main():
             model, info = dpo.train_dpo(*m, seed=a.seed)
             (out / "dpo_log.json").write_text(json.dumps(info, indent=1))
             m = (model, m[1])
+        if __import__("os").environ.get("KA_GRPO"):      # RL from the checker's reward (grpo.py): correct | speed
+            from kernel_agent import grpo
+            model, info = grpo.train_grpo(*m, seed=a.seed, phase=__import__("os").environ["KA_GRPO"],
+                                          name=out.name.replace("student_", "") + "_grpo")
+            (out / "grpo_log.json").write_text(json.dumps(info, indent=1))
+            m = (model, m[1])
         pgates.evaluate(m, out.name.replace("student_", ""), a.k)
         if __import__("os").environ.get("KA_RETRY"):     # also: tries with checker feedback (model + tool), in memory
             n = int(__import__("os").environ["KA_RETRY"]); name = out.name.replace("student_", "") + "_retry"

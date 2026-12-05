@@ -121,3 +121,18 @@ Holm over the three; secondary pass@8 / tasks solved.
 Checks before trusting a result: DPO logs the fraction of weights changed after the bf16 merge (smoke test:
 8-16% after 2 steps at lr 5e-5, 1.5% at 1e-5); plan models must still produce code in >= 95% of samples
 (no_code is counted as a failure, not left out).
+
+## GRPO: learning from many own tries, reward = correct first, then speed (pre-registered 5 Dec, before any run)
+User's design: show the student many candidate kernels per task and reward correct, then fast. RL needs tasks and
+the checker, not solution kernels, so data scarcity matters less. Code: `kernel_agent/grpo.py` (Dr. GRPO loss,
+no KL, LoRA r16 on the SFT student, B = 8 tasks x G = 8 samples per step, temperature 1.0, lr 2e-5, groups with
+all-equal rewards skipped, curriculum down-weights tasks always/never solved). Training tasks only (synthetic minus
+validation ops + level 2), never level 1.
+Reward: 0 (no code / not Triton / crash), 0.1 (runs, wrong), 1.0 (correct); speed phase adds
+0.5 * clip(log2(speedup vs torch.compile), -1, 1) to correct kernels (timing only on an unshared GPU).
+Arms (1.5B, start = the best SFT recipe at the time, same validation protocol):
+- `grpo_c`: SFT + GRPO correctness phase, 100 steps; vs the same SFT model without GRPO.
+- `grpo_s`: `grpo_c` + 50 steps of the speed phase; primary for this arm = fast_1 vs torch.compile on the
+  official KernelBench L1 protocol (unshared GPU), with pass@1 reported next to it (speed must not cost correctness).
+Pilot first: 1 seed (~3 min/step estimated, ~5 h for 100 steps); 3 seeds only if the pilot's training curve
+(correct rate, stage mix) rises and no reward hacking is seen (no drift to "runs, wrong" or to lazy kernels).
