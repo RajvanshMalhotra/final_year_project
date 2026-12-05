@@ -46,7 +46,8 @@ G = int(os.environ.get("KA_GRPO_G", "8"))               # samples per task
 B = int(os.environ.get("KA_GRPO_B", "8"))               # tasks per step
 STEPS = int(os.environ.get("KA_GRPO_STEPS", "150"))
 LR = float(os.environ.get("KA_GRPO_LR", "2e-5"))
-TEMP, MAX_NEW, CHECK_WORKERS = 1.0, 2048, 16
+TEMP, CHECK_WORKERS = 1.0, 16
+MAX_NEW = int(os.environ.get("KA_GRPO_MAX_NEW", "2048"))   # the 1.7B writes a plan first: 3072
 
 
 def reward(res: dict, phase: str) -> float:
@@ -114,6 +115,14 @@ def train_grpo(model, tok, seed: int = 0, phase: str = "correct", name: str = "g
         with ThreadPoolExecutor(CHECK_WORKERS) as ex:
             results = list(ex.map(check, range(len(texts))))
         rewards = torch.tensor([reward(r, phase) for r in results])
+        with (RUNS / f"{name}_texts.jsonl").open("a") as f:   # best and worst reply of each group: read the reasoning
+            for b, t in enumerate(tasks):
+                rs = rewards[b * G:(b + 1) * G]
+                for i in {int(rs.argmax()), int(rs.argmin())}:
+                    r = results[b * G + i]
+                    f.write(json.dumps({"step": step, "task": t.name, "reward": round(rs[i].item(), 3),
+                                        "stage": r.get("stage"), "speedup_compile": r.get("speedup_compile"),
+                                        "text": texts[b * G + i]}) + "\n")
         used, loss_sum = 0, 0.0
         opt.zero_grad()
         for b, t in enumerate(tasks):
@@ -144,7 +153,9 @@ def train_grpo(model, tok, seed: int = 0, phase: str = "correct", name: str = "g
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
         st = Counter(r.get("stage") for r in results)
+        sp = [r["speedup_compile"] for r in results if r.get("correct") and r.get("speedup_compile")]
         row = {"step": step, "mean_reward": round(rewards.mean().item(), 4),
+               "median_speedup_compile_of_correct": round(sorted(sp)[len(sp) // 2], 3) if sp else None,
                "correct_rate": round(sum(r.get("correct", False) for r in results) / len(results), 4),
                "groups_used": used, "stages": dict(st), "loss": loss_sum, "seconds": round(time.time() - t0, 1)}
         with log_path.open("a") as f:

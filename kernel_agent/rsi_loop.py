@@ -35,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import torch
 
-from kernel_agent import distill, pgates, prompts
+from kernel_agent import distill, grpo, pgates, prompts
 from kernel_agent.dataset import _op
 from kernel_agent.loop import ROOT, RUNS, run_checker
 from kernel_agent.star import _val_ops
@@ -126,6 +126,20 @@ def push(base_dir, new_model, alpha: float, out_dir):
     return round(changed / total, 4)
 
 
+def speed(name: str) -> dict:
+    """Time every correct held-out kernel of an evaluation (one at a time, timing on): is the model getting faster?"""
+    rows = [json.loads(l) for l in (RUNS / f"{name}.jsonl").read_text().splitlines() if l.strip()]
+    sp = []
+    for r_ in rows:
+        if r_["result"].get("correct") and r_.get("code_file"):
+            res = run_checker(r_["tid"], ROOT / r_["code_file"], RUNS / "baseline_cache_unshared.json", timing=True)
+            if res.get("correct") and res.get("speedup_compile"):
+                sp.append(res["speedup_compile"])
+    sp.sort()
+    return {"timed": len(sp), "median_vs_compile": round(sp[len(sp) // 2], 3) if sp else None,
+            "faster_than_compile": sum(x > 1.0 for x in sp), "at_least_1.1x": sum(x >= 1.1 for x in sp)}
+
+
 def score(model_dir, name: str, tids: list[str], k: int) -> float:
     pgates.evaluate_ids(model_dir, name, tids, k)
     return pgates.score(name, k)["pass@1"]
@@ -140,12 +154,16 @@ def main():
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--k-test", type=int, default=2, help="samples per task on the 80 test tasks")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--grpo-steps", type=int, default=0,
+                    help="> 0: the round trains with GRPO (correct first, then faster; grpo.py) instead of SFT on own kernels")
+    ap.add_argument("--alphas", default="1.0,1.5,2.0")
     ap.add_argument("--max-solve", type=float, default=1.0, help="train only on tasks solved in <= this share")
     ap.add_argument("--control", action="store_true", help="train on fixed outside data instead of own kernels")
     a = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     log = RUNS / f"rsi_{a.name}.jsonl"
     train_set, sel, test80, real = task_sets(a.n_train, a.seed)
+    alphas = [float(x) for x in a.alphas.split(",")]
     cur = WORK / f"{a.name}_r0"
     if not cur.exists():
         shutil.copytree(a.init, cur)
@@ -155,32 +173,47 @@ def main():
                "real": score(cur, f"rsi_{a.name}_r0_real", real, a.k), "time": time.time()}
         log.write_text(json.dumps(row) + "\n"); print(row, flush=True)
     done = [json.loads(l) for l in log.read_text().splitlines() if l.strip()]
+    if "test80_speed" not in done[0]:                  # round 0's speed, the bar for later rounds
+        done[0]["test80_speed"] = speed(f"rsi_{a.name}_r0_test80")
+        log.write_text("".join(json.dumps(x) + "\n" for x in done)); print(done[0], flush=True)
     for row in done[1:]:                               # resume: continue from the last accepted model
         if row.get("accepted"):
             cur = WORK / f"{a.name}_r{row['round']}_a{row['best_alpha']}"
     for r in range(len(done), a.rounds + 1):
         t0 = time.time()
         model, tok = _load(cur)
-        rows = sample(model, tok, train_set, a.k, WORK / f"{a.name}_samples_r{r}", a.seed + r)
-        del model; torch.cuda.empty_cache()
-        solved = sum(r_["correct"] for r_ in rows) / len(rows)
-        data = own_data(rows, max_solve=a.max_solve)
-        if a.control:                                  # same number of examples from fixed outside data
-            ext = [json.loads(l) for l in (RUNS / "ext_verified.jsonl").read_text().splitlines()]
-            ok = [e for e in ext if e["correct"]]
-            random.Random(a.seed + r).shuffle(ok)
-            data = [{"task": e["tid"], "code": (ROOT / "kernel_agent/runs/ext_code" / f"{e['tid'][3:]}.py").read_text()}
-                    for e in ok[:len(data)]]
-        dfile = WORK / f"{a.name}_data_r{r}.jsonl"
-        dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
-        new_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
-                                     epochs_override=1, data_file=str(dfile), save=False)
-        cand = {}
-        for al in ALPHAS:
-            d = WORK / f"{a.name}_r{r}_a{al}"
-            frac = push(cur, new_model, al, d)
-            cand[al] = {"dir": d, "changed": frac, "sel": score(d, f"rsi_{a.name}_r{r}_a{al}_sel", sel, a.k)}
-        del new_model; torch.cuda.empty_cache()
+        if a.grpo_steps:                               # RL round: the model's tries, good and bad, are the signal
+            grpo.STEPS = a.grpo_steps
+            new_model, info = grpo.train_grpo(model, tok, seed=a.seed + r, phase="speed", name=f"rsi_{a.name}_grpo_r{r}")
+            steps = [json.loads(l) for l in (RUNS / f"rsi_{a.name}_grpo_r{r}_steps.jsonl").read_text().splitlines()]
+            solved, data = sum(s_["correct_rate"] for s_ in steps) / len(steps), []
+            cand = {}
+            for al in alphas:
+                d = WORK / f"{a.name}_r{r}_a{al}"
+                frac = push(cur, new_model, al, d)
+                cand[al] = {"dir": d, "changed": frac, "sel": score(d, f"rsi_{a.name}_r{r}_a{al}_sel", sel, a.k)}
+            del new_model, model; torch.cuda.empty_cache()
+        else:
+            rows = sample(model, tok, train_set, a.k, WORK / f"{a.name}_samples_r{r}", a.seed + r)
+            del model; torch.cuda.empty_cache()
+            solved = sum(r_["correct"] for r_ in rows) / len(rows)
+            data = own_data(rows, max_solve=a.max_solve)
+            if a.control:                                  # same number of examples from fixed outside data
+                ext = [json.loads(l) for l in (RUNS / "ext_verified.jsonl").read_text().splitlines()]
+                ok = [e for e in ext if e["correct"]]
+                random.Random(a.seed + r).shuffle(ok)
+                data = [{"task": e["tid"], "code": (ROOT / "kernel_agent/runs/ext_code" / f"{e['tid'][3:]}.py").read_text()}
+                        for e in ok[:len(data)]]
+            dfile = WORK / f"{a.name}_data_r{r}.jsonl"
+            dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
+            new_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
+                                         epochs_override=1, data_file=str(dfile), save=False)
+            cand = {}
+            for al in alphas:
+                d = WORK / f"{a.name}_r{r}_a{al}"
+                frac = push(cur, new_model, al, d)
+                cand[al] = {"dir": d, "changed": frac, "sel": score(d, f"rsi_{a.name}_r{r}_a{al}_sel", sel, a.k)}
+            del new_model; torch.cuda.empty_cache()
         prev = json.loads(log.read_text().splitlines()[-1])
         best = max(cand, key=lambda al: cand[al]["sel"])
         accepted = cand[best]["sel"] >= prev["sel"] if prev.get("accepted") else True
@@ -192,6 +225,7 @@ def main():
             row["sel"] = cand[best]["sel"]
             row["test80"] = score(cur, f"rsi_{a.name}_r{r}_test80", test80, a.k_test)
             row["real"] = score(cur, f"rsi_{a.name}_r{r}_real", real, a.k)
+            row["test80_speed"] = speed(f"rsi_{a.name}_r{r}_test80")
         else:
             row["sel"], row["test80"], row["real"] = prev["sel"], prev.get("test80"), prev.get("real")
         for al, c in cand.items():                     # keep only the model that continues
