@@ -7,7 +7,9 @@ the ops Liger targets). Modes:
   liger    Liger Triton kernels patched in (apply_liger_kernel_to_qwen2), no torch.compile
 Step = forward + backward + AdamW, bf16 autocast, fp32 master weights (our trainer's setup), random token ids
 (timing only; the values do not matter). Rounds are interleaved (eager, compile, liger, eager, ...) so drift in
-clocks or temperature hits every mode alike; median over rounds is reported.
+clocks or temperature hits every mode alike; median over rounds is reported. Every (mode, round) runs in its OWN
+process: Liger patches transformers globally and torch.compile keeps state, so running modes in one process
+contaminated the eager rounds and broke torch.compile (5 Dec run, discarded).
 MFU = 6 * params * tokens/s / peak bf16 dense FLOP/s (H100 SXM: 989e12, NVIDIA spec sheet). The 6N rule ignores
 attention FLOPs, so MFU here slightly understates real utilisation; it is the same rule for every mode.
 
@@ -22,7 +24,7 @@ import time
 
 import torch
 
-PEAK = {"H100 80GB HBM3": 989e12}               # H100 SXM bf16 dense
+PEAK = {"H100 80GB HBM3": 989e12}               # H100 SXM bf16 dense (matched as a substring of the device name)
 
 
 def _build(path: str, mode: str):
@@ -70,16 +72,26 @@ def main():
     ap.add_argument("--warmup", type=int, default=5)
     ap.add_argument("--steps", type=int, default=20)
     ap.add_argument("--out", default="bench_workload.json")
+    ap.add_argument("--single", default=None, help="internal: time one mode in this process")
     a = ap.parse_args()
+    if a.single:                                      # child process: one mode, one timing, print one JSON line
+        try:
+            res = _time_mode(a.model, a.single, a.batch, a.seq, a.warmup, a.steps)
+        except Exception as e:                        # noqa: BLE001 - reported, not raised
+            res = {"mode": a.single, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+        print("RESULT " + json.dumps(res), flush=True)
+        return
+    import subprocess, sys
     gpu = torch.cuda.get_device_name()
-    peak = PEAK.get(gpu)
+    peak = next((v for k, v in PEAK.items() if k in gpu), None)
     runs = []
     for r in range(a.rounds):
         for mode in a.modes.split(","):
-            try:
-                res = _time_mode(a.model, mode, a.batch, a.seq, a.warmup, a.steps)
-            except Exception as e:                    # noqa: BLE001 - one mode failing must not stop the others
-                res = {"mode": mode, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+            cmd = [sys.executable, "-m", "kernel_agent.bench_workload", "--model", a.model, "--single", mode,
+                   "--batch", str(a.batch), "--seq", str(a.seq), "--warmup", str(a.warmup), "--steps", str(a.steps)]
+            out = subprocess.run(cmd, capture_output=True, text=True).stdout.splitlines()
+            line = next((l for l in out if l.startswith("RESULT ")), None)
+            res = json.loads(line[7:]) if line else {"mode": mode, "error": "child produced no result"}
             res["round"] = r
             runs.append(res); print(json.dumps(res), flush=True)
     summary = {}
