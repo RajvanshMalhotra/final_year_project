@@ -1,0 +1,195 @@
+"""Spiral RSI: a verifier-gated self-improvement loop with weight-space extrapolation (the user's idea 4).
+
+Each round, starting from the last ACCEPTED model M_r (no teacher anywhere in the loop):
+  1. sample   M_r writes K kernels for each of N training tasks (tasks only; no solutions are given)
+  2. verify   the strict checker keeps correct kernels (correctness only; speed enters in a later phase)
+  3. train    M' = SFT of M_r on its OWN verified kernels (rarely solved tasks first, at most 2 per task)
+  4. push     candidates M_r + a * (M' - M_r), a in ALPHAS (a = 1 is plain self-training, a > 1 pushes further
+              along the improvement direction, idea 4), scored on the SELECTION set
+  5. gate     accept the best candidate only if it does not score below M_r on the selection set; otherwise
+              roll back (ideas 7 / 14). The accepted model starts the next round (recursive).
+  6. test     the accepted model is scored on the FINAL TEST sets, never used for any choice: the 80 level-1
+              tasks outside the 20 validation tasks (our resized versions) and the 14 real-model tasks.
+Every round appends one row to runs/rsi_<name>.jsonl (what a live dashboard reads).
+
+Task sets (three-way split, fixed before any run):
+  training   synthetic level 0 (minus the validation ops) + level 2 + outside-data references (level 5, the
+             reference module only, never its solution)
+  selection  the 20 validation tasks (EVAL_TASKS)
+  test       the other 80 level-1 tasks + the 14 real-model tasks (level 6)
+Limits, stated: one seed per run; the control (same compute on fixed outside data instead of own kernels) is a
+separate run with --control; official KernelBench is scored separately and includes the 20 selection tasks.
+
+  KA_MAX_INPUT_ELEMS=536870912 python -m kernel_agent.rsi_loop --init /workspace/models/qwen3-1.7b-triton-grpo-run10 \
+      --name spiral1 --rounds 3
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import shutil
+import time
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+
+import torch
+
+from kernel_agent import distill, pgates, prompts
+from kernel_agent.dataset import _op
+from kernel_agent.loop import ROOT, RUNS, run_checker
+from kernel_agent.star import _val_ops
+from kernel_agent.tasks import EVAL_TASKS, all_tasks, train_tasks
+
+ALPHAS = [1.0, 1.5, 2.0]
+WORK = RUNS / "rsi"
+
+
+def task_sets(n_train: int, seed: int):
+    val = _val_ops()
+    pool = [t for t in all_tasks(0) if _op(t.name) not in val] + all_tasks(2) + all_tasks(5)
+    random.Random(seed).shuffle(pool)
+    return pool[:n_train], list(EVAL_TASKS), [t.tid for t in train_tasks()], [t.tid for t in all_tasks(6)]
+
+
+def _load(path):
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(path); tok.padding_side = "left"
+    return AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16).cuda().eval(), tok
+
+
+def sample(model, tok, tasks, k: int, out_dir, seed: int, batch: int = 8) -> list[dict]:
+    """K samples per task (temperature 0.7, top-p 0.95, our prompt), checked for correctness."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cache = RUNS / "baseline_cache_unshared.json"
+    jobs = []
+    for i in range(0, len(tasks), batch):
+        chunk = tasks[i:i + batch]
+        txt = [tok.apply_chat_template(distill._messages(t.name), tokenize=False, add_generation_prompt=True) for t in chunk]
+        enc = tok(txt, return_tensors="pt", padding=True, add_special_tokens=False).to("cuda")
+        torch.manual_seed(seed * 100000 + i)
+        with torch.no_grad():
+            gen = model.generate(**enc, max_new_tokens=3072, do_sample=True, temperature=0.7, top_p=0.95,
+                                 num_return_sequences=k, pad_token_id=tok.pad_token_id or tok.eos_token_id)
+        texts = tok.batch_decode(gen[:, enc.input_ids.shape[1]:], skip_special_tokens=True)
+        for j, text in enumerate(texts):
+            jobs.append((chunk[j // k], j % k, text))
+        print(f"  sampled {min(i + batch, len(tasks))}/{len(tasks)} tasks", flush=True)
+
+    def check(job):
+        t, s, text = job
+        code = prompts.extract_code(text)
+        if code is None:
+            return dict(task=t.name, tid=t.tid, sample=s, correct=False, stage="no_code")
+        p = out_dir / f"{t.tid}__{s}.py"; p.write_text(code)
+        res = run_checker(t.tid, p, cache, timing=False)
+        return dict(task=t.name, tid=t.tid, sample=s, correct=bool(res.get("correct")), stage=res.get("stage"),
+                    code_file=str(p.relative_to(ROOT)))
+    with ThreadPoolExecutor(12) as ex:
+        return list(ex.map(check, jobs))
+
+
+def own_data(rows: list[dict], per_task: int = 2) -> list[dict]:
+    """Verified own kernels; rarely solved tasks first (they carry the most new skill), at most 2 per task."""
+    by = defaultdict(list)
+    for r in rows:
+        by[r["task"]].append(r)
+    data = []
+    for task, rs in sorted(by.items(), key=lambda kv: sum(r["correct"] for r in kv[1]) / len(kv[1])):
+        seen = set()
+        for r in rs:
+            if r["correct"] and len(seen) < per_task:
+                code = (ROOT / r["code_file"]).read_text()
+                if code not in seen:
+                    seen.add(code); data.append({"task": task, "code": code})
+    return data
+
+
+def push(base_dir, new_model, alpha: float, out_dir):
+    """out = base + alpha * (new - base), computed in fp32, saved in bf16."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    base = AutoModelForCausalLM.from_pretrained(base_dir, dtype=torch.float32)
+    new_sd = new_model.state_dict()
+    changed, total = 0, 0
+    with torch.no_grad():
+        for n, p in base.named_parameters():
+            d = new_sd[n].detach().float().cpu() - p
+            p.add_(alpha * d)
+            changed += int((d != 0).sum()); total += d.numel()
+    base.to(torch.bfloat16).save_pretrained(out_dir)
+    AutoTokenizer.from_pretrained(base_dir).save_pretrained(out_dir)
+    return round(changed / total, 4)
+
+
+def score(model_dir, name: str, tids: list[str], k: int) -> float:
+    pgates.evaluate_ids(model_dir, name, tids, k)
+    return pgates.score(name, k)["pass@1"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--init", required=True)
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--n-train", type=int, default=256)
+    ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--control", action="store_true", help="train on fixed outside data instead of own kernels")
+    a = ap.parse_args()
+    WORK.mkdir(parents=True, exist_ok=True)
+    log = RUNS / f"rsi_{a.name}.jsonl"
+    train_set, sel, test80, real = task_sets(a.n_train, a.seed)
+    cur = WORK / f"{a.name}_r0"
+    if not cur.exists():
+        shutil.copytree(a.init, cur)
+    if not log.exists():                               # round 0 = the starting model, same measurements
+        row = {"round": 0, "accepted": True, "sel": score(cur, f"rsi_{a.name}_r0_sel", sel, a.k),
+               "test80": score(cur, f"rsi_{a.name}_r0_test80", test80, 2),
+               "real": score(cur, f"rsi_{a.name}_r0_real", real, a.k), "time": time.time()}
+        log.write_text(json.dumps(row) + "\n"); print(row, flush=True)
+    for r in range(1, a.rounds + 1):
+        t0 = time.time()
+        model, tok = _load(cur)
+        rows = sample(model, tok, train_set, a.k, WORK / f"{a.name}_samples_r{r}", a.seed + r)
+        del model; torch.cuda.empty_cache()
+        solved = sum(r_["correct"] for r_ in rows) / len(rows)
+        data = own_data(rows)
+        if a.control:                                  # same number of examples from fixed outside data
+            ext = [json.loads(l) for l in (RUNS / "ext_verified.jsonl").read_text().splitlines()]
+            ok = [e for e in ext if e["correct"]]
+            random.Random(a.seed + r).shuffle(ok)
+            data = [{"task": e["tid"], "code": (ROOT / "kernel_agent/runs/ext_code" / f"{e['tid'][3:]}.py").read_text()}
+                    for e in ok[:len(data)]]
+        dfile = WORK / f"{a.name}_data_r{r}.jsonl"
+        dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
+        new_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
+                                     epochs_override=1, data_file=str(dfile), save=False)
+        cand = {}
+        for al in ALPHAS:
+            d = WORK / f"{a.name}_r{r}_a{al}"
+            frac = push(cur, new_model, al, d)
+            cand[al] = {"dir": d, "changed": frac, "sel": score(d, f"rsi_{a.name}_r{r}_a{al}_sel", sel, a.k)}
+        del new_model; torch.cuda.empty_cache()
+        prev = json.loads(log.read_text().splitlines()[-1])
+        best = max(cand, key=lambda al: cand[al]["sel"])
+        accepted = cand[best]["sel"] >= prev["sel"] if prev.get("accepted") else True
+        row = {"round": r, "train_solved_rate": round(solved, 4), "own_examples": len(data), "control": a.control,
+               "alphas": {str(al): {"sel": c["sel"], "changed": c["changed"]} for al, c in cand.items()},
+               "best_alpha": best, "accepted": accepted, "minutes": round((time.time() - t0) / 60, 1)}
+        if accepted:
+            cur = cand[best]["dir"]
+            row["sel"] = cand[best]["sel"]
+            row["test80"] = score(cur, f"rsi_{a.name}_r{r}_test80", test80, 2)
+            row["real"] = score(cur, f"rsi_{a.name}_r{r}_real", real, a.k)
+        else:
+            row["sel"], row["test80"], row["real"] = prev["sel"], prev.get("test80"), prev.get("real")
+        for al, c in cand.items():                     # keep only the model that continues
+            if c["dir"] != cur:
+                shutil.rmtree(c["dir"], ignore_errors=True)
+        with log.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+        print(row, flush=True)
+
+
+if __name__ == "__main__":
+    main()

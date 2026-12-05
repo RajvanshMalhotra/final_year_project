@@ -125,6 +125,11 @@ def run_all(rnd: int, init: str, base: str, seeds: list[int], k: int):
                 _drop_weights(out)
 
 
+def evaluate_ids(model_dir, name: str, tids: list[str], k: int):
+    """evaluate() on any task list (e.g. the 80 held-out level-1 tasks, the 14 real-model tasks)."""
+    return evaluate(model_dir, name, k, tids)
+
+
 def merge(init: str, new, out, a: float):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     if (out / "config.json").exists() and any(out.glob("*.safetensors")):
@@ -140,11 +145,13 @@ def merge(init: str, new, out, a: float):
     print(f"merged a={a} -> {out}")
 
 
-def evaluate(model_dir, name: str, k: int):
-    """k one-try samples per validation task, fixed seeds (same for every arm), correctness-only checker."""
+def evaluate(model_dir, name: str, k: int, tids: list[str] | None = None):
+    """k one-try samples per validation task (or per task in `tids`), fixed seeds (same for every arm),
+    correctness-only checker."""
+    tids = tids or EVAL_TASKS
     from transformers import AutoModelForCausalLM, AutoTokenizer
     log_path = RUNS / f"{name}.jsonl"
-    if log_path.exists() and len(log_path.read_text().splitlines()) >= k * len(EVAL_TASKS):
+    if log_path.exists() and len(log_path.read_text().splitlines()) >= k * len(tids):
         return                                          # already scored (resume after a stop)
     log_path.unlink(missing_ok=True)
     code_dir = RUNS / name; code_dir.mkdir(parents=True, exist_ok=True)
@@ -168,7 +175,7 @@ def evaluate(model_dir, name: str, k: int):
 
     with ThreadPoolExecutor(4) as pool_:
         futs = []
-        for j, tid in enumerate(EVAL_TASKS):
+        for j, tid in enumerate(tids):
             task = get_task(tid)
             text = tok.apply_chat_template(distill._messages(task.name), tokenize=False, add_generation_prompt=True)
             ids = tok(text, return_tensors="pt", add_special_tokens=False).input_ids.cuda()
