@@ -150,6 +150,9 @@ def run_all(rnd: int, init: str, base: str, seeds: list[int], k: int):
             if arm == "V":
                 for a in ALPHAS:
                     m = _dir(rnd, f"A{a}", seed)
+                    done = RUNS / f"{PG}_r{rnd}_eval_A{a}_s{seed}.jsonl"
+                    if done.exists() and len(done.read_text().splitlines()) >= k * len(EVAL_TASKS):
+                        continue                         # already scored (its weights may be gone: full disk)
                     merge(init, out, m, a)
                     evaluate(m, f"{PG}_r{rnd}_eval_A{a}_s{seed}", k)
                     _drop_weights(m)
