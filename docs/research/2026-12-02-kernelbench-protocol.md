@@ -27,3 +27,17 @@ Written 2 Dec 2026. **This doesn't change after results arrive.** Any change get
 - Choosing the turn by measured speed: that number is reported only as secondary, and labelled.
 - Re-running until lucky: every run is logged, and none are dropped.
 - Leaving out failed problems: missing counts as failed.
+
+## Result 1 (5 Dec 2026): cgpadwick2020/qwen3-1.7b-triton-grpo-run10, level 1, official protocol
+H100 SXM (Vast, unshared), commit 423217d, 100 problems, greedy, one_shot prompt, fp32, atol=rtol=1e-4,
+5 correctness trials, 100 timing trials. Baselines timed on the same GPU (kb_baseline.py; problem 95 baseline
+missing, its kernel was wrong anyway). No missing or truncated generations.
+- correct (fast_0): 38/100
+- vs eager:            fast_1 10%, fast_1.5 8%, fast_2 6%; median speedup of correct kernels 0.98x
+  (top: 98 KLDivLoss 3.92x, 30 Softsign 3.42x, 94 MSELoss 3.11x, 41 MaxPool1D 3.05x; fusion of multi-kernel ops)
+- vs torch.compile:    fast_1 3%, fast_1.5 0%, fast_2 0%; median 0.91x; best 12 (1.08x)
+- failures: 19 wrong but max diff <= 1e-2 (would pass KernelBench v0's 1e-2 tolerance -> about 57% there,
+  not re-run, so labelled an estimate), 17 wrong by more, 9 runtime errors, 9 other (mostly shape), 4 illegal
+  memory access, 4 do not compile.
+- the official benchmark_eval_analysis.py crashed (TypeError on the missing problem-95 baseline); numbers above
+  computed directly from eval_results.json with the same definition (speedup = baseline mean / kernel mean).
