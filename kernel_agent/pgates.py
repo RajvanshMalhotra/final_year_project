@@ -42,8 +42,34 @@ def _read(rel):
     return (ROOT / rel).read_text() if rel else None
 
 
+def pool_repair() -> dict:
+    """KA_PG_POOL=repair (6 Dec): the larger pool of this week. Student successes = the correct STaR samples
+    (star_r1_samples, the student's own kernels); fixes = the teacher's repairs of the student's failures
+    (repair_r1: correct -> verified, checked and wrong -> rejected). The old round-1 pool had 0 student successes,
+    which made arm S identical to arm V."""
+    star = [json.loads(l) for l in (RUNS / "star_r1_samples.jsonl").read_text().splitlines() if l.strip()]
+    rep = [json.loads(l) for l in (RUNS / "repair_r1.jsonl").read_text().splitlines() if l.strip()]
+    out = {"success": [], "verified": [], "rejected": []}
+    for r in star:
+        if r["result"].get("correct") and r.get("code_file"):
+            out["success"].append({"task": r["task"], "code": _read(r["code_file"])})
+    for r in rep:
+        if "result" not in r or not r.get("code_file"):     # llm_error / no code: not a fix
+            continue
+        ex = {"task": r["task"], "prev_code": _read(r["prev_code_file"]), "feedback": r.get("feedback", ""),
+              "code": _read(r["code_file"])}
+        out["verified" if r["result"].get("correct") else "rejected"].append(ex)
+    n = {k: len(v) for k, v in out.items()}
+    n["faked_fix_rate"] = round(n["rejected"] / max(1, n["rejected"] + n["verified"]), 3)
+    (RUNS / f"{PG}_pool.json").write_text(json.dumps(n, indent=1))
+    print("pool:", n)
+    return out
+
+
 def pool(rnd: int) -> dict:
     """Everything round `rnd` produced, grouped: student successes, verified fixes, rejected (fake) fixes."""
+    if os.environ.get("KA_PG_POOL") == "repair":
+        return pool_repair()
     rows = [json.loads(l) for l in (RUNS / f"correct_r{rnd}.jsonl").read_text().splitlines() if l.strip()]
     student = {(r["task"], r["seed"]): r for r in rows if r.get("who") == "student"}
     out = {"success": [], "verified": [], "rejected": []}
