@@ -110,13 +110,15 @@ def _messages(task_name: str) -> list[dict]:
 
 
 def _encode(tok, task: str, code: str, prev_code: str | None = None, feedback: str | None = None,
-            plan: str | None = None):
+            plan: str | None = None, response: str | None = None):
     msgs = _messages(task)
     if prev_code is not None:                           # an improvement step: same format the agent loop uses
         msgs += [{"role": "assistant", "content": f"```python\n{prev_code.strip()}\n```"},
                  prompts.next_turn(feedback or "")]
     p = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
     a = (f"Plan:\n{plan.strip()}\n\n" if plan else "") + f"```python\n{code.strip()}\n```" + tok.eos_token   # plan: reason.py
+    if response is not None:                            # self-training: the model's own full reply, unchanged
+        a = response + tok.eos_token                    # (rsi_loop; stripping it to code shifted the format)
     pi, ai = tok(p, add_special_tokens=False)["input_ids"], tok(a, add_special_tokens=False)["input_ids"]
     if len(pi) + len(ai) > MAX_LEN:                     # never train on a cut-off answer (half a kernel; an
         return None                                     # answer cut to nothing even gives a NaN loss)
@@ -221,7 +223,7 @@ def train(student: str, base: str, out: pathlib.Path, seed: int = 0, init: str |
         data = data + [json.loads(l) for l in pathlib.Path(f).read_text().splitlines() if l.strip()]
     if epochs_override:
         epochs = epochs_override
-    enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback"), d.get("plan")) for d in data]
+    enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback"), d.get("plan"), d.get("response")) for d in data]
     skipped = sum(e is None for e in enc)
     enc = [e for e in enc if e is not None]
     print(f"{len(enc)} examples fit in {MAX_LEN} tokens, {skipped} longer ones skipped", flush=True)

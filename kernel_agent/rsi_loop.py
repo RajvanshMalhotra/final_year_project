@@ -71,7 +71,8 @@ def sample(model, tok, tasks, k: int, out_dir, seed: int, batch: int = 8) -> lis
         with torch.no_grad():
             gen = model.generate(**enc, max_new_tokens=3072, do_sample=True, temperature=0.7, top_p=0.95,
                                  num_return_sequences=k, pad_token_id=tok.pad_token_id or tok.eos_token_id)
-        texts = tok.batch_decode(gen[:, enc.input_ids.shape[1]:], skip_special_tokens=True)
+        texts = tok.batch_decode(gen[:, enc.input_ids.shape[1]:], skip_special_tokens=False)
+        texts = [x.split(tok.eos_token)[0].replace(tok.pad_token or "\0", "") for x in texts]   # full reply, think tags kept
         for j, text in enumerate(texts):
             jobs.append((chunk[j // k], j % k, text))
         print(f"  sampled {min(i + batch, len(tasks))}/{len(tasks)} tasks", flush=True)
@@ -84,7 +85,7 @@ def sample(model, tok, tasks, k: int, out_dir, seed: int, batch: int = 8) -> lis
         p = out_dir / f"{t.tid}__{s}.py"; p.write_text(code)
         res = run_checker(t.tid, p, cache, timing=False)
         return dict(task=t.name, tid=t.tid, sample=s, correct=bool(res.get("correct")), stage=res.get("stage"),
-                    code_file=str(p.relative_to(ROOT)))
+                    code_file=str(p.relative_to(ROOT)), response=text)
     with ThreadPoolExecutor(12) as ex:
         return list(ex.map(check, jobs))
 
@@ -101,7 +102,7 @@ def own_data(rows: list[dict], per_task: int = 2) -> list[dict]:
             if r["correct"] and len(seen) < per_task:
                 code = (ROOT / r["code_file"]).read_text()
                 if code not in seen:
-                    seen.add(code); data.append({"task": task, "code": code})
+                    seen.add(code); data.append({"task": task, "code": code, "response": r["response"]})
     return data
 
 
