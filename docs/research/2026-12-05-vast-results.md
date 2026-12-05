@@ -1,0 +1,45 @@
+# Vast H100 results, 5 Dec 2026 (numbers copied from the run logs before the instance stopped)
+
+Instance 64217091 (H100 SXM, unshared) stopped about 17:45 UTC, most likely out of credit. Raw files are on its
+disk (/workspace) and were NOT copied out (the local backup loop wrote empty files). Everything below was read
+from those files during the session; raw files to be recovered when the instance is restarted.
+
+## Model under test
+cgpadwick2020/qwen3-1.7b-triton-grpo-run10 (Qwen3-1.7B, SFT + GRPO on Triton kernels, Apache-2.0).
+
+## Our protocol (strict checker, 20 validation tasks, 8 samples)
+- our prompt: pass@1 70.6%, 18/20 tasks; card prompt: 69.1%, 17/20. Sibling 0.6B (card): 48.5%, 16/20.
+- 14 real-model tasks (kernel_agent/real_tasks.py, real sizes): pass@1 22.3%, 4/14 tasks
+  (RMSNorm 8/8, SwiGLU 8/8, causal depthwise conv 7/8, Conformer GLU+conv 2/8; 10 tasks 0/8).
+
+## Speed of already-correct kernels (retime.py, timing on, unshared GPU)
+- found model, 110 kernels: all still correct, 0 lazy; median 1.00x vs eager, 0.85x vs torch.compile;
+  3 kernels >= 1.1x vs compile (all Softmax); worst LogSoftmax 0.02x, cumsum 0.03x, L2Norm 0.04x.
+- GLM teacher, 145 kernels: median 1.18x vs eager, 0.98x vs compile; 28 >= 1.1x vs compile; best RMSNorm 1.52x.
+- stopped at 294 kernels to free the GPU.
+
+## Real fine-tuning step (bench_workload.py, Qwen2.5-Coder-1.5B, batch 4 x 2048, 3 rounds, one process per run)
+| mode | tokens/s | vs eager | MFU | peak GB |
+|---|---|---|---|---|
+| eager | 32,734 | 1.00x | 30.7% | 61.2 |
+| torch.compile | 35,253 | 1.077x | 33.0% | 48.7 |
+| Liger kernels | 26,064 | 0.796x | 24.4% | 43.6 |
+
+## Official KernelBench level 1: see 2026-12-02-kernelbench-protocol.md (fast_0 38%, fast_1 10% vs eager, 3% vs compile)
+
+## Spiral RSI (kernel_agent/rsi_loop.py)
+Smoke (8 train tasks, k=2, 12 own examples, code-only targets): sel 70 -> 75% (alpha 1.5 best of 1.0 61.1 /
+1.5 75 / 2.0 72.5), test80 59.1 -> 56.4%, real 25 -> 21.4%. The sel gain is best-of-3 selection on 20 tasks.
+
+spiral1 (128 train tasks, k=4, test80 k=1, full fine-tuning, code-only targets):
+- round 0: sel 66.25%, test80 61.54%, real 21.43%
+- round 1: train tasks solved 63.3%, 175 own examples, loss 0.073; candidates sel 36.25 / 10.0 / 0.0% for
+  alpha 1 / 1.5 / 2 (46% of weights changed) -> REJECTED by the gate. Cause: the model replies
+  "<think></think> Plan: ... ```python ...```"; training on the extracted code alone shifted that format
+  (kernels lost `import triton.language as tl`; alpha 2: 59/80 replies had no code block).
+
+spiral2 (same, but trains on the model's full own reply + LoRA r16, lr 1e-4; round 0 reused from spiral1):
+- round 1: train solved 63.9%, 175 own examples, 23% of weights changed; candidates sel 68.75 / 71.25 / 67.5%
+  -> alpha 1.5 accepted. test80 61.54 -> 58.97%, real 21.43 -> 19.64%.
+- Reading: no collapse, but no held-out gain either (test80 standard error ~5.5 points at k=1). Round 2 was
+  sampling (72/128) when the instance stopped.
