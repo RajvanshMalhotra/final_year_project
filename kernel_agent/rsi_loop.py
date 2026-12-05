@@ -133,6 +133,7 @@ def main():
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--n-train", type=int, default=256)
     ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--k-test", type=int, default=2, help="samples per task on the 80 test tasks")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--control", action="store_true", help="train on fixed outside data instead of own kernels")
     a = ap.parse_args()
@@ -144,7 +145,7 @@ def main():
         shutil.copytree(a.init, cur)
     if not log.exists():                               # round 0 = the starting model, same measurements
         row = {"round": 0, "accepted": True, "sel": score(cur, f"rsi_{a.name}_r0_sel", sel, a.k),
-               "test80": score(cur, f"rsi_{a.name}_r0_test80", test80, 2),
+               "test80": score(cur, f"rsi_{a.name}_r0_test80", test80, a.k_test),
                "real": score(cur, f"rsi_{a.name}_r0_real", real, a.k), "time": time.time()}
         log.write_text(json.dumps(row) + "\n"); print(row, flush=True)
     for r in range(1, a.rounds + 1):
@@ -179,7 +180,7 @@ def main():
         if accepted:
             cur = cand[best]["dir"]
             row["sel"] = cand[best]["sel"]
-            row["test80"] = score(cur, f"rsi_{a.name}_r{r}_test80", test80, 2)
+            row["test80"] = score(cur, f"rsi_{a.name}_r{r}_test80", test80, a.k_test)
             row["real"] = score(cur, f"rsi_{a.name}_r{r}_real", real, a.k)
         else:
             row["sel"], row["test80"], row["real"] = prev["sel"], prev.get("test80"), prev.get("real")
