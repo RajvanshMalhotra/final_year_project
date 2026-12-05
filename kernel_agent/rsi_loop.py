@@ -129,15 +129,16 @@ def push(base_dir, new_model, alpha: float, out_dir):
 def speed(name: str) -> dict:
     """Time every correct held-out kernel of an evaluation (one at a time, timing on): is the model getting faster?"""
     rows = [json.loads(l) for l in (RUNS / f"{name}.jsonl").read_text().splitlines() if l.strip()]
-    sp = []
+    sp, per = [], defaultdict(list)
     for r_ in rows:
         if r_["result"].get("correct") and r_.get("code_file"):
             res = run_checker(r_["tid"], ROOT / r_["code_file"], RUNS / "baseline_cache_unshared.json", timing=True)
             if res.get("correct") and res.get("speedup_compile"):
-                sp.append(res["speedup_compile"])
+                sp.append(res["speedup_compile"]); per[r_["tid"]].append(round(res["speedup_compile"], 4))
     sp.sort()
     return {"timed": len(sp), "median_vs_compile": round(sp[len(sp) // 2], 3) if sp else None,
-            "faster_than_compile": sum(x > 1.0 for x in sp), "at_least_1.1x": sum(x >= 1.1 for x in sp)}
+            "faster_than_compile": sum(x > 1.0 for x in sp), "at_least_1.1x": sum(x >= 1.1 for x in sp),
+            "per_task": dict(per)}                      # rounds are compared on tasks correct in both (paired)
 
 
 def score(model_dir, name: str, tids: list[str], k: int) -> float:

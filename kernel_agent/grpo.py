@@ -109,7 +109,9 @@ def train_grpo(model, tok, seed: int = 0, phase: str = "correct", name: str = "g
                 return {"stage": "no_code", "correct": False}
             path = code_dir / f"s{step}_{t.name}__{j % G}.py"
             path.write_text(code)
-            res = run_checker(t.tid, path, cache, timing=(phase == "speed"))
+            res = run_checker(t.tid, path, cache, timing=False)     # correctness: parallel (shared GPU lock)
+            if phase == "speed" and res.get("correct"):             # timing: only correct kernels, one at a time
+                res = run_checker(t.tid, path, cache, timing=True)
             path.unlink(missing_ok=True)                  # keep disk use flat; results are in the step log
             return res
 
