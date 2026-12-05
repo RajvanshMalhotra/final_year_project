@@ -149,7 +149,11 @@ def main():
                "test80": score(cur, f"rsi_{a.name}_r0_test80", test80, a.k_test),
                "real": score(cur, f"rsi_{a.name}_r0_real", real, a.k), "time": time.time()}
         log.write_text(json.dumps(row) + "\n"); print(row, flush=True)
-    for r in range(1, a.rounds + 1):
+    done = [json.loads(l) for l in log.read_text().splitlines() if l.strip()]
+    for row in done[1:]:                               # resume: continue from the last accepted model
+        if row.get("accepted"):
+            cur = WORK / f"{a.name}_r{row['round']}_a{row['best_alpha']}"
+    for r in range(len(done), a.rounds + 1):
         t0 = time.time()
         model, tok = _load(cur)
         rows = sample(model, tok, train_set, a.k, WORK / f"{a.name}_samples_r{r}", a.seed + r)
