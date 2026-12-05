@@ -63,3 +63,13 @@ base (untrained on Triton) 0%; G0 all fixes 15.0 / 13.1 (14.1); V verified fixes
 K- final answer only 11.3 / 14.4 (12.8); S equal weight 12.5 / 9.4 (10.9); A0.5 10.0 / 10.0 (10.0);
 A1.5 12.5 / 9.4 (10.9; stage score 1.37 / 1.64 vs ~2.4 for the rest: many more compile errors).
 Paired tests pending (pgates analyze).
+
+## HPC pg6 analysis (pgates analyze, paired permutation tests, 2 seeds x 20 tasks)
+V vs G0 +0.3 pts (p 1.0); V vs K- +1.6 (p 0.12), stage score +0.14 (p<0.001); S vs V -3.4 (p 0.029);
+A0.5 vs V -4.4 (p 0.061); A1.5 vs V -3.4 (p 0.029), stage score -0.93 (p<0.001). Five tests: only the stage-score
+results survive a Bonferroni correction. Power check: ~25 tasks needed with 4 seeds to see 5 points.
+
+## 6 Dec: GRPO inside the RSI loop (1.7B), first step (smoke, 8 tasks x 8 samples, speed reward)
+763 s per step (too slow: 6 steps per round planned). Correct 30/64, wrong output 22, runtime error 12; median
+speedup vs torch.compile of the correct ones 0.46x. Replies start "<think></think> Plan: ..." and reason about
+layout/fusion. Run grpo1 started 23:31 UTC: 5 rounds x 6 GRPO steps, alpha 1.0, then the speed-plan prompt test.
