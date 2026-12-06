@@ -105,3 +105,8 @@ Rerun of round 1 (fix verified: "GPU memory held by the loop after freeing: 0.1 
 selection): GRPO 6 steps in 48 min, correct rate 0.34/0.47/0.42/0.64/0.48/0.42, median speedup vs compile of the
 correct 0.99/0.90/1.00/0.76/0.22/0.82, OOM samples 8/10/13/0/3/0 of 64. Selection 55/80 = 68.75% vs 66.25% at
 round 0 -> ACCEPTED (+2 samples of 80: within noise; the held-out official score decides).
+OFFICIAL KernelBench L1 after GRPO round 1 (greedy one-shot, fp32, our H100 baselines):
+all100 fast_0 38 -> 40%, fast_1 vs eager 10 -> 11%, vs compile 3 -> 2%, median speedup vs compile 0.917 -> 0.912.
+held80 fast_0 33.75 -> 33.75%, fast_1 vs eager 8.75 -> 10%, vs compile 1.25 -> 1.25%, median vs compile 0.754 -> 0.72.
+Per problem (all 100): gained 34, 42, 46, 49, 89; lost 3, 31, 98 (net +2, McNemar-type noise level).
+Reading: one GRPO round (6 steps x 64 samples) does not measurably change official correctness or speed.
