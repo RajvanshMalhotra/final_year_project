@@ -1006,3 +1006,26 @@ task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.ini
 task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
 Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13262.55it/s]
 16/100 problems, 21s
+[W1206 21:41:32.325125975 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 121634816 bytes (free: 107872256, total: 85009367040).
+[W1206 21:42:27.220786597 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 141426688, total: 85009367040).
+[W1206 21:43:09.780270622 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 169869312 bytes (free: 151912448, total: 85009367040).
+32/100 problems, 271s
+48/100 problems, 279s
+64/100 problems, 290s
+80/100 problems, 392s
+96/100 problems, 403s
+100/100 problems, 447s
+{"model": "kernel_agent/runs/rsi/fuse_sft", "level": 1, "problems": 100, "greedy": true, "max_new_tokens": 4096, "prompt": "get_prompt_for_backend(triton, one_shot, fp32)", "extract": "extract_first_code(python,cpp)", "thinking_off": true, "no_code": 3, "truncated": 3, "seconds": 447}
+Starting Batch Eval with config: EvalConfig({'run_name': 'fusesft_l1', 'dataset_src': 'local', 'dataset_name': 'ScalingIntelligence/KernelBench', 'level': 1, 'subset': [None, None], 'problem_ids': 'None', 'eval_mode': 'local', 'gpu': 'H100', 'gpu_arch': ['Hopper'], 'runs_dir': '/workspace/KernelBench/runs', 'verbose': False, 'num_correct_trials': 5, 'num_perf_trials': 100, 'timeout': 300, 'measure_performance': True, 'timing_method': 'cuda_event', 'build_cache': False, 'num_cpu_workers': 20, 'kernel_eval_build_dir': '/workspace/KernelBench/cache', 'num_gpu_devices': 1, 'backend': 'triton', 'precision': 'fp32', 'num_samples_per_problem': 1, 'pass_at_k_values': [1]})
+Evaluating 1 sample(s) each for level 1 problems: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]
+Start evaluation on 100 unevaluated samples in range: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]
+Processing batches:   0%|          | 0/100 [00:00<?, ?it/s][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 99
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 1, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1103.953979', '1096.542847', '1099.962769', '1094.814819', '1095.494263'], 'avg_difference': ['1024.150146', '1024.348145', '1023.641418', '1024.015869', '1023.875854'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.88 ref_runtime_stats={'mean': 2.88, 'std': 0.00415, 'min': 2.87, 'max': 2.9, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 1 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.44 seconds
+Processing batches:   1%|          | 1/100 [00:06<10:37,  6.44s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 98
