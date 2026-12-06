@@ -204,3 +204,11 @@ system-prompt rule does not make the 1.7B model apply it. Literature: KernelBenc
 TF32 for this reason (noted in checker.py), so the cause is a known issue, not our discovery.
 Checker option KA_KB_NUMERICS=1 (TF32 reference conv + tolerance 1e-4) was tested and is NOT used: with our hidden
 input scaling (x3, two shapes) it rejects problem 79, which the official eval accepts (diff 1.4e-3 vs official pass).
+
+## 6 Dec 20:05 UTC: L2 fusion rule, RESULT: no effect (1/25 -> 1/25)
+
+l2f_p1_25 (same 25 problems, same settings + --l2-fuse), official: fast_0 1/25, same naive GEMM kernel at 0.03x.
+The model kept the heavy op as a PyTorch call in only 5 of 75 tries; 70 rewrote the conv/GEMM in Triton (41 wrong
+numbers, 27 crashes, 2 correct). Second time today that a system-prompt rule is ignored by this RL-trained 1.7B model
+(TF32: 14% use). Conclusion: instructions do not change its behaviour; it has to be TRAINED. Remaining L2 chunks
+stopped to save credit; the RSI loop (expit2) started right after.
