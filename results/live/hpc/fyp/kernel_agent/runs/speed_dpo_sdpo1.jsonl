@@ -1,3 +1,4 @@
 {"step": "search", "samples": 488, "correct_share": 0.5041, "timed_correct": 246, "median_speedup_compile": 0.23, "mean_speedup_compile": 0.502, "faster_than_compile": 20, "tasks": 96, "tasks_with_correct": 52, "minutes": 79.8}
 {"step": "pairs", "pairs": 172, "tasks": 33, "min_gap": 1.25, "median_gap": 1.9635}
 {"step": "train", "dir": "/dev/shm/scooby/models/sdpo1_dpo", "beta": 0.1, "lr": 5e-05, "epochs": 1, "nll_w": 1.0, "pairs_file": "/dev/shm/scooby/fyp/kernel_agent/runs/sdpo/sdpo1_pairs.jsonl", "log": [{"epoch": 0, "pairs": 172, "reward_acc": 0.599, "mean_margin": 0.865, "seconds": 92.9}, {"changed_frac_after_bf16_merge": {"10.self_attn.q_proj.weight": 0.2363, "10.mlp.down_proj.weight": 0.1527}}]}
+{"step": "held_before", "samples": 160, "correct_share": 0.425, "timed_correct": 68, "median_speedup_compile": 0.185, "mean_speedup_compile": 0.429, "faster_than_compile": 4, "tasks": 40}

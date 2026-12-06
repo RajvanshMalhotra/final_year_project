@@ -39,3 +39,10 @@ EVENT {"event": "trained", "utc": "2026-12-06 19:38:14", "dir": "/dev/shm/scooby
 Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13876.86it/s]
   generated 8/40 prompts
   generated 16/40 prompts
+  generated 24/40 prompts
+  generated 32/40 prompts
+  generated 40/40 prompts
+GPU memory held by the loop after freeing: 0.1 GB
+EVENT {"event": "held_before", "utc": "2026-12-06 20:00:07", "step": "held_before", "samples": 160, "correct_share": 0.425, "timed_correct": 68, "median_speedup_compile": 0.185, "mean_speedup_compile": 0.429, "faster_than_compile": 4, "tasks": 40}
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13726.70it/s]
+  generated 8/40 prompts
