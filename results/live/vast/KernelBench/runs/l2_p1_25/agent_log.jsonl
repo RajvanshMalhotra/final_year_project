@@ -35,3 +35,42 @@
 {"pid": 18, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['53.697834', '44.688309'])"}
 {"pid": 18, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['nan', 'nan'])"}
 {"pid": 19, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['74.094589', '94.134651'])"}
+{"pid": 19, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.003417', '0.003343'])"}
+{"pid": 20, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['17.811375', '17.661795'])"}
+{"pid": 20, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['19.089037', '20.090401'])"}
+{"pid": 21, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 14:4:\n    N, C, HW, num_groups,\n    eps,\n    BLOCK: tl.constexpr,\n):\n    pid = tl.program_id(0)\n    n = pid // num_groups\n    g = pid % num_groups\n    Cg = C // num_groups\n    base = n * C * HW ..."}
+{"pid": 21, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['6.086533', '6.017609'])"}
+{"pid": 22, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "name 'logsumexp_kernel' is not defined"}
+{"pid": 22, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 23, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 1])"}
+{"pid": 23, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 1])"}
+{"pid": 24, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 24, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 25, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000243', '0.000232'])"}
+{"pid": 25, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.192584', '0.323162'])"}
+{"pid": 12, "stage": "roofline", "mb": 335.577088, "floor_ms": 0.10017226507462687, "pct": 0.11130251674958543}
+{"pid": 1, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['2.284327', '2.284327'])"}
+{"pid": 2, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.041617', '0.041629'])"}
+{"pid": 3, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "name 'conv_transpose_kernel' is not defined"}
+{"pid": 4, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000477', '0.000473'])"}
+{"pid": 5, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.999151', '0.999107'])"}
+{"pid": 6, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 16, 3, 7, 7]), got torch.Size([128, 16, 1, 2, 2])"}
+{"pid": 7, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.945904', '1.937622'])"}
+{"pid": 8, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "shape '[2048, 1, 1, 1]' is invalid for input of size 13776896"}
+{"pid": 9, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.443551', '0.565972'])"}
+{"pid": 10, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'int' object is not subscriptable"}
+{"pid": 11, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "TypeError: GroupNorm.__init__() missing 1 required positional argument: 'num_channels'"}
+{"pid": 12, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 90.0, "err": ""}
+{"pid": 13, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "shape '[16, 64, 524288]' is invalid for input of size 8388608"}
+{"pid": 14, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.002441', '0.002197'])"}
+{"pid": 15, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "name 'conv_transpose_kernel' is not defined"}
+{"pid": 16, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 64, 256, 256]), got torch.Size([128, 64, 64, 64])"}
+{"pid": 17, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.001271', '0.001322'])"}
+{"pid": 18, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['nan', 'nan'])"}
+{"pid": 19, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.003417', '0.003343'])"}
+{"pid": 20, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['19.089037', '20.090401'])"}
+{"pid": 21, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['6.086533', '6.017609'])"}
+{"pid": 22, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 23, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 1])"}
+{"pid": 24, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 25, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.192584', '0.323162'])"}

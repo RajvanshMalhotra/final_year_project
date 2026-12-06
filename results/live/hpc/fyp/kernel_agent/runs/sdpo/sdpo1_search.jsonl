@@ -1,0 +1,482 @@
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_82__s0.py", "speedup_compile": 0.04208436656985534}
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_82__s1.py", "speedup_compile": 0.03333333228292441}
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "s2", "correct": false, "stage": "infra_oom", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_82__s2.py"}
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_82__s3.py", "speedup_compile": 0.027576939808936156}
+{"task": "L2_88_Gemm_GroupNorm_Swish_Multiply_Swish", "tid": "L2_88", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_88__s0.py"}
+{"task": "L2_88_Gemm_GroupNorm_Swish_Multiply_Swish", "tid": "L2_88", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_88__s1.py"}
+{"task": "L2_88_Gemm_GroupNorm_Swish_Multiply_Swish", "tid": "L2_88", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_88__s2.py"}
+{"task": "L2_88_Gemm_GroupNorm_Swish_Multiply_Swish", "tid": "L2_88", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_88__s3.py"}
+{"task": "L0_171_MatmulSquare_v0", "tid": "L0_171", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_171__s0.py"}
+{"task": "L0_171_MatmulSquare_v0", "tid": "L0_171", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_171__s1.py", "speedup_compile": 0.3411221560836792}
+{"task": "L0_171_MatmulSquare_v0", "tid": "L0_171", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_171__s2.py"}
+{"task": "L0_171_MatmulSquare_v0", "tid": "L0_171", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_171__s3.py"}
+{"task": "L2_52_Conv2d_Activation_BatchNorm", "tid": "L2_52", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_52__s0.py"}
+{"task": "L2_52_Conv2d_Activation_BatchNorm", "tid": "L2_52", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_52__s1.py"}
+{"task": "L2_52_Conv2d_Activation_BatchNorm", "tid": "L2_52", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_52__s2.py"}
+{"task": "L2_52_Conv2d_Activation_BatchNorm", "tid": "L2_52", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_52__s3.py"}
+{"task": "L0_85_Cummax_dim2_v2", "tid": "L0_85", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_85__s0.py"}
+{"task": "L0_85_Cummax_dim2_v2", "tid": "L0_85", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_85__s1.py"}
+{"task": "L0_85_Cummax_dim2_v2", "tid": "L0_85", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_85__s2.py"}
+{"task": "L0_85_Cummax_dim2_v2", "tid": "L0_85", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_85__s3.py"}
+{"task": "L2_76_Gemm_Add_ReLU", "tid": "L2_76", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_76__s0.py", "speedup_compile": 0.14735224064410296}
+{"task": "L2_76_Gemm_Add_ReLU", "tid": "L2_76", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_76__s1.py"}
+{"task": "L2_76_Gemm_Add_ReLU", "tid": "L2_76", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_76__s2.py"}
+{"task": "L2_76_Gemm_Add_ReLU", "tid": "L2_76", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_76__s3.py"}
+{"task": "L2_81_Gemm_Swish_Divide_Clamp_Tanh_Clamp", "tid": "L2_81", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_81__s0.py", "speedup_compile": 0.604514918345328}
+{"task": "L2_81_Gemm_Swish_Divide_Clamp_Tanh_Clamp", "tid": "L2_81", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_81__s1.py", "speedup_compile": 0.6326312601254567}
+{"task": "L2_81_Gemm_Swish_Divide_Clamp_Tanh_Clamp", "tid": "L2_81", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_81__s2.py", "speedup_compile": 8.511692502583749}
+{"task": "L2_81_Gemm_Swish_Divide_Clamp_Tanh_Clamp", "tid": "L2_81", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_81__s3.py", "speedup_compile": 0.6436734898205916}
+{"task": "L2_53_Gemm_Scaling_Hardtanh_GELU", "tid": "L2_53", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_53__s0.py", "speedup_compile": 0.43518859141655464}
+{"task": "L2_53_Gemm_Scaling_Hardtanh_GELU", "tid": "L2_53", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_53__s1.py", "speedup_compile": 0.503578120613047}
+{"task": "L2_53_Gemm_Scaling_Hardtanh_GELU", "tid": "L2_53", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_53__s2.py"}
+{"task": "L2_53_Gemm_Scaling_Hardtanh_GELU", "tid": "L2_53", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_53__s3.py"}
+{"task": "L2_99_Matmul_GELU_Softmax", "tid": "L2_99", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_99__s0.py"}
+{"task": "L2_99_Matmul_GELU_Softmax", "tid": "L2_99", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_99__s1.py"}
+{"task": "L2_99_Matmul_GELU_Softmax", "tid": "L2_99", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_99__s2.py"}
+{"task": "L2_99_Matmul_GELU_Softmax", "tid": "L2_99", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_99__s3.py"}
+{"task": "L2_37_Matmul_Swish_Sum_GroupNorm", "tid": "L2_37", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_37__s0.py"}
+{"task": "L2_37_Matmul_Swish_Sum_GroupNorm", "tid": "L2_37", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_37__s1.py"}
+{"task": "L2_37_Matmul_Swish_Sum_GroupNorm", "tid": "L2_37", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_37__s2.py"}
+{"task": "L2_37_Matmul_Swish_Sum_GroupNorm", "tid": "L2_37", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_37__s3.py"}
+{"task": "L0_32_Logit_v1", "tid": "L0_32", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_32__s0.py"}
+{"task": "L0_32_Logit_v1", "tid": "L0_32", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_32__s1.py"}
+{"task": "L0_32_Logit_v1", "tid": "L0_32", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_32__s2.py"}
+{"task": "L0_32_Logit_v1", "tid": "L0_32", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_32__s3.py"}
+{"task": "L2_80_Gemm_Max_Subtract_GELU", "tid": "L2_80", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_80__s0.py"}
+{"task": "L2_80_Gemm_Max_Subtract_GELU", "tid": "L2_80", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_80__s1.py"}
+{"task": "L2_80_Gemm_Max_Subtract_GELU", "tid": "L2_80", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_80__s2.py"}
+{"task": "L2_80_Gemm_Max_Subtract_GELU", "tid": "L2_80", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_80__s3.py"}
+{"task": "L0_90_LogCumSumExp_dim0_v1", "tid": "L0_90", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_90__s0.py"}
+{"task": "L0_90_LogCumSumExp_dim0_v1", "tid": "L0_90", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_90__s1.py"}
+{"task": "L0_90_LogCumSumExp_dim0_v1", "tid": "L0_90", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_90__s2.py"}
+{"task": "L0_90_LogCumSumExp_dim0_v1", "tid": "L0_90", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_90__s3.py"}
+{"task": "L2_62_Matmul_GroupNorm_LeakyReLU_Sum", "tid": "L2_62", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_62__s0.py"}
+{"task": "L2_62_Matmul_GroupNorm_LeakyReLU_Sum", "tid": "L2_62", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_62__s1.py"}
+{"task": "L2_62_Matmul_GroupNorm_LeakyReLU_Sum", "tid": "L2_62", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_62__s2.py"}
+{"task": "L2_62_Matmul_GroupNorm_LeakyReLU_Sum", "tid": "L2_62", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_62__s3.py"}
+{"task": "L0_103_SoftMarginLoss_v0", "tid": "L0_103", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_103__s0.py", "speedup_compile": 0.7210007586854301}
+{"task": "L0_103_SoftMarginLoss_v0", "tid": "L0_103", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_103__s1.py", "speedup_compile": 0.7350230394144542}
+{"task": "L0_103_SoftMarginLoss_v0", "tid": "L0_103", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_103__s2.py", "speedup_compile": 0.7422360110905476}
+{"task": "L0_103_SoftMarginLoss_v0", "tid": "L0_103", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_103__s3.py", "speedup_compile": 0.7244275076438658}
+{"task": "L0_59_Prod_dim1_v0", "tid": "L0_59", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_59__s0.py", "speedup_compile": 0.03577817393927473}
+{"task": "L0_59_Prod_dim1_v0", "tid": "L0_59", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_59__s1.py"}
+{"task": "L0_59_Prod_dim1_v0", "tid": "L0_59", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_59__s2.py", "speedup_compile": 0.035386337557183}
+{"task": "L0_59_Prod_dim1_v0", "tid": "L0_59", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_59__s3.py", "speedup_compile": 0.03526730709198281}
+{"task": "L2_85_Conv2d_GroupNorm_Scale_MaxPool_Clamp", "tid": "L2_85", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_85__s0.py"}
+{"task": "L2_85_Conv2d_GroupNorm_Scale_MaxPool_Clamp", "tid": "L2_85", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_85__s1.py"}
+{"task": "L2_85_Conv2d_GroupNorm_Scale_MaxPool_Clamp", "tid": "L2_85", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_85__s2.py"}
+{"task": "L2_85_Conv2d_GroupNorm_Scale_MaxPool_Clamp", "tid": "L2_85", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_85__s3.py"}
+{"task": "L0_83_Cummax_dim1_v0", "tid": "L0_83", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_83__s0.py"}
+{"task": "L0_83_Cummax_dim1_v0", "tid": "L0_83", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_83__s1.py"}
+{"task": "L0_83_Cummax_dim1_v0", "tid": "L0_83", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_83__s2.py"}
+{"task": "L0_83_Cummax_dim1_v0", "tid": "L0_83", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_83__s3.py"}
+{"task": "L2_57_Conv2d_ReLU_HardSwish", "tid": "L2_57", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_57__s0.py", "speedup_compile": 0.31989252416893293}
+{"task": "L2_57_Conv2d_ReLU_HardSwish", "tid": "L2_57", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_57__s1.py", "speedup_compile": 0.696051010015642}
+{"task": "L2_57_Conv2d_ReLU_HardSwish", "tid": "L2_57", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_57__s2.py", "speedup_compile": 0.9422295516110054}
+{"task": "L2_57_Conv2d_ReLU_HardSwish", "tid": "L2_57", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_57__s3.py", "speedup_compile": 0.47530451330328866}
+{"task": "L2_27_Conv3d_HardSwish_GroupNorm_Mean", "tid": "L2_27", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_27__s0.py"}
+{"task": "L2_27_Conv3d_HardSwish_GroupNorm_Mean", "tid": "L2_27", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_27__s1.py"}
+{"task": "L2_27_Conv3d_HardSwish_GroupNorm_Mean", "tid": "L2_27", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_27__s2.py"}
+{"task": "L2_27_Conv3d_HardSwish_GroupNorm_Mean", "tid": "L2_27", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_27__s3.py"}
+{"task": "L2_10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh", "tid": "L2_10", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_10__s0.py"}
+{"task": "L2_10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh", "tid": "L2_10", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_10__s1.py"}
+{"task": "L2_10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh", "tid": "L2_10", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_10__s2.py", "speedup_compile": 0.10093641372353816}
+{"task": "L2_10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh", "tid": "L2_10", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_10__s3.py"}
+{"task": "L0_175_SquaredHingeLoss_v0", "tid": "L0_175", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_175__s0.py", "speedup_compile": 0.7739361582728177}
+{"task": "L0_175_SquaredHingeLoss_v0", "tid": "L0_175", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_175__s1.py"}
+{"task": "L0_175_SquaredHingeLoss_v0", "tid": "L0_175", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_175__s2.py", "speedup_compile": 0.8197183290269229}
+{"task": "L0_175_SquaredHingeLoss_v0", "tid": "L0_175", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_175__s3.py", "speedup_compile": 0.7620320605932419}
+{"task": "L2_45_Gemm_Sigmoid_LogSumExp", "tid": "L2_45", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_45__s0.py", "speedup_compile": 1.228869031987286}
+{"task": "L2_45_Gemm_Sigmoid_LogSumExp", "tid": "L2_45", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_45__s1.py", "speedup_compile": 0.5413003456625579}
+{"task": "L2_45_Gemm_Sigmoid_LogSumExp", "tid": "L2_45", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_45__s2.py", "speedup_compile": 0.6835237335344948}
+{"task": "L2_45_Gemm_Sigmoid_LogSumExp", "tid": "L2_45", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_45__s3.py", "speedup_compile": 1.1523102165818022}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_65__s0.py", "speedup_compile": 0.005301163230632566}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_65__s1.py", "speedup_compile": 0.005357995588884916}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_65__s2.py", "speedup_compile": 0.005523758334980728}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_65__s3.py", "speedup_compile": 0.007868688151243143}
+{"task": "L0_125_RowMinSubtract_v0", "tid": "L0_125", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_125__s0.py", "speedup_compile": 0.9331651990702041}
+{"task": "L0_125_RowMinSubtract_v0", "tid": "L0_125", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_125__s1.py", "speedup_compile": 0.9302030317179304}
+{"task": "L0_125_RowMinSubtract_v0", "tid": "L0_125", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_125__s2.py", "speedup_compile": 0.9078456025489592}
+{"task": "L0_125_RowMinSubtract_v0", "tid": "L0_125", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_125__s3.py", "speedup_compile": 0.9138576746366108}
+{"task": "L2_71_Conv2d_Divide_LeakyReLU", "tid": "L2_71", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_71__s0.py", "speedup_compile": 0.4960860826459825}
+{"task": "L2_71_Conv2d_Divide_LeakyReLU", "tid": "L2_71", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_71__s1.py", "speedup_compile": 0.4864626066593788}
+{"task": "L2_71_Conv2d_Divide_LeakyReLU", "tid": "L2_71", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_71__s2.py", "speedup_compile": 0.49093631362826373}
+{"task": "L2_71_Conv2d_Divide_LeakyReLU", "tid": "L2_71", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_71__s3.py", "speedup_compile": 0.8762807685889444}
+{"task": "L0_62_Var_dim1_v0", "tid": "L0_62", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_62__s0.py", "speedup_compile": 0.0052726742316224285}
+{"task": "L0_62_Var_dim1_v0", "tid": "L0_62", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_62__s1.py", "speedup_compile": 0.005153747670566103}
+{"task": "L0_62_Var_dim1_v0", "tid": "L0_62", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_62__s2.py"}
+{"task": "L0_62_Var_dim1_v0", "tid": "L0_62", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_62__s3.py", "speedup_compile": 0.012277722936549391}
+{"task": "L0_164_RowSigmoidShare_v0", "tid": "L0_164", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_164__s0.py", "speedup_compile": 0.8682352512574738}
+{"task": "L0_164_RowSigmoidShare_v0", "tid": "L0_164", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_164__s1.py", "speedup_compile": 0.8593200635330154}
+{"task": "L0_164_RowSigmoidShare_v0", "tid": "L0_164", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_164__s2.py", "speedup_compile": 0.8683900876254415}
+{"task": "L0_164_RowSigmoidShare_v0", "tid": "L0_164", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_164__s3.py", "speedup_compile": 0.8732558598364892}
+{"task": "L2_77_ConvTranspose3d_Scale_BatchNorm_GlobalAvgPool", "tid": "L2_77", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_77__s0.py"}
+{"task": "L2_77_ConvTranspose3d_Scale_BatchNorm_GlobalAvgPool", "tid": "L2_77", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_77__s1.py"}
+{"task": "L2_77_ConvTranspose3d_Scale_BatchNorm_GlobalAvgPool", "tid": "L2_77", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_77__s2.py"}
+{"task": "L2_77_ConvTranspose3d_Scale_BatchNorm_GlobalAvgPool", "tid": "L2_77", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_77__s3.py"}
+{"task": "L0_168_MatmulSigmoid_v1", "tid": "L0_168", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_168__s0.py"}
+{"task": "L0_168_MatmulSigmoid_v1", "tid": "L0_168", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_168__s1.py"}
+{"task": "L0_168_MatmulSigmoid_v1", "tid": "L0_168", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_168__s2.py"}
+{"task": "L0_168_MatmulSigmoid_v1", "tid": "L0_168", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_168__s3.py"}
+{"task": "L0_121_MatmulScaleRelu", "tid": "L0_121", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_121__s0.py"}
+{"task": "L0_121_MatmulScaleRelu", "tid": "L0_121", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_121__s1.py"}
+{"task": "L0_121_MatmulScaleRelu", "tid": "L0_121", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_121__s2.py"}
+{"task": "L0_121_MatmulScaleRelu", "tid": "L0_121", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_121__s3.py"}
+{"task": "L0_75_AbsMax_dim0_v1", "tid": "L0_75", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_75__s0.py", "speedup_compile": 0.003408369047869238}
+{"task": "L0_75_AbsMax_dim0_v1", "tid": "L0_75", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_75__s1.py", "speedup_compile": 0.0034278314812474417}
+{"task": "L0_75_AbsMax_dim0_v1", "tid": "L0_75", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_75__s2.py", "speedup_compile": 0.006386185819279982}
+{"task": "L0_75_AbsMax_dim0_v1", "tid": "L0_75", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_75__s3.py"}
+{"task": "L0_47_Minimum_v0", "tid": "L0_47", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_47__s0.py", "speedup_compile": 0.9981343141758457}
+{"task": "L0_47_Minimum_v0", "tid": "L0_47", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_47__s1.py", "speedup_compile": 1.0130718861890775}
+{"task": "L0_47_Minimum_v0", "tid": "L0_47", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_47__s2.py", "speedup_compile": 1.0018674278409796}
+{"task": "L0_47_Minimum_v0", "tid": "L0_47", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_47__s3.py", "speedup_compile": 1.0009345865569679}
+{"task": "L2_59_Matmul_Swish_Scaling", "tid": "L2_59", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_59__s0.py"}
+{"task": "L2_59_Matmul_Swish_Scaling", "tid": "L2_59", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_59__s1.py"}
+{"task": "L2_59_Matmul_Swish_Scaling", "tid": "L2_59", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_59__s2.py"}
+{"task": "L2_59_Matmul_Swish_Scaling", "tid": "L2_59", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_59__s3.py"}
+{"task": "L0_160_RowRangeNorm_v2", "tid": "L0_160", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_160__s0.py", "speedup_compile": 0.7634322468400754}
+{"task": "L0_160_RowRangeNorm_v2", "tid": "L0_160", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_160__s1.py", "speedup_compile": 0.757142818865712}
+{"task": "L0_160_RowRangeNorm_v2", "tid": "L0_160", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_160__s2.py", "speedup_compile": 1.3196604888060168}
+{"task": "L0_160_RowRangeNorm_v2", "tid": "L0_160", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_160__s3.py", "speedup_compile": 1.3196604888060168}
+{"task": "L0_181_CumAbsMax_v0", "tid": "L0_181", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_181__s0.py"}
+{"task": "L0_181_CumAbsMax_v0", "tid": "L0_181", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_181__s1.py"}
+{"task": "L0_181_CumAbsMax_v0", "tid": "L0_181", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_181__s2.py", "speedup_compile": 0.045808662946987315}
+{"task": "L0_181_CumAbsMax_v0", "tid": "L0_181", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_181__s3.py"}
+{"task": "L2_67_Conv2d_GELU_GlobalAvgPool", "tid": "L2_67", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_67__s0.py", "speedup_compile": 0.41244931593178336}
+{"task": "L2_67_Conv2d_GELU_GlobalAvgPool", "tid": "L2_67", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_67__s1.py", "speedup_compile": 0.43318556675451064}
+{"task": "L2_67_Conv2d_GELU_GlobalAvgPool", "tid": "L2_67", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_67__s2.py", "speedup_compile": 0.45170874951709783}
+{"task": "L2_67_Conv2d_GELU_GlobalAvgPool", "tid": "L2_67", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_67__s3.py", "speedup_compile": 0.22735773566958975}
+{"task": "L2_39_Gemm_Scale_BatchNorm", "tid": "L2_39", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_39__s0.py"}
+{"task": "L2_39_Gemm_Scale_BatchNorm", "tid": "L2_39", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_39__s1.py"}
+{"task": "L2_39_Gemm_Scale_BatchNorm", "tid": "L2_39", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_39__s2.py"}
+{"task": "L2_39_Gemm_Scale_BatchNorm", "tid": "L2_39", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_39__s3.py"}
+{"task": "L0_7_Log1pAbs_v0", "tid": "L0_7", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_7__s0.py", "speedup_compile": 1.0026666869488026}
+{"task": "L0_7_Log1pAbs_v0", "tid": "L0_7", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_7__s1.py", "speedup_compile": 0.9512499913598002}
+{"task": "L0_7_Log1pAbs_v0", "tid": "L0_7", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_7__s2.py", "speedup_compile": 1.0120000136593976}
+{"task": "L0_7_Log1pAbs_v0", "tid": "L0_7", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_7__s3.py", "speedup_compile": 1.0}
+{"task": "L2_24_Conv3d_Min_Softmax", "tid": "L2_24", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_24__s0.py"}
+{"task": "L2_24_Conv3d_Min_Softmax", "tid": "L2_24", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_24__s1.py"}
+{"task": "L2_24_Conv3d_Min_Softmax", "tid": "L2_24", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_24__s2.py"}
+{"task": "L2_24_Conv3d_Min_Softmax", "tid": "L2_24", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_24__s3.py"}
+{"task": "L0_130_RowAbsMaxScale_v2", "tid": "L0_130", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_130__s0.py", "speedup_compile": 0.9039038724088087}
+{"task": "L0_130_RowAbsMaxScale_v2", "tid": "L0_130", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_130__s1.py", "speedup_compile": 0.5257192604429973}
+{"task": "L0_130_RowAbsMaxScale_v2", "tid": "L0_130", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_130__s2.py", "speedup_compile": 0.9179331255903699}
+{"task": "L0_130_RowAbsMaxScale_v2", "tid": "L0_130", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_130__s3.py", "speedup_compile": 0.4751772994342435}
+{"task": "L0_88_Cummin_dim2_v2", "tid": "L0_88", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_88__s0.py"}
+{"task": "L0_88_Cummin_dim2_v2", "tid": "L0_88", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_88__s1.py"}
+{"task": "L0_88_Cummin_dim2_v2", "tid": "L0_88", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_88__s2.py"}
+{"task": "L0_88_Cummin_dim2_v2", "tid": "L0_88", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_88__s3.py"}
+{"task": "L2_90_Conv3d_LeakyReLU_Sum_Clamp_GELU", "tid": "L2_90", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_90__s0.py", "speedup_compile": 0.08681667021691054}
+{"task": "L2_90_Conv3d_LeakyReLU_Sum_Clamp_GELU", "tid": "L2_90", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_90__s1.py", "speedup_compile": 0.16251334517670077}
+{"task": "L2_90_Conv3d_LeakyReLU_Sum_Clamp_GELU", "tid": "L2_90", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_90__s2.py", "speedup_compile": 0.15339910438200058}
+{"task": "L2_90_Conv3d_LeakyReLU_Sum_Clamp_GELU", "tid": "L2_90", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_90__s3.py"}
+{"task": "L0_20_Softshrink_v1", "tid": "L0_20", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_20__s0.py"}
+{"task": "L0_20_Softshrink_v1", "tid": "L0_20", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_20__s1.py"}
+{"task": "L0_20_Softshrink_v1", "tid": "L0_20", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_20__s2.py"}
+{"task": "L0_20_Softshrink_v1", "tid": "L0_20", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_20__s3.py"}
+{"task": "L0_170_MatmulTanhScale_v1", "tid": "L0_170", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_170__s0.py"}
+{"task": "L0_170_MatmulTanhScale_v1", "tid": "L0_170", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_170__s1.py"}
+{"task": "L0_170_MatmulTanhScale_v1", "tid": "L0_170", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_170__s2.py"}
+{"task": "L0_170_MatmulTanhScale_v1", "tid": "L0_170", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_170__s3.py"}
+{"task": "L2_28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply", "tid": "L2_28", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_28__s0.py"}
+{"task": "L2_28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply", "tid": "L2_28", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_28__s1.py"}
+{"task": "L2_28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply", "tid": "L2_28", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_28__s2.py"}
+{"task": "L2_28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply", "tid": "L2_28", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_28__s3.py"}
+{"task": "L0_153_RowEnergyShare_v1", "tid": "L0_153", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_153__s0.py", "speedup_compile": 0.8028169091063492}
+{"task": "L0_153_RowEnergyShare_v1", "tid": "L0_153", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_153__s1.py", "speedup_compile": 0.7834101589538608}
+{"task": "L0_153_RowEnergyShare_v1", "tid": "L0_153", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_153__s2.py", "speedup_compile": 0.9104859576807224}
+{"task": "L0_153_RowEnergyShare_v1", "tid": "L0_153", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_153__s3.py", "speedup_compile": 0.822510855508363}
+{"task": "L2_9_Matmul_Subtract_Multiply_ReLU", "tid": "L2_9", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_9__s0.py"}
+{"task": "L2_9_Matmul_Subtract_Multiply_ReLU", "tid": "L2_9", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_9__s1.py"}
+{"task": "L2_9_Matmul_Subtract_Multiply_ReLU", "tid": "L2_9", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_9__s2.py"}
+{"task": "L2_9_Matmul_Subtract_Multiply_ReLU", "tid": "L2_9", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_9__s3.py"}
+{"task": "L2_11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm", "tid": "L2_11", "tag": "s0", "correct": false, "stage": "no_code"}
+{"task": "L2_11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm", "tid": "L2_11", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_11__s1.py"}
+{"task": "L2_11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm", "tid": "L2_11", "tag": "s2", "correct": false, "stage": "no_code"}
+{"task": "L2_11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm", "tid": "L2_11", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_11__s3.py"}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_2__s0.py", "speedup_compile": 1.0845069828697314}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_2__s1.py", "speedup_compile": 1.1209016080582306}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_2__s2.py", "speedup_compile": 1.0959183838322404}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_2__s3.py", "speedup_compile": 1.1095041867725133}
+{"task": "L0_104_SoftMarginLoss_v1", "tid": "L0_104", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_104__s0.py", "speedup_compile": 0.77392340025195}
+{"task": "L0_104_SoftMarginLoss_v1", "tid": "L0_104", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_104__s1.py", "speedup_compile": 0.8397932680510113}
+{"task": "L0_104_SoftMarginLoss_v1", "tid": "L0_104", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_104__s2.py"}
+{"task": "L0_104_SoftMarginLoss_v1", "tid": "L0_104", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_104__s3.py", "speedup_compile": 0.7962500441104942}
+{"task": "L2_40_Matmul_Scaling_ResidualAdd", "tid": "L2_40", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_40__s0.py"}
+{"task": "L2_40_Matmul_Scaling_ResidualAdd", "tid": "L2_40", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_40__s1.py"}
+{"task": "L2_40_Matmul_Scaling_ResidualAdd", "tid": "L2_40", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_40__s2.py"}
+{"task": "L2_40_Matmul_Scaling_ResidualAdd", "tid": "L2_40", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_40__s3.py"}
+{"task": "L2_43_Conv3d_Max_LogSumExp_ReLU", "tid": "L2_43", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_43__s0.py", "speedup_compile": 0.23084652262934038}
+{"task": "L2_43_Conv3d_Max_LogSumExp_ReLU", "tid": "L2_43", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_43__s1.py", "speedup_compile": 0.4092098441204203}
+{"task": "L2_43_Conv3d_Max_LogSumExp_ReLU", "tid": "L2_43", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_43__s2.py", "speedup_compile": 0.32523535889243965}
+{"task": "L2_43_Conv3d_Max_LogSumExp_ReLU", "tid": "L2_43", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_43__s3.py"}
+{"task": "L2_94_Gemm_BiasAdd_Hardtanh_Mish_GroupNorm", "tid": "L2_94", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_94__s0.py"}
+{"task": "L2_94_Gemm_BiasAdd_Hardtanh_Mish_GroupNorm", "tid": "L2_94", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_94__s1.py"}
+{"task": "L2_94_Gemm_BiasAdd_Hardtanh_Mish_GroupNorm", "tid": "L2_94", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_94__s2.py"}
+{"task": "L2_94_Gemm_BiasAdd_Hardtanh_Mish_GroupNorm", "tid": "L2_94", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_94__s3.py"}
+{"task": "L0_112_PReLUChannel_v1", "tid": "L0_112", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_112__s0.py"}
+{"task": "L0_112_PReLUChannel_v1", "tid": "L0_112", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_112__s1.py", "speedup_compile": 0.9892904914550061}
+{"task": "L0_112_PReLUChannel_v1", "tid": "L0_112", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_112__s2.py", "speedup_compile": 0.0018463591603616587}
+{"task": "L0_112_PReLUChannel_v1", "tid": "L0_112", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_112__s3.py", "speedup_compile": 0.0015561864121342924}
+{"task": "L2_69_Conv2d_HardSwish_ReLU", "tid": "L2_69", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_69__s0.py"}
+{"task": "L2_69_Conv2d_HardSwish_ReLU", "tid": "L2_69", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_69__s1.py"}
+{"task": "L2_69_Conv2d_HardSwish_ReLU", "tid": "L2_69", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_69__s2.py"}
+{"task": "L2_69_Conv2d_HardSwish_ReLU", "tid": "L2_69", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_69__s3.py"}
+{"task": "L2_78_ConvTranspose3d_Max_Max_Sum", "tid": "L2_78", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_78__s0.py"}
+{"task": "L2_78_ConvTranspose3d_Max_Max_Sum", "tid": "L2_78", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_78__s1.py"}
+{"task": "L2_78_ConvTranspose3d_Max_Max_Sum", "tid": "L2_78", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_78__s2.py"}
+{"task": "L2_78_ConvTranspose3d_Max_Max_Sum", "tid": "L2_78", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_78__s3.py"}
+{"task": "L2_41_Gemm_BatchNorm_GELU_ReLU", "tid": "L2_41", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_41__s0.py"}
+{"task": "L2_41_Gemm_BatchNorm_GELU_ReLU", "tid": "L2_41", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_41__s1.py"}
+{"task": "L2_41_Gemm_BatchNorm_GELU_ReLU", "tid": "L2_41", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_41__s2.py"}
+{"task": "L2_41_Gemm_BatchNorm_GELU_ReLU", "tid": "L2_41", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_41__s3.py"}
+{"task": "L0_166_RowSigmoidShare_v2", "tid": "L0_166", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_166__s0.py", "speedup_compile": 0.6818181636651616}
+{"task": "L0_166_RowSigmoidShare_v2", "tid": "L0_166", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_166__s1.py", "speedup_compile": 0.699911717525674}
+{"task": "L0_166_RowSigmoidShare_v2", "tid": "L0_166", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_166__s2.py", "speedup_compile": 0.6036308546029049}
+{"task": "L0_166_RowSigmoidShare_v2", "tid": "L0_166", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_166__s3.py", "speedup_compile": 0.6883230327753574}
+{"task": "L0_74_AbsMax_dim1_v0", "tid": "L0_74", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_74__s0.py"}
+{"task": "L0_74_AbsMax_dim1_v0", "tid": "L0_74", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_74__s1.py", "speedup_compile": 0.021555682468324407}
+{"task": "L0_74_AbsMax_dim1_v0", "tid": "L0_74", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_74__s2.py", "speedup_compile": 0.0210611667410911}
+{"task": "L0_74_AbsMax_dim1_v0", "tid": "L0_74", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_74__s3.py", "speedup_compile": 0.02103655269960799}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_119__s0.py", "speedup_compile": 0.9764065654015357}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_119__s1.py", "speedup_compile": 0.4642233670744758}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_119__s2.py", "speedup_compile": 0.9704251278927782}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_119__s3.py", "speedup_compile": 0.9689781835980154}
+{"task": "L0_76_AbsMax_dim2_v2", "tid": "L0_76", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_76__s0.py", "speedup_compile": 0.031345594528259024}
+{"task": "L0_76_AbsMax_dim2_v2", "tid": "L0_76", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_76__s1.py", "speedup_compile": 0.04067223468235566}
+{"task": "L0_76_AbsMax_dim2_v2", "tid": "L0_76", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_76__s2.py", "speedup_compile": 0.040365879545672355}
+{"task": "L0_76_AbsMax_dim2_v2", "tid": "L0_76", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_76__s3.py"}
+{"task": "L2_1_Conv2D_ReLU_BiasAdd", "tid": "L2_1", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_1__s0.py"}
+{"task": "L2_1_Conv2D_ReLU_BiasAdd", "tid": "L2_1", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_1__s1.py"}
+{"task": "L2_1_Conv2D_ReLU_BiasAdd", "tid": "L2_1", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_1__s2.py"}
+{"task": "L2_1_Conv2D_ReLU_BiasAdd", "tid": "L2_1", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_1__s3.py"}
+{"task": "L2_55_Matmul_MaxPool_Sum_Scale", "tid": "L2_55", "tag": "s0", "correct": false, "stage": "infra_oom", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_55__s0.py"}
+{"task": "L2_55_Matmul_MaxPool_Sum_Scale", "tid": "L2_55", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_55__s1.py"}
+{"task": "L2_55_Matmul_MaxPool_Sum_Scale", "tid": "L2_55", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_55__s2.py"}
+{"task": "L2_55_Matmul_MaxPool_Sum_Scale", "tid": "L2_55", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_55__s3.py"}
+{"task": "L0_10_Rsqrt_v1", "tid": "L0_10", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_10__s0.py", "speedup_compile": 1.0022222391814917}
+{"task": "L0_10_Rsqrt_v1", "tid": "L0_10", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_10__s1.py", "speedup_compile": 0.9721627162112322}
+{"task": "L0_10_Rsqrt_v1", "tid": "L0_10", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_10__s2.py", "speedup_compile": 1.0033333587722375}
+{"task": "L0_10_Rsqrt_v1", "tid": "L0_10", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_10__s3.py", "speedup_compile": 1.008658011657785}
+{"task": "L0_6_Exp_v1", "tid": "L0_6", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_6__s0.py", "speedup_compile": 0.9760348662618762}
+{"task": "L0_6_Exp_v1", "tid": "L0_6", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_6__s1.py", "speedup_compile": 1.0219297996475756}
+{"task": "L0_6_Exp_v1", "tid": "L0_6", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_6__s2.py", "speedup_compile": 0.9956710256687598}
+{"task": "L0_6_Exp_v1", "tid": "L0_6", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_6__s3.py", "speedup_compile": 1.0}
+{"task": "L0_165_RowSigmoidShare_v1", "tid": "L0_165", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_165__s0.py", "speedup_compile": 0.8411215093083297}
+{"task": "L0_165_RowSigmoidShare_v1", "tid": "L0_165", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_165__s1.py", "speedup_compile": 0.8256880819681345}
+{"task": "L0_165_RowSigmoidShare_v1", "tid": "L0_165", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_165__s2.py", "speedup_compile": 0.8654708689901486}
+{"task": "L0_165_RowSigmoidShare_v1", "tid": "L0_165", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_165__s3.py", "speedup_compile": 0.5634675278277234}
+{"task": "L2_74_ConvTranspose3d_LeakyReLU_Multiply_LeakyReLU_Max", "tid": "L2_74", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_74__s0.py"}
+{"task": "L2_74_ConvTranspose3d_LeakyReLU_Multiply_LeakyReLU_Max", "tid": "L2_74", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_74__s1.py"}
+{"task": "L2_74_ConvTranspose3d_LeakyReLU_Multiply_LeakyReLU_Max", "tid": "L2_74", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_74__s2.py"}
+{"task": "L2_74_ConvTranspose3d_LeakyReLU_Multiply_LeakyReLU_Max", "tid": "L2_74", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_74__s3.py"}
+{"task": "L0_19_Softshrink_v0", "tid": "L0_19", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_19__s0.py"}
+{"task": "L0_19_Softshrink_v0", "tid": "L0_19", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_19__s1.py"}
+{"task": "L0_19_Softshrink_v0", "tid": "L0_19", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_19__s2.py"}
+{"task": "L0_19_Softshrink_v0", "tid": "L0_19", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_19__s3.py"}
+{"task": "L0_8_Log1pAbs_v1", "tid": "L0_8", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_8__s0.py", "speedup_compile": 1.0043859343998398}
+{"task": "L0_8_Log1pAbs_v1", "tid": "L0_8", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_8__s1.py", "speedup_compile": 1.0021882005298552}
+{"task": "L0_8_Log1pAbs_v1", "tid": "L0_8", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_8__s2.py", "speedup_compile": 1.0}
+{"task": "L0_8_Log1pAbs_v1", "tid": "L0_8", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_8__s3.py", "speedup_compile": 0.9805615329458816}
+{"task": "L0_96_Roll_dim0_v1", "tid": "L0_96", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_96__s0.py"}
+{"task": "L0_96_Roll_dim0_v1", "tid": "L0_96", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_96__s1.py"}
+{"task": "L0_96_Roll_dim0_v1", "tid": "L0_96", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_96__s2.py"}
+{"task": "L0_96_Roll_dim0_v1", "tid": "L0_96", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_96__s3.py", "speedup_compile": 0.9513742053669679}
+{"task": "L2_35_Conv2d_Subtract_HardSwish_MaxPool_Mish", "tid": "L2_35", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_35__s0.py"}
+{"task": "L2_35_Conv2d_Subtract_HardSwish_MaxPool_Mish", "tid": "L2_35", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_35__s1.py"}
+{"task": "L2_35_Conv2d_Subtract_HardSwish_MaxPool_Mish", "tid": "L2_35", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_35__s2.py"}
+{"task": "L2_35_Conv2d_Subtract_HardSwish_MaxPool_Mish", "tid": "L2_35", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_35__s3.py"}
+{"task": "L0_46_Maximum_v1", "tid": "L0_46", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_46__s0.py", "speedup_compile": 1.016207484939357}
+{"task": "L0_46_Maximum_v1", "tid": "L0_46", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_46__s1.py", "speedup_compile": 1.0015923687903874}
+{"task": "L0_46_Maximum_v1", "tid": "L0_46", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_46__s2.py", "speedup_compile": 0.9976114468144189}
+{"task": "L0_46_Maximum_v1", "tid": "L0_46", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_46__s3.py", "speedup_compile": 1.0144461503949478}
+{"task": "L2_20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd", "tid": "L2_20", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_20__s0.py"}
+{"task": "L2_20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd", "tid": "L2_20", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_20__s1.py"}
+{"task": "L2_20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd", "tid": "L2_20", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_20__s2.py"}
+{"task": "L2_20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd", "tid": "L2_20", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_20__s3.py"}
+{"task": "L0_61_Prod_dim2_v2", "tid": "L0_61", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_61__s0.py"}
+{"task": "L0_61_Prod_dim2_v2", "tid": "L0_61", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_61__s1.py", "speedup_compile": 0.05428306734597851}
+{"task": "L0_61_Prod_dim2_v2", "tid": "L0_61", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_61__s2.py"}
+{"task": "L0_61_Prod_dim2_v2", "tid": "L0_61", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_61__s3.py", "speedup_compile": 0.05655599311570766}
+{"task": "L2_93_ConvTranspose2d_Add_Min_GELU_Multiply", "tid": "L2_93", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_93__s0.py", "speedup_compile": 0.07877035119208779}
+{"task": "L2_93_ConvTranspose2d_Add_Min_GELU_Multiply", "tid": "L2_93", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_93__s1.py", "speedup_compile": 0.08361117615492492}
+{"task": "L2_93_ConvTranspose2d_Add_Min_GELU_Multiply", "tid": "L2_93", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_93__s2.py", "speedup_compile": 0.07615554975251436}
+{"task": "L2_93_ConvTranspose2d_Add_Min_GELU_Multiply", "tid": "L2_93", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_93__s3.py", "speedup_compile": 0.0751885454282452}
+{"task": "L0_67_Std_dim2_v2", "tid": "L0_67", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_67__s0.py", "speedup_compile": 0.02052727884508812}
+{"task": "L0_67_Std_dim2_v2", "tid": "L0_67", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_67__s1.py", "speedup_compile": 0.018511861725378848}
+{"task": "L0_67_Std_dim2_v2", "tid": "L0_67", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_67__s2.py", "speedup_compile": 0.02101688262300637}
+{"task": "L0_67_Std_dim2_v2", "tid": "L0_67", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_67__s3.py"}
+{"task": "L0_3_HardSwish_v0", "tid": "L0_3", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_3__s0.py"}
+{"task": "L0_3_HardSwish_v0", "tid": "L0_3", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_3__s1.py"}
+{"task": "L0_3_HardSwish_v0", "tid": "L0_3", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_3__s2.py"}
+{"task": "L0_3_HardSwish_v0", "tid": "L0_3", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_3__s3.py"}
+{"task": "L2_30_Gemm_GroupNorm_Hardtanh", "tid": "L2_30", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_30__s0.py"}
+{"task": "L2_30_Gemm_GroupNorm_Hardtanh", "tid": "L2_30", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_30__s1.py"}
+{"task": "L2_30_Gemm_GroupNorm_Hardtanh", "tid": "L2_30", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_30__s2.py"}
+{"task": "L2_30_Gemm_GroupNorm_Hardtanh", "tid": "L2_30", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_30__s3.py"}
+{"task": "L2_50_ConvTranspose3d_Scaling_AvgPool_BiasAdd_Scaling", "tid": "L2_50", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_50__s0.py"}
+{"task": "L2_50_ConvTranspose3d_Scaling_AvgPool_BiasAdd_Scaling", "tid": "L2_50", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_50__s1.py"}
+{"task": "L2_50_ConvTranspose3d_Scaling_AvgPool_BiasAdd_Scaling", "tid": "L2_50", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_50__s2.py"}
+{"task": "L2_50_ConvTranspose3d_Scaling_AvgPool_BiasAdd_Scaling", "tid": "L2_50", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_50__s3.py"}
+{"task": "L0_81_Range_dim0_v1", "tid": "L0_81", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_81__s0.py", "speedup_compile": 0.0037967017614650893}
+{"task": "L0_81_Range_dim0_v1", "tid": "L0_81", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_81__s1.py"}
+{"task": "L0_81_Range_dim0_v1", "tid": "L0_81", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_81__s2.py", "speedup_compile": 0.0030304567094463744}
+{"task": "L0_81_Range_dim0_v1", "tid": "L0_81", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_81__s3.py"}
+{"task": "L2_66_Matmul_Dropout_Softmax", "tid": "L2_66", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_66__s0.py", "speedup_compile": 0.6029102934071982}
+{"task": "L2_66_Matmul_Dropout_Softmax", "tid": "L2_66", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_66__s1.py", "speedup_compile": 0.44864144434723086}
+{"task": "L2_66_Matmul_Dropout_Softmax", "tid": "L2_66", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_66__s2.py", "speedup_compile": 0.3608454702176213}
+{"task": "L2_66_Matmul_Dropout_Softmax", "tid": "L2_66", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_66__s3.py", "speedup_compile": 0.41541547765381553}
+{"task": "L2_6_Conv3d_Softmax_MaxPool_MaxPool", "tid": "L2_6", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_6__s0.py"}
+{"task": "L2_6_Conv3d_Softmax_MaxPool_MaxPool", "tid": "L2_6", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_6__s1.py"}
+{"task": "L2_6_Conv3d_Softmax_MaxPool_MaxPool", "tid": "L2_6", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_6__s2.py"}
+{"task": "L2_6_Conv3d_Softmax_MaxPool_MaxPool", "tid": "L2_6", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_6__s3.py"}
+{"task": "L2_48_Conv3d_Scaling_Tanh_Multiply_Sigmoid", "tid": "L2_48", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_48__s0.py"}
+{"task": "L2_48_Conv3d_Scaling_Tanh_Multiply_Sigmoid", "tid": "L2_48", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_48__s1.py"}
+{"task": "L2_48_Conv3d_Scaling_Tanh_Multiply_Sigmoid", "tid": "L2_48", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_48__s2.py"}
+{"task": "L2_48_Conv3d_Scaling_Tanh_Multiply_Sigmoid", "tid": "L2_48", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_48__s3.py"}
+{"task": "L0_21_Hardshrink_v0", "tid": "L0_21", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_21__s0.py"}
+{"task": "L0_21_Hardshrink_v0", "tid": "L0_21", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_21__s1.py"}
+{"task": "L0_21_Hardshrink_v0", "tid": "L0_21", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_21__s2.py"}
+{"task": "L0_21_Hardshrink_v0", "tid": "L0_21", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_21__s3.py"}
+{"task": "L2_61_ConvTranspose3d_ReLU_GroupNorm", "tid": "L2_61", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_61__s0.py"}
+{"task": "L2_61_ConvTranspose3d_ReLU_GroupNorm", "tid": "L2_61", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_61__s1.py"}
+{"task": "L2_61_ConvTranspose3d_ReLU_GroupNorm", "tid": "L2_61", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_61__s2.py", "speedup_compile": 0.49638281626620057}
+{"task": "L2_61_ConvTranspose3d_ReLU_GroupNorm", "tid": "L2_61", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_61__s3.py"}
+{"task": "L0_80_Range_dim1_v0", "tid": "L0_80", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_80__s0.py"}
+{"task": "L0_80_Range_dim1_v0", "tid": "L0_80", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_80__s1.py", "speedup_compile": 0.024967120112814205}
+{"task": "L0_80_Range_dim1_v0", "tid": "L0_80", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_80__s2.py", "speedup_compile": 0.004568667430579953}
+{"task": "L0_80_Range_dim1_v0", "tid": "L0_80", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_80__s3.py", "speedup_compile": 0.00532653669267864}
+{"task": "L0_182_CumAbsMax_v1", "tid": "L0_182", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_182__s0.py"}
+{"task": "L0_182_CumAbsMax_v1", "tid": "L0_182", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_182__s1.py"}
+{"task": "L0_182_CumAbsMax_v1", "tid": "L0_182", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_182__s2.py"}
+{"task": "L0_182_CumAbsMax_v1", "tid": "L0_182", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_182__s3.py"}
+{"task": "L0_84_Cummax_dim0_v1", "tid": "L0_84", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_84__s0.py"}
+{"task": "L0_84_Cummax_dim0_v1", "tid": "L0_84", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_84__s1.py"}
+{"task": "L0_84_Cummax_dim0_v1", "tid": "L0_84", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_84__s2.py"}
+{"task": "L0_84_Cummax_dim0_v1", "tid": "L0_84", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_84__s3.py"}
+{"task": "L0_139_LastDimRange_v2", "tid": "L0_139", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_139__s0.py", "speedup_compile": 0.5227552212556903}
+{"task": "L0_139_LastDimRange_v2", "tid": "L0_139", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_139__s1.py"}
+{"task": "L0_139_LastDimRange_v2", "tid": "L0_139", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_139__s2.py", "speedup_compile": 0.526960776096453}
+{"task": "L0_139_LastDimRange_v2", "tid": "L0_139", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_139__s3.py", "speedup_compile": 0.7544802947769473}
+{"task": "L2_14_Gemm_Divide_Sum_Scaling", "tid": "L2_14", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_14__s0.py"}
+{"task": "L2_14_Gemm_Divide_Sum_Scaling", "tid": "L2_14", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_14__s1.py"}
+{"task": "L2_14_Gemm_Divide_Sum_Scaling", "tid": "L2_14", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_14__s2.py"}
+{"task": "L2_14_Gemm_Divide_Sum_Scaling", "tid": "L2_14", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_14__s3.py"}
+{"task": "L0_110_LogCoshLoss_v1", "tid": "L0_110", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_110__s0.py", "speedup_compile": 0.739281612240255}
+{"task": "L0_110_LogCoshLoss_v1", "tid": "L0_110", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_110__s1.py", "speedup_compile": 0.7297297066989413}
+{"task": "L0_110_LogCoshLoss_v1", "tid": "L0_110", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_110__s2.py", "speedup_compile": 0.750869051175326}
+{"task": "L0_110_LogCoshLoss_v1", "tid": "L0_110", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_110__s3.py", "speedup_compile": 0.7502903453634352}
+{"task": "L0_102_BCEWithLogits_v1", "tid": "L0_102", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_102__s0.py", "speedup_compile": 0.6853582769178397}
+{"task": "L0_102_BCEWithLogits_v1", "tid": "L0_102", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_102__s1.py", "speedup_compile": 0.684378331978763}
+{"task": "L0_102_BCEWithLogits_v1", "tid": "L0_102", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_102__s2.py", "speedup_compile": 0.6649745670945787}
+{"task": "L0_102_BCEWithLogits_v1", "tid": "L0_102", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_102__s3.py", "speedup_compile": 0.6814891337075076}
+{"task": "L0_172_MatmulSquare_v1", "tid": "L0_172", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_172__s0.py"}
+{"task": "L0_172_MatmulSquare_v1", "tid": "L0_172", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_172__s1.py"}
+{"task": "L0_172_MatmulSquare_v1", "tid": "L0_172", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_172__s2.py"}
+{"task": "L0_172_MatmulSquare_v1", "tid": "L0_172", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_172__s3.py"}
+{"task": "L2_21_Conv2d_Add_Scale_Sigmoid_GroupNorm", "tid": "L2_21", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_21__s0.py"}
+{"task": "L2_21_Conv2d_Add_Scale_Sigmoid_GroupNorm", "tid": "L2_21", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_21__s1.py"}
+{"task": "L2_21_Conv2d_Add_Scale_Sigmoid_GroupNorm", "tid": "L2_21", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_21__s2.py"}
+{"task": "L2_21_Conv2d_Add_Scale_Sigmoid_GroupNorm", "tid": "L2_21", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_21__s3.py"}
+{"task": "L0_95_Roll_dim1_v0", "tid": "L0_95", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_95__s0.py"}
+{"task": "L0_95_Roll_dim1_v0", "tid": "L0_95", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_95__s1.py"}
+{"task": "L0_95_Roll_dim1_v0", "tid": "L0_95", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_95__s2.py"}
+{"task": "L0_95_Roll_dim1_v0", "tid": "L0_95", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_95__s3.py"}
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_82__r0.py", "speedup_compile": 0.040888889675850075}
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_82__r1.py", "speedup_compile": 0.040188539570651736}
+{"task": "L0_171_MatmulSquare_v0", "tid": "L0_171", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_171__r0.py", "speedup_compile": 0.3314661025098823}
+{"task": "L0_171_MatmulSquare_v0", "tid": "L0_171", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_171__r1.py", "speedup_compile": 0.3287089988879928}
+{"task": "L2_76_Gemm_Add_ReLU", "tid": "L2_76", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_76__r0.py", "speedup_compile": 0.09756879698557022}
+{"task": "L2_76_Gemm_Add_ReLU", "tid": "L2_76", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_76__r1.py", "speedup_compile": 0.10476427267946567}
+{"task": "L2_81_Gemm_Swish_Divide_Clamp_Tanh_Clamp", "tid": "L2_81", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_81__r0.py", "speedup_compile": 4.621216160423245}
+{"task": "L2_81_Gemm_Swish_Divide_Clamp_Tanh_Clamp", "tid": "L2_81", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_81__r1.py", "speedup_compile": 6.167218778469532}
+{"task": "L2_53_Gemm_Scaling_Hardtanh_GELU", "tid": "L2_53", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_53__r0.py", "speedup_compile": 0.43556495795570577}
+{"task": "L2_53_Gemm_Scaling_Hardtanh_GELU", "tid": "L2_53", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_53__r1.py", "speedup_compile": 0.5114405958739304}
+{"task": "L0_103_SoftMarginLoss_v0", "tid": "L0_103", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_103__r0.py", "speedup_compile": 0.7343629721956155}
+{"task": "L0_103_SoftMarginLoss_v0", "tid": "L0_103", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_103__r1.py", "speedup_compile": 0.7498014282005059}
+{"task": "L0_59_Prod_dim1_v0", "tid": "L0_59", "tag": "r0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_59__r0.py"}
+{"task": "L0_59_Prod_dim1_v0", "tid": "L0_59", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_59__r1.py", "speedup_compile": 0.03503671441374182}
+{"task": "L2_57_Conv2d_ReLU_HardSwish", "tid": "L2_57", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_57__r0.py", "speedup_compile": 0.23311411666634987}
+{"task": "L2_57_Conv2d_ReLU_HardSwish", "tid": "L2_57", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_57__r1.py", "speedup_compile": 0.0818593879876426}
+{"task": "L2_10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh", "tid": "L2_10", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_10__r0.py", "speedup_compile": 0.08421139156678752}
+{"task": "L2_10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh", "tid": "L2_10", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_10__r1.py", "speedup_compile": 0.07237137847471992}
+{"task": "L0_175_SquaredHingeLoss_v0", "tid": "L0_175", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_175__r0.py", "speedup_compile": 0.7671957635293738}
+{"task": "L0_175_SquaredHingeLoss_v0", "tid": "L0_175", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_175__r1.py", "speedup_compile": 0.7669773762095141}
+{"task": "L2_45_Gemm_Sigmoid_LogSumExp", "tid": "L2_45", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_45__r0.py", "speedup_compile": 1.1211224418091703}
+{"task": "L2_45_Gemm_Sigmoid_LogSumExp", "tid": "L2_45", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_45__r1.py", "speedup_compile": 1.213505133790352}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_65__r0.py", "speedup_compile": 0.006679229041926767}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_65__r1.py", "speedup_compile": 0.004200793585060348}
+{"task": "L0_125_RowMinSubtract_v0", "tid": "L0_125", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_125__r0.py", "speedup_compile": 0.9264891846995448}
+{"task": "L0_125_RowMinSubtract_v0", "tid": "L0_125", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_125__r1.py", "speedup_compile": 0.9168766003441436}
+{"task": "L2_71_Conv2d_Divide_LeakyReLU", "tid": "L2_71", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_71__r0.py", "speedup_compile": 0.4315430103907179}
+{"task": "L2_71_Conv2d_Divide_LeakyReLU", "tid": "L2_71", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_71__r1.py", "speedup_compile": 0.2246828472171833}
+{"task": "L0_62_Var_dim1_v0", "tid": "L0_62", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_62__r0.py", "speedup_compile": 0.006819206488194248}
+{"task": "L0_62_Var_dim1_v0", "tid": "L0_62", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_62__r1.py", "speedup_compile": 0.009544302813367834}
+{"task": "L0_164_RowSigmoidShare_v0", "tid": "L0_164", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_164__r0.py", "speedup_compile": 0.8645465229012864}
+{"task": "L0_164_RowSigmoidShare_v0", "tid": "L0_164", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_164__r1.py", "speedup_compile": 0.8842482285907981}
+{"task": "L0_75_AbsMax_dim0_v1", "tid": "L0_75", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_75__r0.py", "speedup_compile": 0.0023554302364926514}
+{"task": "L0_75_AbsMax_dim0_v1", "tid": "L0_75", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_75__r1.py", "speedup_compile": 0.002120467291519336}
+{"task": "L0_47_Minimum_v0", "tid": "L0_47", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_47__r0.py", "speedup_compile": 0.9907664266805434}
+{"task": "L0_47_Minimum_v0", "tid": "L0_47", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_47__r1.py", "speedup_compile": 0.998158365357373}
+{"task": "L0_160_RowRangeNorm_v2", "tid": "L0_160", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_160__r0.py", "speedup_compile": 1.3694445032808908}
+{"task": "L0_160_RowRangeNorm_v2", "tid": "L0_160", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_160__r1.py", "speedup_compile": 1.3612273324995376}
+{"task": "L0_181_CumAbsMax_v0", "tid": "L0_181", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_181__r0.py", "speedup_compile": 0.046495327611211994}
+{"task": "L0_181_CumAbsMax_v0", "tid": "L0_181", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_181__r1.py", "speedup_compile": 0.04644829931647461}
+{"task": "L2_67_Conv2d_GELU_GlobalAvgPool", "tid": "L2_67", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_67__r0.py", "speedup_compile": 0.37306498187323267}
+{"task": "L2_67_Conv2d_GELU_GlobalAvgPool", "tid": "L2_67", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_67__r1.py", "speedup_compile": 0.45940953191999495}
+{"task": "L0_7_Log1pAbs_v0", "tid": "L0_7", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_7__r0.py", "speedup_compile": 0.984455990974495}
+{"task": "L0_7_Log1pAbs_v0", "tid": "L0_7", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_7__r1.py", "speedup_compile": 1.002597422428652}
+{"task": "L0_130_RowAbsMaxScale_v2", "tid": "L0_130", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_130__r0.py", "speedup_compile": 0.9061102604059859}
+{"task": "L0_130_RowAbsMaxScale_v2", "tid": "L0_130", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_130__r1.py", "speedup_compile": 0.9084084111642292}
+{"task": "L2_90_Conv3d_LeakyReLU_Sum_Clamp_GELU", "tid": "L2_90", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_90__r0.py", "speedup_compile": 0.1985550581399804}
+{"task": "L2_90_Conv3d_LeakyReLU_Sum_Clamp_GELU", "tid": "L2_90", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_90__r1.py", "speedup_compile": 0.14660535728304575}
+{"task": "L0_153_RowEnergyShare_v1", "tid": "L0_153", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_153__r0.py", "speedup_compile": 0.9359606063173662}
+{"task": "L0_153_RowEnergyShare_v1", "tid": "L0_153", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_153__r1.py", "speedup_compile": 0.9220430059155098}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_2__r0.py", "speedup_compile": 1.1063394451774298}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_2__r1.py", "speedup_compile": 1.1024590828762602}
+{"task": "L0_104_SoftMarginLoss_v1", "tid": "L0_104", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_104__r0.py", "speedup_compile": 0.8488529280928004}
+{"task": "L0_104_SoftMarginLoss_v1", "tid": "L0_104", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_104__r1.py", "speedup_compile": 0.8581081267098992}
+{"task": "L2_43_Conv3d_Max_LogSumExp_ReLU", "tid": "L2_43", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_43__r0.py", "speedup_compile": 0.35645267069600894}
+{"task": "L2_43_Conv3d_Max_LogSumExp_ReLU", "tid": "L2_43", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_43__r1.py", "speedup_compile": 0.2872527535405664}
+{"task": "L0_112_PReLUChannel_v1", "tid": "L0_112", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_112__r0.py", "speedup_compile": 0.9933950067976859}
+{"task": "L0_112_PReLUChannel_v1", "tid": "L0_112", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_112__r1.py", "speedup_compile": 0.9892473084629634}
+{"task": "L0_166_RowSigmoidShare_v2", "tid": "L0_166", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_166__r0.py", "speedup_compile": 0.7085916674262707}
+{"task": "L0_166_RowSigmoidShare_v2", "tid": "L0_166", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_166__r1.py", "speedup_compile": 0.6934628786300344}
+{"task": "L0_74_AbsMax_dim1_v0", "tid": "L0_74", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_74__r0.py", "speedup_compile": 0.0213758509825138}
+{"task": "L0_74_AbsMax_dim1_v0", "tid": "L0_74", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_74__r1.py", "speedup_compile": 0.02112983383784376}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_119__r0.py", "speedup_compile": 0.9836363447790056}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_119__r1.py", "speedup_compile": 0.9776951065535548}
+{"task": "L0_76_AbsMax_dim2_v2", "tid": "L0_76", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_76__r0.py", "speedup_compile": 0.042017638299460945}
+{"task": "L0_76_AbsMax_dim2_v2", "tid": "L0_76", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_76__r1.py", "speedup_compile": 0.041842250593602144}
+{"task": "L0_10_Rsqrt_v1", "tid": "L0_10", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_10__r0.py", "speedup_compile": 0.9977628464926597}
+{"task": "L0_10_Rsqrt_v1", "tid": "L0_10", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_10__r1.py", "speedup_compile": 0.9762930489705178}
+{"task": "L0_6_Exp_v1", "tid": "L0_6", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_6__r0.py", "speedup_compile": 1.0022371535073404}
+{"task": "L0_6_Exp_v1", "tid": "L0_6", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_6__r1.py", "speedup_compile": 1.0202702277518916}
+{"task": "L0_165_RowSigmoidShare_v1", "tid": "L0_165", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_165__r0.py", "speedup_compile": 0.8303571527177358}
+{"task": "L0_165_RowSigmoidShare_v1", "tid": "L0_165", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_165__r1.py", "speedup_compile": 0.8240343680015748}
+{"task": "L0_8_Log1pAbs_v1", "tid": "L0_8", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_8__r0.py", "speedup_compile": 1.0266075478170773}
+{"task": "L0_8_Log1pAbs_v1", "tid": "L0_8", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_8__r1.py", "speedup_compile": 1.0022026599747516}
+{"task": "L0_96_Roll_dim0_v1", "tid": "L0_96", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_96__r0.py", "speedup_compile": 0.9762930489705178}
+{"task": "L0_96_Roll_dim0_v1", "tid": "L0_96", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_96__r1.py", "speedup_compile": 0.9497907781651862}
+{"task": "L0_46_Maximum_v1", "tid": "L0_46", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_46__r0.py", "speedup_compile": 0.9984374880628817}
+{"task": "L0_46_Maximum_v1", "tid": "L0_46", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_46__r1.py", "speedup_compile": 0.996913556681283}
+{"task": "L0_61_Prod_dim2_v2", "tid": "L0_61", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_61__r0.py", "speedup_compile": 0.056861365193086245}
+{"task": "L0_61_Prod_dim2_v2", "tid": "L0_61", "tag": "r1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_61__r1.py"}
+{"task": "L2_93_ConvTranspose2d_Add_Min_GELU_Multiply", "tid": "L2_93", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_93__r0.py", "speedup_compile": 0.10078502770509633}
+{"task": "L2_93_ConvTranspose2d_Add_Min_GELU_Multiply", "tid": "L2_93", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_93__r1.py", "speedup_compile": 0.08120494892737183}
+{"task": "L0_67_Std_dim2_v2", "tid": "L0_67", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_67__r0.py", "speedup_compile": 0.020906439812846185}
+{"task": "L0_67_Std_dim2_v2", "tid": "L0_67", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_67__r1.py", "speedup_compile": 0.0205181444785869}
+{"task": "L0_81_Range_dim0_v1", "tid": "L0_81", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_81__r0.py", "speedup_compile": 0.007128764788466427}
+{"task": "L0_81_Range_dim0_v1", "tid": "L0_81", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_81__r1.py", "speedup_compile": 0.005994105148392297}
+{"task": "L2_66_Matmul_Dropout_Softmax", "tid": "L2_66", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_66__r0.py", "speedup_compile": 0.4961044665696907}
+{"task": "L2_66_Matmul_Dropout_Softmax", "tid": "L2_66", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_66__r1.py", "speedup_compile": 0.3769384679327678}
+{"task": "L2_61_ConvTranspose3d_ReLU_GroupNorm", "tid": "L2_61", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_61__r0.py", "speedup_compile": 0.8680583736920514}
+{"task": "L2_61_ConvTranspose3d_ReLU_GroupNorm", "tid": "L2_61", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L2_61__r1.py", "speedup_compile": 0.4933314649685933}
+{"task": "L0_80_Range_dim1_v0", "tid": "L0_80", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_80__r0.py", "speedup_compile": 0.025245566521365614}
+{"task": "L0_80_Range_dim1_v0", "tid": "L0_80", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_80__r1.py", "speedup_compile": 0.025297884926342}
+{"task": "L0_139_LastDimRange_v2", "tid": "L0_139", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_139__r0.py", "speedup_compile": 0.7242582713543643}
+{"task": "L0_139_LastDimRange_v2", "tid": "L0_139", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_139__r1.py", "speedup_compile": 0.744680862043093}
+{"task": "L0_110_LogCoshLoss_v1", "tid": "L0_110", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_110__r0.py", "speedup_compile": 0.7321839394222829}
+{"task": "L0_110_LogCoshLoss_v1", "tid": "L0_110", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_110__r1.py", "speedup_compile": 0.7537572371804694}
+{"task": "L0_102_BCEWithLogits_v1", "tid": "L0_102", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_102__r0.py", "speedup_compile": 0.6841553307804621}
+{"task": "L0_102_BCEWithLogits_v1", "tid": "L0_102", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/sdpo1_search/L0_102__r1.py", "speedup_compile": 0.690601878281941}

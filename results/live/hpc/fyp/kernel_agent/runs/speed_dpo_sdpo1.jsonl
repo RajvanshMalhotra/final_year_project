@@ -1,0 +1,2 @@
+{"step": "search", "samples": 482, "correct_share": 0.527, "timed_correct": 254, "median_speedup_compile": 0.687, "mean_speedup_compile": 0.636, "faster_than_compile": 36, "tasks": 96, "tasks_with_correct": 49, "minutes": 86.8}
+{"step": "pairs", "pairs": 158, "tasks": 25, "min_gap": 1.25, "median_gap": 1.774}

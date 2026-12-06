@@ -1,0 +1,2 @@
+== TF32 conv test: L1 problems 50-87, same settings as agent_principles + --numerics Sun Dec  6 17:46:13 UTC 2026
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 14024.90it/s]
