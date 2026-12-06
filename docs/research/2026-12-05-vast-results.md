@@ -86,3 +86,8 @@ push (A0.5, A1.5) hurt. The only robust effects are on the stage score. Ideas 2/
 correct rate 0.34 / 0.50 / 0.41 / 0.67 / 0.30 / 0.30 (each step draws different tasks, so not a trend);
 median speedup vs torch.compile of the correct ones 0.97 / 0.83 / 0.98 / 0.05 / 0.05 / 1.00;
 out-of-memory samples 8 / 12 / 17 / 8 / 13 / 5 of 64 (masked out of the advantage, but a waste of samples).
+Reasoning check (84 logged best/worst replies of round 1): the "Plan" text talks about tiling and fusion
+("fuse" in 29/84) but almost never about speed (bandwidth/coalescing/warps/bytes/"fast" in 1/84). Correct kernels
+near 1.0x torch.compile were checked by hand: real Triton launches (no fallback to torch), on single elementwise ops
+where torch.compile is already at memory bandwidth, so the speed term (0.5*log2 speedup ~ +0.01) barely separates
+samples. Speed bias after one round: NOT visible. The reward is still driven by correctness.
