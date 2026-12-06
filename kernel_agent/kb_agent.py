@@ -136,6 +136,8 @@ def main():
     ap.add_argument("--refine", type=int, default=4)
     ap.add_argument("--problems", default="1-100")
     ap.add_argument("--level", type=int, default=1)
+    ap.add_argument("--only-correct", action="store_true",
+                    help="refine only problems that already have a correct kernel (search where wins are possible)")
     ap.add_argument("--no-official", action="store_true", help="smoke test: skip the official evaluation")
     a = ap.parse_args()
     if a.eval_one or a.io_bytes:
@@ -216,13 +218,13 @@ def main():
     if a.resume_from:                                   # same stage 1 as the earlier run, so only the prompt differs
         src = KB / "runs" / a.resume_from
         for r in map(json.loads, (src / "agent_log.jsonl").read_text().splitlines()):
-            if r["stage"] != "sample" or r["pid"] not in probs:
+            if r["stage"] not in ("sample", "refine") or r["pid"] not in probs:
                 continue
-            code = (src / "tries" / f"{r['pid']}_sample_{r['try']}.py").read_text()
+            code = (src / "tries" / f"{r['pid']}_{r['stage']}_{r['try']}.py").read_text()
             with log.open("a") as fh:
                 fh.write(json.dumps({**r, "reused_from": a.resume_from}) + "\n")
             if r.get("correct") and r.get("ms") and (r["pid"] not in best or r["ms"] < best[r["pid"]]["ms"]):
-                best[r["pid"]] = {"ms": r["ms"], "code": code, "stage": "sample"}
+                best[r["pid"]] = {"ms": r["ms"], "code": code, "stage": "reused_" + r["stage"]}
             elif not r.get("correct") and code.strip():
                 last_bad[r["pid"]] = (code, r.get("err", ""))
     else:
@@ -231,7 +233,7 @@ def main():
             try_all("sample", pid, codes)
     print(f"stage 1: {len(best)}/{len(probs)} problems with a correct kernel, {time.time() - t0:.0f}s", flush=True)
     if a.refine:
-        todo = list(probs)
+        todo = [p for p in probs if p in best] if a.only_correct else list(probs)
         msgs = []
         for pid in todo:
             b = base.get(pid, {})
@@ -267,6 +269,7 @@ def main():
     summary = {"problems": len(probs), "correct_by_agent": len(best), "n": a.n, "refine": a.refine,
                "prompt": a.prompt, "system": a.system, "system_stage": a.system_stage, "resume_from": a.resume_from,
                "improved_by_refine": sum(1 for b in best.values() if b["stage"] == "refine"),
+               "only_correct": a.only_correct,
                "seconds": round(time.time() - t0)}
     (out / "agent_summary.json").write_text(json.dumps(summary, indent=1))
     print("AGENT", json.dumps(summary), flush=True)
