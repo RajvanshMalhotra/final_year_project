@@ -1181,3 +1181,4 @@ OFFICIAL {"problems": 25, "fast_0": 0.04, "fast_1_eager": 0.0, "fast_1.5_eager":
 L2F_CHUNK_DONE 1-25 Sun Dec 6 20:05:29 UTC 2026
 == L2 epilogue-fusion agent problems 26-50 Sun Dec  6 20:05:29 UTC 2026
 Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13283.01it/s]
+L2F_DONE (stopped after chunk 1-25: model ignored the fusion rule in 70/75 tries) Sun Dec  6 20:08:46 UTC 2026

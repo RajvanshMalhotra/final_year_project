@@ -1,0 +1,30 @@
+== RSI expert iteration: pool = synthetic + 240 L2-style (no KernelBench); candidates full / pruned 20% / +GLM teacher; gate; official L1 Sun Dec  6 20:08:47 UTC 2026
+/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py:1794: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
+  return forward_call(*args, **kwargs)
+task:22: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:22: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+probe:5: FutureWarning: `nn.Container` is deprecated. All of its functionality is now implemented in `nn.Module`. Subclass that instead.
+task:17: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:17: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+task:21: FutureWarning: `nn.init.constant` is now deprecated in favor of `nn.init.constant_`.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13683.94it/s]
+evaluated expit_expit2_r0_sel
+{"model": "expit_expit2_r0_sel", "pass@1": 0.675, "pass@4": 0.8, "tasks_solved": 16, "tasks": 20, "stage_score": 3.575, "infra_failures_left_out": 0}
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13009.11it/s]
+[W1206 20:22:34.400852286 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 121634816 bytes (free: 109510656, total: 85009367040).
+[W1206 20:23:02.965731199 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 10944512, total: 85009367040).
+  generated 8/48 prompts
+[W1206 20:24:04.056198670 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 169869312 bytes (free: 23527424, total: 85009367040).
+[W1206 20:24:23.275729083 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 188743680 bytes (free: 99024896, total: 85009367040).
+[W1206 20:24:38.150289776 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 203423744 bytes (free: 67567616, total: 85009367040).
+  generated 16/48 prompts
+  generated 24/48 prompts
