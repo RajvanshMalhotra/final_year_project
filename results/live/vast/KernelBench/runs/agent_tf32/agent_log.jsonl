@@ -6,3 +6,59 @@
 {"pid": 51, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "at 8:4:\ndef _argmax_kernel(x_ptr, out_ptr, D, BLOCK: tl.constexpr):\n    row = tl.program_id(0)\n    base = row * D\n\n    best_val = float(\"-inf\")\n    best_idx = 0\n\n    for d in range(0, D, BLOCK):\n  ..."}
 {"pid": 52, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.64, "err": ""}
 {"pid": 52, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "can only concatenate tuple (not \"list\") to tuple"}
+{"pid": 52, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.62, "err": ""}
+{"pid": 53, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.66, "err": ""}
+{"pid": 53, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 3.64, "err": ""}
+{"pid": 53, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.64, "err": ""}
+{"pid": 54, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000523', '0.000544'])"}
+{"pid": 54, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000523', '0.000544'])"}
+{"pid": 54, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000523', '0.000544'])"}
+{"pid": 55, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000565', '0.000559'])"}
+{"pid": 55, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "ModelNew.forward() missing 1 required positional argument: 'b'"}
+{"pid": 55, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000565', '0.000559'])"}
+{"pid": 56, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000494', '0.000538'])"}
+{"pid": 56, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000494', '0.000538'])"}
+{"pid": 56, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000494', '0.000538'])"}
+{"pid": 57, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 57, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmp1iznfox4.py, line 1)"}
+{"pid": 57, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000558', '0.000564'])"}
+{"pid": 58, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 58, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 16, 18, 36, 70]), got torch.Size([16, 32, 18, 36, 70])"}
+{"pid": 58, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.940645', '1.853734'])"}
+{"pid": 59, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000567', '0.000574'])"}
+{"pid": 59, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000567', '0.000574'])"}
+{"pid": 59, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.363169', '1.237609'])"}
+{"pid": 60, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000505', '0.000523'])"}
+{"pid": 60, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000505', '0.000523'])"}
+{"pid": 60, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000505', '0.000523'])"}
+{"pid": 61, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000469', '0.000475'])"}
+{"pid": 61, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.408558', '1.395352'])"}
+{"pid": 61, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000469', '0.000475'])"}
+{"pid": 62, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000514', '0.000503'])"}
+{"pid": 62, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000514', '0.000503'])"}
+{"pid": 62, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000514', '0.000503'])"}
+{"pid": 63, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000548', '0.000566'])"}
+{"pid": 63, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000548', '0.000566'])"}
+{"pid": 63, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000548', '0.000566'])"}
+{"pid": 64, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])"}
+{"pid": 64, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])"}
+{"pid": 64, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])"}
+{"pid": 65, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000571', '0.000552'])"}
+{"pid": 65, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000571', '0.000552'])"}
+{"pid": 65, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000571', '0.000552'])"}
+{"pid": 66, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000513', '0.000535'])"}
+{"pid": 66, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000513', '0.000535'])"}
+{"pid": 66, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000513', '0.000535'])"}
+{"pid": 67, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000535', '0.000538'])"}
+{"pid": 67, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000535', '0.000538'])"}
+{"pid": 67, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000535', '0.000538'])"}
+{"pid": 68, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 68, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "duplicate argument 'kW' in function definition (tmplv75xkl1.py, line 13)"}
+{"pid": 68, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 66, 68, 68]), got torch.Size([16, 32, 66, 68, 68])"}
+{"pid": 69, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 130, 260]), got torch.Size([64, 64, 130, 260])"}
+{"pid": 69, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 130, 260]), got torch.Size([64, 64, 130, 260])"}
+{"pid": 69, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 130, 260]), got torch.Size([64, 64, 130, 260])"}
+{"pid": 70, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000752', '0.000722'])"}
+{"pid": 70, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmpgp_2qm1s.py, line 1)"}
+{"pid": 70, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([8, 24, 98, 98, 98]), got torch.Size([8, 48, 98, 98, 98])"}
+{"pid": 71, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000500', '0.000480'])"}
