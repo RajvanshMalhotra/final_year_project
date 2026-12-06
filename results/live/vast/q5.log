@@ -2470,3 +2470,6 @@ L1TEST_DONE fusesft Sun Dec  6 22:23:06 UTC 2026
   warnings.warn(
 Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2095.66it/s]
 Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2701.19it/s]
+{'step': 0, 'mean_reward': 0.6417, 'median_speedup_compile_of_correct': 0.986, 'correct_rate': 0.6406, 'infra_oom': 0, 'groups_used': 8, 'stages': {'wrong_output': 18, 'correct': 41, 'compile_error': 2, 'runtime_error': 3}, 'loss': -0.0005640613606307382, 'seconds': 451.0, 'gen_s': 52, 'check_s': 378, 'train_s': 21}
+WARNING:kernels._internals._versions:You are using version 1 of 'kernels-community/activation', but version 2 is available.
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2207.03it/s]
