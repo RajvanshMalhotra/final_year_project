@@ -1,0 +1,191 @@
+"""Expert-iteration RSI (6 Dec): search improves the policy, training distils the search, repeat (AlphaZero / ReST /
+STaR principle), with the user's update-pruning idea (16) tested inside every round.
+
+Round r, starting from the last ACCEPTED model M_r (no teacher anywhere):
+  1. search   on TRAINING tasks only (grpo.task_pool: synthetic minus validation ops and near-copies of level-1
+              problems, + level 2): k samples per task (correctness checked in parallel), every correct kernel timed
+              against torch.compile, then `refine` make-it-faster tries per task that has a correct kernel (the
+              prompt gives its measured speed and the hardware principles of expert_prompt.PRINCIPLES).
+  2. distil   SFT (LoRA, 1 epoch) on the FASTEST correct kernel of every task, full reply as the target
+              (the search's argmax, so the policy moves toward what search finds: correct AND fast).
+  3. prune    two candidates from the same training: full update (base + delta) and pruned update (only the 20%
+              largest-magnitude entries of each tensor's delta kept, TIES-style trim): does dropping the small,
+              probably-noise part of the update help self-improvement?
+  4. gate     both candidates scored on the 20 selection tasks (k samples each); the better one is accepted only if
+              it is at least as good as M_r (else roll back). Both scores are logged every round.
+  5. test     accepted model: official KernelBench level 1 (rsi_loop.official: greedy one-shot, KernelBench's own
+              eval), reported for all 100 and the 80 held-out problems.
+
+  python -m kernel_agent.expit --init kernel_agent/runs/rsi/grpo2_r2_a1.0 --name expit1 --rounds 2
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import shutil
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import torch
+
+from kernel_agent import distill, grpo, prompts, rsi_loop
+from kernel_agent.expert_prompt import PRINCIPLES
+from kernel_agent.loop import ROOT, RUNS, run_checker
+
+WORK = RUNS / "rsi"
+FASTER = ("Your kernel above is CORRECT. Measured on the H100 it runs at {sp:.2f}x the speed of torch.compile "
+          "(above 1.0 means faster). Write a FASTER version that stays correct. Hardware principles:\n\n"
+          + PRINCIPLES)
+
+
+def _gen(model, tok, msgs_list, k, seed, max_new=3072, batch=8):
+    out = []
+    for i in range(0, len(msgs_list), batch):
+        txt = [tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True) for m in msgs_list[i:i + batch]]
+        enc = tok(txt, return_tensors="pt", padding=True, add_special_tokens=False).to("cuda")
+        torch.manual_seed(seed * 100000 + i)
+        with torch.no_grad():
+            g = model.generate(**enc, max_new_tokens=max_new, do_sample=True, temperature=0.7, top_p=0.95,
+                               num_return_sequences=k, pad_token_id=tok.pad_token_id or tok.eos_token_id)
+        texts = tok.batch_decode(g[:, enc.input_ids.shape[1]:], skip_special_tokens=False)
+        out += [x.split(tok.eos_token)[0].replace(tok.pad_token or "\0", "") for x in texts]
+        print(f"  generated {min(i + batch, len(msgs_list))}/{len(msgs_list)} prompts", flush=True)
+    return out
+
+
+def _check_all(jobs, out_dir, cache):
+    """jobs: (task, tag, text). Correctness in parallel; correct kernels then timed one at a time."""
+    def one(job):
+        t, tag, text = job
+        code = prompts.extract_code(text)
+        if code is None:
+            return dict(task=t.name, tid=t.tid, tag=tag, correct=False, stage="no_code")
+        p = out_dir / f"{t.tid}__{tag}.py"
+        p.write_text(code)
+        res = run_checker(t.tid, p, cache, timing=False)
+        row = dict(task=t.name, tid=t.tid, tag=tag, correct=bool(res.get("correct")), stage=res.get("stage"),
+                   code_file=str(p.relative_to(ROOT)), response=text)
+        if row["correct"]:
+            row["speedup_compile"] = run_checker(t.tid, p, cache, timing=True).get("speedup_compile")
+        return row
+    with ThreadPoolExecutor(8) as ex:
+        return list(ex.map(one, jobs))
+
+
+def search(model, tok, tasks, k, refine, out_dir, seed):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cache = RUNS / "baseline_cache_unshared.json"
+    texts = _gen(model, tok, [distill._messages(t.name) for t in tasks], k, seed)
+    rows = _check_all([(tasks[j // k], f"s{j % k}", x) for j, x in enumerate(texts)], out_dir, cache)
+    best = {}
+    for r in rows:
+        if r["correct"] and (r["task"] not in best or (r.get("speedup_compile") or 0) > (best[r["task"]].get("speedup_compile") or 0)):
+            best[r["task"]] = r
+    if refine and best:
+        todo = [t for t in tasks if t.name in best]
+        msgs = [distill._messages(t.name) + [{"role": "assistant", "content": best[t.name]["response"]},
+                                             {"role": "user", "content": FASTER.format(sp=best[t.name].get("speedup_compile") or 0)}]
+                for t in todo]
+        rtexts = _gen(model, tok, msgs, refine, seed + 7)
+        rrows = _check_all([(todo[j // refine], f"r{j % refine}", x) for j, x in enumerate(rtexts)], out_dir, cache)
+        for r in rrows:
+            if r["correct"] and (r.get("speedup_compile") or 0) > (best[r["task"]].get("speedup_compile") or 0):
+                best[r["task"]] = r
+        rows += rrows
+    return rows, best
+
+
+def push_pruned(base_dir, new_model, keep: float, out_dir):
+    """out = base + trim(delta): per tensor keep the `keep` share of delta entries with the largest magnitude."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    base = AutoModelForCausalLM.from_pretrained(base_dir, dtype=torch.float32)
+    new_sd = new_model.state_dict()
+    kept, total = 0, 0
+    with torch.no_grad():
+        for n, p in base.named_parameters():
+            d = new_sd[n].detach().float().cpu() - p
+            nz = int((d != 0).sum())
+            if nz:
+                m = max(1, int(keep * d.numel()))
+                thr = d.abs().flatten().kthvalue(d.numel() - m + 1).values if m < d.numel() else 0.0
+                d = torch.where(d.abs() >= thr, d, torch.zeros_like(d))
+            p.add_(d)
+            kept += int((d != 0).sum()); total += d.numel()
+    base.to(torch.bfloat16).save_pretrained(out_dir)
+    AutoTokenizer.from_pretrained(base_dir).save_pretrained(out_dir)
+    return round(kept / total, 4)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--init", required=True)
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--rounds", type=int, default=2)
+    ap.add_argument("--tasks", type=int, default=48, help="training tasks searched per round")
+    ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--refine", type=int, default=2)
+    ap.add_argument("--keep", type=float, default=0.2, help="pruned candidate: share of the update kept")
+    ap.add_argument("--sel-k", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args()
+    _, sel, _, _ = rsi_loop.task_sets(1, 0)
+    pool = grpo.task_pool()
+    log = RUNS / f"expit_{a.name}.jsonl"
+    done = [json.loads(l) for l in log.read_text().splitlines()] if log.exists() else []
+    cur = a.init
+    for row in done:
+        if row.get("accepted") and row.get("dir"):
+            cur = row["dir"]
+    if not done:                                        # round 0: the starting model's selection score
+        r0 = {"round": 0, "accepted": True, "dir": cur, "sel": rsi_loop.score(cur, f"expit_{a.name}_r0_sel", sel, a.sel_k)}
+        with log.open("a") as f:
+            f.write(json.dumps(r0) + "\n")
+        done = [r0]
+    for r in range(len(done), a.rounds + 1):
+        t0 = time.time()
+        tasks = random.Random(a.seed * 1000 + r).sample(pool, min(a.tasks, len(pool)))
+        model, tok = rsi_loop._load(cur)
+        rows, best = search(model, tok, tasks, a.k, a.refine, WORK / f"{a.name}_search_r{r}", a.seed + r)
+        del model; rsi_loop._free()
+        (WORK / f"{a.name}_search_r{r}.jsonl").write_text("\n".join(json.dumps({k: v for k, v in x.items() if k != "response"}) for x in rows) + "\n")
+        data = [{"task": b["task"], "code": (ROOT / b["code_file"]).read_text(), "response": b["response"]}
+                for b in best.values()]
+        dfile = WORK / f"{a.name}_data_r{r}.jsonl"
+        dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
+        sp = [b.get("speedup_compile") for b in best.values() if b.get("speedup_compile")]
+        new_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
+                                     epochs_override=1, data_file=str(dfile), save=False)
+        cand = {"full": {"dir": WORK / f"{a.name}_r{r}_full"}, "pruned": {"dir": WORK / f"{a.name}_r{r}_pruned"}}
+        cand["full"]["changed"] = rsi_loop.push(cur, new_model, 1.0, cand["full"]["dir"])
+        cand["pruned"]["changed"] = push_pruned(cur, new_model, a.keep, cand["pruned"]["dir"])
+        del new_model; rsi_loop._free()
+        for nm, c in cand.items():
+            c["sel"] = rsi_loop.score(c["dir"], f"expit_{a.name}_r{r}_{nm}_sel", sel, a.sel_k)
+        prev = next(x for x in reversed(done) if x.get("accepted"))
+        pick = max(cand, key=lambda nm: cand[nm]["sel"])
+        accepted = cand[pick]["sel"] >= prev["sel"]
+        row = {"round": r, "tasks": len(tasks), "samples": len(rows),
+               "correct_share": round(sum(x["correct"] for x in rows) / len(rows), 4),
+               "tasks_with_correct": len(best), "train_examples": len(data),
+               "best_speedup_median": sorted(sp)[len(sp) // 2] if sp else None,
+               "best_faster_than_compile": sum(x > 1 for x in sp),
+               "refine_wins": sum(1 for b in best.values() if b["tag"].startswith("r")),
+               "candidates": {nm: {"sel": c["sel"], "changed": c["changed"]} for nm, c in cand.items()},
+               "pick": pick, "accepted": accepted, "sel": cand[pick]["sel"] if accepted else prev["sel"]}
+        if accepted:
+            cur = str(cand[pick]["dir"])
+            row["dir"] = cur
+            row["kernelbench"] = rsi_loop.official(cur, f"expit_{a.name}_r{r}", sel)
+        for nm, c in cand.items():
+            if str(c["dir"]) != cur:
+                shutil.rmtree(c["dir"], ignore_errors=True)
+        row["minutes"] = round((time.time() - t0) / 60, 1)
+        with log.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+        done.append(row)
+        print("ROUND", json.dumps({k: v for k, v in row.items() if k != "kernelbench"}), flush=True)
+
+
+if __name__ == "__main__":
+    main()
