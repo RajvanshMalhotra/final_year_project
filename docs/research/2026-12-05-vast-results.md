@@ -73,3 +73,16 @@ results survive a Bonferroni correction. Power check: ~25 tasks needed with 4 se
 763 s per step (too slow: 6 steps per round planned). Correct 30/64, wrong output 22, runtime error 12; median
 speedup vs torch.compile of the correct ones 0.46x. Replies start "<think></think> Plan: ..." and reason about
 layout/fusion. Run grpo1 started 23:31 UTC: 5 rounds x 6 GRPO steps, alpha 1.0, then the speed-plan prompt test.
+
+## HPC pg6, 3 seeds x 20 tasks (6 Dec 06:40 IST; seed 3 crashed on the full shared disk, relaunched)
+Mistake found: the first analyze call used the default seeds 0,1, so the "4-seed" log line was the 2-seed result.
+Re-run with --seeds 0,1,2. Pass@1: base 0.0; G0 12.7; V 12.9; K- 12.9; S 10.4; A0.5 10.0; A1.5 9.8 (stage 1.56).
+V vs G0 +0.2 (p 1.0), stage -0.09 (p 0.016); V vs K- -0.0 (p 1.0), stage +0.09 (p 0.001); S vs V -2.5 (p 0.029);
+A0.5 vs V -2.9 (p 0.061); A1.5 vs V -3.1 (p 0.061), stage -0.86 (p<0.001).
+Reading: verifying fixes (V) does not beat keeping all fixes (G0) on pass rate; re-weighting (S) and alpha
+push (A0.5, A1.5) hurt. The only robust effects are on the stage score. Ideas 2/3/4/7/8 are NEGATIVE or NULL at 0.5B.
+
+## grpo2 round 1 GRPO steps (1.7B, 8 tasks x 8 samples per step, speed reward), 6 steps in 50.6 min
+correct rate 0.34 / 0.50 / 0.41 / 0.67 / 0.30 / 0.30 (each step draws different tasks, so not a trend);
+median speedup vs torch.compile of the correct ones 0.97 / 0.83 / 0.98 / 0.05 / 0.05 / 1.00;
+out-of-memory samples 8 / 12 / 17 / 8 / 13 / 5 of 64 (masked out of the advantage, but a waste of samples).
