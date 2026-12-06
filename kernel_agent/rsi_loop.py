@@ -124,6 +124,13 @@ def own_data(rows: list[dict], per_task: int = 2, max_solve: float = 1.0) -> lis
     return data
 
 
+def _free():
+    """Release the trained model before scoring: the checker's child processes need the GPU memory."""
+    import gc
+    gc.collect(); torch.cuda.empty_cache()
+    print(f"GPU memory held by the loop after freeing: {torch.cuda.memory_allocated() / 2**30:.1f} GB", flush=True)
+
+
 def push(base_dir, new_model, alpha: float, out_dir):
     """out = base + alpha * (new - base), computed in fp32, saved in bf16."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -250,12 +257,10 @@ def main():
             new_model, info = grpo.train_grpo(model, tok, seed=a.seed + r, phase="speed", name=f"rsi_{a.name}_grpo_r{r}")
             steps = [json.loads(l) for l in (RUNS / f"rsi_{a.name}_grpo_r{r}_steps.jsonl").read_text().splitlines()]
             solved, data = sum(s_["correct_rate"] for s_ in steps) / len(steps), []
-            cand = {}
-            for al in alphas:
-                d = WORK / f"{a.name}_r{r}_a{al}"
-                frac = push(cur, new_model, al, d)
-                cand[al] = {"dir": d, "changed": frac, "sel": score(d, f"rsi_{a.name}_r{r}_a{al}_sel", sel, a.k)}
-            del new_model, model; torch.cuda.empty_cache()
+            cand = {al: {"dir": WORK / f"{a.name}_r{r}_a{al}"} for al in alphas}
+            for al, c in cand.items():
+                c["changed"] = push(cur, new_model, al, c["dir"])
+            del new_model, model, info; _free()            # the scoring below needs the GPU (6 Dec: 12 of 80 OOM)
         else:
             rows = sample(model, tok, train_set, a.k, WORK / f"{a.name}_samples_r{r}", a.seed + r)
             del model; torch.cuda.empty_cache()
@@ -271,12 +276,12 @@ def main():
             dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
             new_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
                                          epochs_override=1, data_file=str(dfile), save=False)
-            cand = {}
-            for al in alphas:
-                d = WORK / f"{a.name}_r{r}_a{al}"
-                frac = push(cur, new_model, al, d)
-                cand[al] = {"dir": d, "changed": frac, "sel": score(d, f"rsi_{a.name}_r{r}_a{al}_sel", sel, a.k)}
-            del new_model; torch.cuda.empty_cache()
+            cand = {al: {"dir": WORK / f"{a.name}_r{r}_a{al}"} for al in alphas}
+            for al, c in cand.items():
+                c["changed"] = push(cur, new_model, al, c["dir"])
+            del new_model; _free()
+        for al, c in cand.items():
+            c["sel"] = score(c["dir"], f"rsi_{a.name}_r{r}_a{al}_sel", sel, a.k)
         prev = json.loads(log.read_text().splitlines()[-1])
         best = max(cand, key=lambda al: cand[al]["sel"])
         accepted = cand[best]["sel"] >= prev["sel"] if prev.get("accepted") else True

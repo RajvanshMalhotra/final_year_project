@@ -92,3 +92,12 @@ near 1.0x torch.compile were checked by hand: real Triton launches (no fallback 
 where torch.compile is already at memory bandwidth, so the speed term (0.5*log2 speedup ~ +0.01) barely separates
 samples. Speed bias after one round: NOT visible. The reward is still driven by correctness.
 Seed 3 abandoned: the shared HPC /home is full again (20 KB free at 07:10 IST, filled by other users). pg6 is final at 3 seeds.
+
+## grpo2 round 1 REJECTED, then found INVALID (my mistake), rerun (6 Dec 01:59 UTC)
+Gate: selection 66.25% (round 0) -> 52.5%, so rejected. Diagnosis of the 80 selection samples: 12 failures were
+"CUDA error: out of memory" while copying inputs to the GPU (even re-checked alone), because the loop process still
+held the GRPO-trained model and its caches (69 GB) during scoring. They hit tasks round 0 solved 4/4 (ReLU, Softmax,
+RMSNorm, MinGPTNewGelu), so the drop is mostly ours, not GRPO's. Fix: rsi_loop frees the trained model before scoring
+(`_free`). The round-1 row and logs were moved to runs/invalid_grpo2_r1_oom/ and round 1 restarted.
+Budget: rounds cut to 3 (from 5) and the agent to 2 sampled + 2 refine tries per problem, so both finish before
+the credit runs out (about 14:00 UTC).
