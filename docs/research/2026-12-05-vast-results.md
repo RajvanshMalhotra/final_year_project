@@ -212,3 +212,13 @@ The model kept the heavy op as a PyTorch call in only 5 of 75 tries; 70 rewrote 
 numbers, 27 crashes, 2 correct). Second time today that a system-prompt rule is ignored by this RL-trained 1.7B model
 (TF32: 14% use). Conclusion: instructions do not change its behaviour; it has to be TRAINED. Remaining L2 chunks
 stopped to save credit; the RSI loop (expit2) started right after.
+
+## 6 Dec 20:21 UTC: speed-DPO (HPC, shared H100), RESULT: no significant gain
+
+Start model grpo10 (public round 0). Search on 96 training tasks (synthetic + L2-style, no KernelBench): 488 samples,
+50.4% correct, 52 tasks with a correct kernel. Pairs: 172 (33 tasks), both correct, chosen >= 1.25x faster (median
+gap 1.96x). DPO (LoRA r16, beta 0.1, +NLL, 1 epoch): reward accuracy 0.60.
+Held-out 40 training-style tasks, 4 samples each, same seed, before -> after:
+correct share 42.5% -> 37.5%; tasks with any correct 26 -> 22; faster than compile 4 -> 2 samples;
+paired best speed on the 21 tasks correct in both: geo-mean 1.07x, 8 faster / 4 slower, sign test p = 0.39.
+Verdict: not significant for speed, slightly worse for correctness. Timings on a shared GPU (noisy), n = 40 tasks.
