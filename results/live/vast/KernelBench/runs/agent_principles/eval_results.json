@@ -1084,5 +1084,870 @@
             "runtime": -1.0,
             "runtime_stats": {}
         }
+    ],
+    "51": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 3.61,
+            "runtime_stats": {
+                "mean": 3.61,
+                "std": 0.0401,
+                "min": 3.52,
+                "max": 3.71,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "52": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 20.1,
+            "runtime_stats": {
+                "mean": 20.1,
+                "std": 0.00738,
+                "min": 20.1,
+                "max": 20.1,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "53": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 3.3,
+            "runtime_stats": {
+                "mean": 3.3,
+                "std": 0.0117,
+                "min": 3.28,
+                "max": 3.34,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "54": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000523",
+                    "0.000544",
+                    "0.000532",
+                    "0.000514",
+                    "0.000524"
+                ],
+                "avg_difference": [
+                    "0.000077",
+                    "0.000077",
+                    "0.000076",
+                    "0.000077",
+                    "0.000077"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "55": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000565",
+                    "0.000559",
+                    "0.000561",
+                    "0.000547",
+                    "0.000592"
+                ],
+                "avg_difference": [
+                    "0.000075",
+                    "0.000075",
+                    "0.000075",
+                    "0.000075",
+                    "0.000075"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "56": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000494",
+                    "0.000538",
+                    "0.000510",
+                    "0.000501",
+                    "0.000507"
+                ],
+                "avg_difference": [
+                    "0.000075",
+                    "0.000075",
+                    "0.000075",
+                    "0.000075",
+                    "0.000075"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "57": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000558",
+                    "0.000564",
+                    "0.000544",
+                    "0.000532",
+                    "0.000548"
+                ],
+                "avg_difference": [
+                    "0.000077",
+                    "0.000077",
+                    "0.000077",
+                    "0.000077",
+                    "0.000077"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "58": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "1.974469",
+                    "1.801019",
+                    "1.924597",
+                    "1.854505",
+                    "1.795357"
+                ],
+                "avg_difference": [
+                    "0.258026",
+                    "0.258044",
+                    "0.257946",
+                    "0.258029",
+                    "0.258048"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "59": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000567",
+                    "0.000574",
+                    "0.000561",
+                    "0.000563",
+                    "0.000549"
+                ],
+                "avg_difference": [
+                    "0.000071",
+                    "0.000071",
+                    "0.000071",
+                    "0.000071",
+                    "0.000071"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "60": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000505",
+                    "0.000523",
+                    "0.000526",
+                    "0.000502",
+                    "0.000535"
+                ],
+                "avg_difference": [
+                    "0.000073",
+                    "0.000073",
+                    "0.000073",
+                    "0.000073",
+                    "0.000073"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "61": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "1.408558",
+                    "1.395352",
+                    "1.535928",
+                    "1.463615",
+                    "1.523506"
+                ],
+                "avg_difference": [
+                    "0.192549",
+                    "0.192540",
+                    "0.192550",
+                    "0.192527",
+                    "0.192571"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "62": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000514",
+                    "0.000503",
+                    "0.000524",
+                    "0.000509",
+                    "0.000498"
+                ],
+                "avg_difference": [
+                    "0.000073",
+                    "0.000073",
+                    "0.000073",
+                    "0.000073",
+                    "0.000073"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "63": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000548",
+                    "0.000566",
+                    "0.000545",
+                    "0.000529",
+                    "0.000547"
+                ],
+                "avg_difference": [
+                    "0.000073",
+                    "0.000073",
+                    "0.000073",
+                    "0.000073",
+                    "0.000073"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "64": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "65": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000571",
+                    "0.000552",
+                    "0.000556",
+                    "0.000578",
+                    "0.000560"
+                ],
+                "avg_difference": [
+                    "0.000072",
+                    "0.000072",
+                    "0.000072",
+                    "0.000072",
+                    "0.000072"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "66": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000513",
+                    "0.000535",
+                    "0.000517",
+                    "0.000503",
+                    "0.000489"
+                ],
+                "avg_difference": [
+                    "0.000073",
+                    "0.000073",
+                    "0.000073",
+                    "0.000073",
+                    "0.000073"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "67": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.700439",
+                    "1.316294",
+                    "0.962131",
+                    "1.332832",
+                    "1.146096"
+                ],
+                "avg_difference": [
+                    "0.256520",
+                    "0.813416",
+                    "0.426868",
+                    "0.845217",
+                    "0.778653"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "68": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([16, 64, 66, 68, 68]), got torch.Size([16, 32, 62, 60, 60])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "69": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([64, 128, 130, 260]), got torch.Size([64, 64, 130, 260])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "70": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "Triton Error [CUDA]: invalid argument",
+                "runtime_error_name": "builtins.RuntimeError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp_alv5742.py\", line 104, in forward\n    return _triton_conv_transpose3d(x, self.conv_transpose3d.weight, self.conv_transpose3d.bias)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp_alv5742.py\", line 80, in _triton_conv_transpose3d\n    _conv_transpose3d_kernel[grid](\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 779, in run\n    kernel.run(grid_0, grid_1, grid_2, stream, kernel.function, kernel.packed_metadata, launch_metadata,\n  File \"/venv/main/lib/python3.12/site-packages/triton/backends/nvidia/driver.py\", line 331, in __call__\n    self.launch(gridX, gridY, gridZ, stream, function, self.launch_cooperative_grid, self.launch_pdl,\nRuntimeError: Triton Error [CUDA]: invalid argument\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "71": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000500",
+                    "0.000480",
+                    "0.000499",
+                    "0.000484",
+                    "0.000487"
+                ],
+                "avg_difference": [
+                    "0.000069",
+                    "0.000069",
+                    "0.000069",
+                    "0.000069",
+                    "0.000069"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "72": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "Triton Error [CUDA]: invalid argument",
+                "runtime_error_name": "builtins.RuntimeError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpco2_rwjh.py\", line 99, in forward\n    conv_transpose3d_kernel[grid](\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 779, in run\n    kernel.run(grid_0, grid_1, grid_2, stream, kernel.function, kernel.packed_metadata, launch_metadata,\n  File \"/venv/main/lib/python3.12/site-packages/triton/backends/nvidia/driver.py\", line 331, in __call__\n    self.launch(gridX, gridY, gridZ, stream, function, self.launch_cooperative_grid, self.launch_pdl,\nRuntimeError: Triton Error [CUDA]: invalid argument\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "73": [
+        {
+            "sample_id": 0,
+            "compiled": false,
+            "correctness": false,
+            "metadata": {
+                "cuda_error": "CUDA Error: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2\n\n",
+                "cuda_error_name": "torch.AcceleratorError",
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "74": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([32, 64, 131084]), got torch.Size([32, 64, 131060])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "75": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([16, 64, 257, 766]), got torch.Size([16, 32, 257, 766])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "76": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([64, 128, 174758]), got torch.Size([64, 128, 174760])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "77": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.979429",
+                    "0.971175",
+                    "0.958136",
+                    "1.041464",
+                    "0.957630"
+                ],
+                "avg_difference": [
+                    "0.023699",
+                    "0.023697",
+                    "0.023696",
+                    "0.023691",
+                    "0.023687"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "78": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000477",
+                    "0.000520",
+                    "0.000484",
+                    "0.000525",
+                    "0.000496"
+                ],
+                "avg_difference": [
+                    "0.000071",
+                    "0.000071",
+                    "0.000071",
+                    "0.000071",
+                    "0.000071"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "79": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([16, 64, 262145]), got torch.Size([16, 64, 65535])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "80": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000520",
+                    "0.000486",
+                    "0.000509",
+                    "0.000528",
+                    "0.000573"
+                ],
+                "avg_difference": [
+                    "0.000072",
+                    "0.000072",
+                    "0.000072",
+                    "0.000072",
+                    "0.000072"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "81": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "0.000136",
+                    "0.000132",
+                    "0.000133",
+                    "0.000132",
+                    "0.000145"
+                ],
+                "avg_difference": [
+                    "0.000006",
+                    "0.000006",
+                    "0.000006",
+                    "0.000006",
+                    "0.000006"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "82": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 1.45,
+            "runtime_stats": {
+                "mean": 1.45,
+                "std": 0.0475,
+                "min": 1.44,
+                "max": 1.92,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "83": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "3.117942",
+                    "2.995843",
+                    "3.004308",
+                    "3.079060",
+                    "3.018018"
+                ],
+                "avg_difference": [
+                    "0.344884",
+                    "0.334480",
+                    "0.334415",
+                    "0.334440",
+                    "0.334393"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "84": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "22.682970",
+                    "1019732416.000000",
+                    "7048005362384896.000000",
+                    "16419805611719191953408.000000",
+                    "34593669697245930229881372672.000000"
+                ],
+                "avg_difference": [
+                    "10.817364",
+                    "22422976.000000",
+                    "46476487032832.000000",
+                    "96322619394293235712.000000",
+                    "199639703270280885268643840.000000"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "85": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "13.254599",
+                    "20320586.000000",
+                    "13419783651328.000000",
+                    "6528544903478116352.000000",
+                    "3307808754227476481179648.000000"
+                ],
+                "avg_difference": [
+                    "0.287972",
+                    "145137.953125",
+                    "73131048960.000000",
+                    "36862802358435840.000000",
+                    "18586395068654776483840.000000"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "86": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "at 28:19:\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for kh in range(KH):\n        for kw in range(KW):\n            ih = oh * STRIDE - PAD + kh * DIL\n            iw = ow * STRIDE - PAD + kw...",
+                "runtime_error_name": "triton.compiler.errors.CompilationError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmptu811jgr.py\", line 90, in forward\n    _depthwise_conv2d_kernel[grid](\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 757, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 902, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 307, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 28:19:\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for kh in range(KH):\n        for kw in range(KW):\n            ih = oh * STRIDE - PAD + kh * DIL\n            iw = ow * STRIDE - PAD + kw * DIL\n            valid = mask & (ih >= 0) & (ih < H_in) & (iw >= 0) & (iw < W_in)\n            x_val = tl.load(x_ptr + (b * C * H_in * W_in + c * H_in * W_in + ih * W_in + iw),\n                         mask=valid, other=0.0)\n            w_val = tl.load(w_ptr + c * KH * KW + kh * KW + kw)\n            acc += x_val * w_val\n    bias = tl.load(b_ptr + c)\n                   ^\nAttributeError(\"'NoneType' object has no attribute 'type'\")\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
     ]
 }
