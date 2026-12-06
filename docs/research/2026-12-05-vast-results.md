@@ -268,3 +268,14 @@ state before writing predicts task solved 78% vs 65% (layer 14, 40 tasks, about 
 Gate 2 (steer "failed -> correct" at layer 14, 160 kernels per setting): alpha 0: 41.9% correct, 22 tasks;
 alpha 1: 44.4%, 24 tasks, crashes 24 -> 19; alpha 2: 36.3%, 21 tasks. Inverted U: a gentle push may help a little
 (+2.5 points, within noise of about +-4), a strong push hurts. Not a proven gain at this sample size.
+
+## 6 Dec 23:45 UTC, pre-registered: v3 (more examples + stronger training), pick rule fixed in advance
+
+v2 (LoRA r16 + replay): official L2 1-25 6/25 (v1 16/25, r2 1/25); L1 result pending.
+v3 data: best checked solution per L2-style training task (sft_rows_v3.jsonl, 240 tasks: 173 full fusion of
+norms / reductions / pools, all 173 correct, median 0.98x compile on the shared HPC GPU, 82 faster than compile; 67
+elementwise fusion), 50/50 split BY TASK (half A for SFT, half B kept unseen for GRPO), + replay (own correct
+synthetic single-op replies).
+  v3a: full fine-tuning, 2 epochs.   v3b: LoRA r64 (alpha 128, all linear layers), lr 2e-4, 3 epochs.
+Both: official L2 1-25 + official L1 greedy. Pick rule: among variants with L1 fast_0 >= 38%, the highest L2 fast_0
+(ties: higher L1). If none passes, no GRPO. Winner -> GRPO 8 steps on half B -> same two tests.
