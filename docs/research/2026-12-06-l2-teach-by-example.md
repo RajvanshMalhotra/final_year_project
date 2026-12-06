@@ -22,6 +22,11 @@ kernel was a naive Triton GEMM at 0.03x eager.
   into your kernel", so GRPO rewarded rewriting cuDNN convolutions. (Message made neutral on 6 Dec.)
 
 ## 4. The fix: teach the habit by example
+**Origin: the user's idea to learn from optimised compiler / library code.** We inspected what torch.compile (Inductor)
+generates for an L2-style problem: it never rewrites the convolution; it calls cuDNN (`extern_kernels.convolution`)
+and then runs ONE fused Triton kernel for the whole epilogue. That is the strategy our model lacked. Its raw output
+could not be used as training data (symbolic index algebra, compiler-only runtime, kernels compiled from strings,
+which our checker bans), so we copied the compiler's STRATEGY, not its code, as clean generated solutions:
 1. **New training problems, same kind as L2** (`kernel_agent/make_l2_test.py`): 240 problems = one heavy op at L2
    sizes + a 2-4 op chain from L2's vocabulary. **Decontaminated**: any problem whose op sequence matches a KernelBench
    L2 or L3 problem is dropped. KernelBench L1/L2/L3 stay untouched official test sets.
@@ -59,3 +64,9 @@ kernel was a naive Triton GEMM at 0.03x eager.
 For a small RL-trained model, **instructions don't change behaviour; examples do.** Cheap, automatically generated,
 checker-verified examples of the right strategy on *decontaminated* look-alike problems moved the official score more
 than any prompt, more data from a big teacher, or speed-DPO did today.
+
+## 9. Next step of the same idea (closes the gap to torch.compile)
+Our examples leave GroupNorm / InstanceNorm / pools / reductions as separate PyTorch calls; torch.compile fuses those
+too (median of our correct L2 kernels: 0.64x compile). Next: read Inductor's strategy for norms and reductions, extend
+`fuse_solutions.py` to write clean fused versions (per-group statistics + normalise + epilogue in one or two kernels),
+verify, and train again; still on the decontaminated L2-style training problems only.
