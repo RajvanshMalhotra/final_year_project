@@ -15,3 +15,14 @@ EVENT {"event": "smoke_ok"}
 /home/fcse_shwetasharma/.local/lib/python3.11/site-packages/torch/nn/modules/module.py:1789: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
   return forward_call(*args, **kwargs)
   generated 8/96 prompts
+  generated 16/96 prompts
+  generated 24/96 prompts
+  generated 32/96 prompts
+  generated 40/96 prompts
+  generated 48/96 prompts
+  generated 56/96 prompts
+  generated 64/96 prompts
+  generated 72/96 prompts
+  generated 80/96 prompts
+  generated 88/96 prompts
+  generated 96/96 prompts
