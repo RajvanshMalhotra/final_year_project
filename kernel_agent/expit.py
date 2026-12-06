@@ -117,6 +117,23 @@ def push_pruned(base_dir, new_model, keep: float, out_dir):
     return round(kept / total, 4)
 
 
+def push_blocks(base_dir, new_model, blocks: list[int], n_blocks: int, out_dir):
+    """Idea 6 (per-block push): out = base + delta only inside the chosen blocks of decoder layers (block b = layers
+    [b*L/n, (b+1)*L/n)); embeddings, final norm and head keep the base weights."""
+    import re
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    base = AutoModelForCausalLM.from_pretrained(base_dir, dtype=torch.float32)
+    L = base.config.num_hidden_layers
+    new_sd = new_model.state_dict()
+    with torch.no_grad():
+        for n, p in base.named_parameters():
+            m = re.search(r"layers\.(\d+)\.", n)
+            if m and int(m.group(1)) * n_blocks // L in blocks:
+                p.add_(new_sd[n].detach().float().cpu() - p)
+    base.to(torch.bfloat16).save_pretrained(out_dir)
+    AutoTokenizer.from_pretrained(base_dir).save_pretrained(out_dir)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--init", required=True)
@@ -128,6 +145,9 @@ def main():
     ap.add_argument("--keep", type=float, default=0.2, help="pruned candidate: share of the update kept")
     ap.add_argument("--sel-k", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--layer-push", type=int, default=0,
+                    help="idea 6: > 0 = split the layers into this many blocks, score each block's update alone on "
+                         "the selection tasks, and add a candidate that pushes only the blocks that beat the current model")
     a = ap.parse_args()
     _, sel, _, _ = rsi_loop.task_sets(1, 0)
     pool = grpo.task_pool()
@@ -159,6 +179,18 @@ def main():
         cand = {"full": {"dir": WORK / f"{a.name}_r{r}_full"}, "pruned": {"dir": WORK / f"{a.name}_r{r}_pruned"}}
         cand["full"]["changed"] = rsi_loop.push(cur, new_model, 1.0, cand["full"]["dir"])
         cand["pruned"]["changed"] = push_pruned(cur, new_model, a.keep, cand["pruned"]["dir"])
+        block_sel = {}
+        if a.layer_push:                                # idea 6: which blocks of layers actually drive the gain?
+            prev_sel = next(x for x in reversed(done) if x.get("accepted"))["sel"]
+            for b in range(a.layer_push):
+                d = WORK / f"{a.name}_r{r}_block{b}"
+                push_blocks(cur, new_model, [b], a.layer_push, d)
+                block_sel[b] = rsi_loop.score(d, f"expit_{a.name}_r{r}_block{b}_sel", sel, a.sel_k)
+                shutil.rmtree(d, ignore_errors=True)
+            good = [b for b, v in block_sel.items() if v > prev_sel]
+            if good:
+                cand["layers"] = {"dir": WORK / f"{a.name}_r{r}_layers", "changed": good}
+                push_blocks(cur, new_model, good, a.layer_push, cand["layers"]["dir"])
         del new_model; rsi_loop._free()
         for nm, c in cand.items():
             c["sel"] = rsi_loop.score(c["dir"], f"expit_{a.name}_r{r}_{nm}_sel", sel, a.sel_k)
@@ -172,7 +204,7 @@ def main():
                "best_faster_than_compile": sum(x > 1 for x in sp),
                "refine_wins": sum(1 for b in best.values() if b["tag"].startswith("r")),
                "candidates": {nm: {"sel": c["sel"], "changed": c["changed"]} for nm, c in cand.items()},
-               "pick": pick, "accepted": accepted, "sel": cand[pick]["sel"] if accepted else prev["sel"]}
+               "block_sel": block_sel, "pick": pick, "accepted": accepted, "sel": cand[pick]["sel"] if accepted else prev["sel"]}
         if accepted:
             cur = str(cand[pick]["dir"])
             row["dir"] = cur
