@@ -1,54 +1,7 @@
-== smoke Sun Dec  6 09:46:35 PM IST 2026
-/home/fcse_shwetasharma/.local/lib/python3.11/site-packages/torch/nn/modules/module.py:1789: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
-  return forward_call(*args, **kwargs)
-Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 11973.13it/s]
-  generated 4/4 prompts
-  generated 1/1 prompts
-EVENT {"event": "search_done", "utc": "2026-12-06 16:20:16", "step": "search", "samples": 9, "correct_share": 0.2222, "timed_correct": 2, "median_speedup_compile": 0.026, "mean_speedup_compile": 0.026, "faster_than_compile": 0, "tasks": 4, "tasks_with_correct": 1, "minutes": 3.6}
-EVENT {"event": "pairs_built", "utc": "2026-12-06 16:20:16", "step": "pairs", "pairs": 1, "tasks": 1, "min_gap": 1.25, "median_gap": 1.703}
-EVENT {"event": "stopped", "utc": "2026-12-06 16:20:16", "reason": "only 1 speed pairs: too few to train on"}
+== smoke Sun Dec  6 11:40:01 PM IST 2026
 EVENT {"event": "smoke_ok"}
-== speed DPO full run Sun Dec  6 09:50:17 PM IST 2026
+== speed DPO full run Sun Dec  6 11:40:01 PM IST 2026
 /home/fcse_shwetasharma/.local/lib/python3.11/site-packages/torch/nn/modules/module.py:1789: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
   return forward_call(*args, **kwargs)
-Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13582.87it/s]
-/home/fcse_shwetasharma/.local/lib/python3.11/site-packages/torch/nn/modules/module.py:1789: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
-  return forward_call(*args, **kwargs)
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 17133.14it/s]
   generated 8/96 prompts
-  generated 16/96 prompts
-  generated 24/96 prompts
-  generated 32/96 prompts
-  generated 40/96 prompts
-  generated 48/96 prompts
-  generated 56/96 prompts
-  generated 64/96 prompts
-  generated 72/96 prompts
-  generated 80/96 prompts
-  generated 88/96 prompts
-  generated 96/96 prompts
-  generated 8/49 prompts
-  generated 16/49 prompts
-  generated 24/49 prompts
-  generated 32/49 prompts
-  generated 40/49 prompts
-  generated 48/49 prompts
-  generated 49/49 prompts
-EVENT {"event": "search_done", "utc": "2026-12-06 17:47:10", "step": "search", "samples": 482, "correct_share": 0.527, "timed_correct": 254, "median_speedup_compile": 0.687, "mean_speedup_compile": 0.636, "faster_than_compile": 36, "tasks": 96, "tasks_with_correct": 49, "minutes": 86.8}
-EVENT {"event": "pairs_built", "utc": "2026-12-06 17:47:10", "step": "pairs", "pairs": 158, "tasks": 25, "min_gap": 1.25, "median_gap": 1.774}
-/home/fcse_shwetasharma/gpu_research/pylib/transformers/modeling_utils.py:3206: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
-  warnings.warn(
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:00,  5.12it/s]Fetching 7 files:  43%|████▎     | 3/7 [00:00<00:00,  6.08it/s]Fetching 7 files: 100%|██████████| 7/7 [01:04<00:00, 11.28s/it]Fetching 7 files: 100%|██████████| 7/7 [01:04<00:00,  9.18s/it]
-Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files:   5%|▍         | 1/21 [00:00<00:06,  2.88it/s]Fetching 21 files:  10%|▉         | 2/21 [00:00<00:04,  4.30it/s]Fetching 21 files:  48%|████▊     | 10/21 [00:00<00:00, 19.53it/s]Fetching 21 files:  62%|██████▏   | 13/21 [00:00<00:00, 18.41it/s]Fetching 21 files:  86%|████████▌ | 18/21 [00:01<00:00, 21.70it/s]Fetching 21 files: 100%|██████████| 21/21 [00:01<00:00, 19.92it/s]Fetching 21 files: 100%|██████████| 21/21 [00:01<00:00, 16.96it/s]
-{'epoch': 0, 'pairs': 158, 'reward_acc': 0.633, 'mean_margin': 0.781, 'seconds': 87.1}
-{'changed_frac_after_bf16_merge': {'10.self_attn.q_proj.weight': 0.2261, '10.mlp.down_proj.weight': 0.1445}}
-WARNING:kernels._internals._versions:You are using version 1 of 'kernels-community/activation', but version 2 is available.
-Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:00,  5.64it/s]Fetching 7 files:  43%|████▎     | 3/7 [00:00<00:00,  5.91it/s]Fetching 7 files: 100%|██████████| 7/7 [00:03<00:00,  1.85it/s]Fetching 7 files: 100%|██████████| 7/7 [00:03<00:00,  2.12it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.87s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.87s/it]
-GPU memory held by the loop after freeing: 0.1 GB
-EVENT {"event": "trained", "utc": "2026-12-06 17:50:17", "dir": "/dev/shm/scooby/models/sdpo1_dpo", "log": [{"epoch": 0, "pairs": 158, "reward_acc": 0.633, "mean_margin": 0.781, "seconds": 87.1}, {"changed_frac_after_bf16_merge": {"10.self_attn.q_proj.weight": 0.2261, "10.mlp.down_proj.weight": 0.1445}}]}
-Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13142.97it/s]
-  generated 8/40 prompts
-  generated 16/40 prompts
-  generated 24/40 prompts

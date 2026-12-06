@@ -1,0 +1,8 @@
+{"pid": 50, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000522', '0.000545'])"}
+{"pid": 50, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000522', '0.000545'])"}
+{"pid": 50, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "at 29:24:\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for ci in range(0, C_in):\n        for kh in range(0, KH):\n            for kw in range(0, KW):\n                ih = oh * STRIDE - PAD + ..."}
+{"pid": 51, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Long did not match Float"}
+{"pid": 51, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Long did not match Float"}
+{"pid": 51, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "at 8:4:\ndef _argmax_kernel(x_ptr, out_ptr, D, BLOCK: tl.constexpr):\n    row = tl.program_id(0)\n    base = row * D\n\n    best_val = float(\"-inf\")\n    best_idx = 0\n\n    for d in range(0, D, BLOCK):\n  ..."}
+{"pid": 52, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.64, "err": ""}
+{"pid": 52, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "can only concatenate tuple (not \"list\") to tuple"}
