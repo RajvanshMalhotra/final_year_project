@@ -123,6 +123,8 @@ def main():
     ap.add_argument("--eval-one", nargs=2, default=None)
     ap.add_argument("--io-bytes", default=None)
     ap.add_argument("--prompt", choices=["basic", "detailed"], default="basic", help="refine / fix prompt")
+    ap.add_argument("--system", choices=["none", "expert"], default="none",
+                    help="expert: hardware principles + 3 verified worked examples as the system prompt of EVERY try")
     ap.add_argument("--resume-from", default=None,
                     help="reuse stage 1 (the sampled tries) of an earlier agent run: an A/B test of the refine prompt")
     ap.add_argument("--model")
@@ -157,11 +159,18 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model); tok.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16).cuda().eval()
     qwen3 = "qwen3" in (model.config.model_type or "")
+    if a.system == "expert":
+        from kernel_agent.expert_prompt import system_prompt
+        system_text = system_prompt()
+        (out / "system_prompt.txt").write_text(system_text)
+    else:
+        system_text = ""
 
     def gen(user_msgs: list[str], n: int, greedy_first: bool = False) -> list[list[str]]:
         kw = {"enable_thinking": False} if qwen3 else {}
-        txt = [tok.apply_chat_template([{"role": "user", "content": u}], tokenize=False, add_generation_prompt=True,
-                                       **kw) for u in user_msgs]
+        sys_msg = [{"role": "system", "content": system_text}] if system_text else []
+        txt = [tok.apply_chat_template(sys_msg + [{"role": "user", "content": u}], tokenize=False,
+                                       add_generation_prompt=True, **kw) for u in user_msgs]
         outs = [[] for _ in txt]
         for i in range(0, len(txt), 4):
             enc = tok(txt[i:i + 4], return_tensors="pt", padding=True, add_special_tokens=False).to("cuda")
@@ -247,7 +256,7 @@ def main():
         elif pid in last_bad:
             f.write_text(last_bad[pid][0])
     summary = {"problems": len(probs), "correct_by_agent": len(best), "n": a.n, "refine": a.refine,
-               "prompt": a.prompt, "resume_from": a.resume_from,
+               "prompt": a.prompt, "system": a.system, "resume_from": a.resume_from,
                "improved_by_refine": sum(1 for b in best.values() if b["stage"] == "refine"),
                "seconds": round(time.time() - t0)}
     (out / "agent_summary.json").write_text(json.dumps(summary, indent=1))

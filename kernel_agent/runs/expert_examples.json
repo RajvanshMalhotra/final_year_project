@@ -1,0 +1,26 @@
+[
+ {
+  "name": "fused_add_gelu_scale",
+  "correct": true,
+  "max_abs_diff": 2.384185791015625e-07,
+  "ms_eager": 0.6322771608829498,
+  "ms_compile": 0.2676064837377754,
+  "ms_new": 0.27078990120414304
+ },
+ {
+  "name": "row_absmax_normalize",
+  "correct": true,
+  "max_abs_diff": 1.1920928955078125e-07,
+  "ms_eager": 0.5221071546727961,
+  "ms_compile": 0.18331019205730514,
+  "ms_new": 0.18287217014647544
+ },
+ {
+  "name": "matmul_bias_relu",
+  "correct": true,
+  "max_abs_diff": 0.0,
+  "ms_eager": 2.9726520031690598,
+  "ms_compile": 2.9091558745413115,
+  "ms_new": 3.3939874342509677
+ }
+]
