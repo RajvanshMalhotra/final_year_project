@@ -181,3 +181,4 @@ run) saw the L2 problems listed below in rounds 1-2. Consequences: L2 results of
 "all 100" and "unseen by our training" (headline). L1 results are unaffected (L1 was never in the pool; 48 synthetic
 near-copies of L1 removed since 6 Dec 00:00). Fix: expit.py and speed_dpo.py now drop L2 from the pool; the HPC
 speed-DPO run was restarted without L2 (the first search, which included L2, is kept in old/ and not used).
+Seen by grpo2_r2 in GRPO rounds 1-2 (35 L2 problems): 5, 6, 7, 11, 16, 19, 23, 28, 35, 36, 39, 41, 47, 49, 52, 55, 56, 57, 61, 63, 70, 71, 72, 75, 81, 82, 83, 89, 90, 91, 92, 93, 96, 99, 100. The other 65 are the clean L2 test set.
