@@ -29,3 +29,13 @@ EVENT {"event": "pairs_built", "utc": "2026-12-06 19:36:11", "step": "pairs", "p
   warnings.warn(
 Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1891.15it/s]
 Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 3053.05it/s]
+{'epoch': 0, 'pairs': 172, 'reward_acc': 0.599, 'mean_margin': 0.865, 'seconds': 92.9}
+{'changed_frac_after_bf16_merge': {'10.self_attn.q_proj.weight': 0.2363, '10.mlp.down_proj.weight': 0.1527}}
+WARNING:kernels._internals._versions:You are using version 1 of 'kernels-community/activation', but version 2 is available.
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2077.12it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.76s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.76s/it]
+GPU memory held by the loop after freeing: 0.1 GB
+EVENT {"event": "trained", "utc": "2026-12-06 19:38:14", "dir": "/dev/shm/scooby/models/sdpo1_dpo", "log": [{"epoch": 0, "pairs": 172, "reward_acc": 0.599, "mean_margin": 0.865, "seconds": 92.9}, {"changed_frac_after_bf16_merge": {"10.self_attn.q_proj.weight": 0.2363, "10.mlp.down_proj.weight": 0.1527}}]}
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13876.86it/s]
+  generated 8/40 prompts
+  generated 16/40 prompts
