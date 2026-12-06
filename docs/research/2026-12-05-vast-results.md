@@ -126,3 +126,11 @@ Test now running: oneshot_expert = the GRPO round-2 model, greedy, one kernel pe
 expert system prompt (kernel_agent/expert_prompt.py: H100 principles + 3 verified worked examples, none of them an L1
 problem). Control = rsi_grpo2_r2 official one-shot (same model, greedy, 4096 tokens, thinking off, same extraction):
 all100 fast_0 42%, fast_1 vs compile 3%; held80 36.25% / 1.25%. Only the system prompt differs.
+RESULT (all 100 L1, KernelBench eval_kernel_against_ref: 5 correctness trials, 30 timing trials; the official
+re-score with 100 timing trials was stopped at 25/100 because it ran at ~60 s/problem):
+expert system prompt WITH 3 worked examples: correct 31 vs 42 without (gained 26, 46, 52; lost 2, 3, 6, 7, 8, 9,
+11, 13, 17, 27, 34, 38, 53, 79: mostly matmul problems, wrong values or shapes). Faster than torch.compile 4 vs 3,
+faster than eager 11 vs 10 (control timings from the official 100-trial run, so slightly unequal).
+Reading: the 1.7B model copies the tiled-matmul example onto other problems (as TritonBench saw for small models).
+NEGATIVE for accuracy, no clear speed gain. Next (10:25 UTC): agent_principles = plain first tries, then 2
+make-it-faster tries with the principles only (no examples) + measured time / % of the bandwidth limit.
