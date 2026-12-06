@@ -1,0 +1,26 @@
+{"pid": 1, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.076244', '3.076244'])"}
+{"pid": 1, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.076244', '3.076244'])"}
+{"pid": 2, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 64, 256, 256]), got torch.Size([64, 1, 1])"}
+{"pid": 2, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 64, 256, 256]), got torch.Size([64, 1, 1])"}
+{"pid": 3, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 3, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.006712', '0.007889'])"}
+{"pid": 4, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.154122', '0.154122'])"}
+{"pid": 4, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.154122', '0.154122'])"}
+{"pid": 5, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.962679', '1.963912'])"}
+{"pid": 5, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 7:12:\ndef fused_sub_tanh_0(x_ptr, n, C, S, b_ptr, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    v = tl.load(x_ptr + offs, ..."}
+{"pid": 6, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "TypeError: ModelNew.__init__() takes 1 positional argument but 5 were given"}
+{"pid": 6, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.333903', '0.255238'])"}
+{"pid": 7, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 8.52, "err": ""}
+{"pid": 7, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['2.120260', '2.120260'])"}
+{"pid": 8, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16.319162', '16.315807'])"}
+{"pid": 8, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16.319162', '16.315807'])"}
+{"pid": 9, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 9, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 10, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 9.94, "err": ""}
+{"pid": 10, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 9.94, "err": ""}
+{"pid": 11, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.7, "err": ""}
+{"pid": 11, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['5.105400', '5.140496'])"}
+{"pid": 12, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.629034', '1.710648'])"}
+{"pid": 12, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.258068', '3.421296'])"}
+{"pid": 13, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "softmax() got an unexpected keyword argument 'keepdim'"}
+{"pid": 13, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 1, 128, 128]), got torch.Size([16, 33554432])"}
