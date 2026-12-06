@@ -233,3 +233,7 @@ Tests (official KernelBench eval): (1) L2 problems 1-25 with the same agent sett
 primary metric fast_0, secondary fast_1 vs eager / compile, and the share of tries that keep the heavy op in PyTorch
 (baseline 5/75); (2) L1 greedy one-shot (rsi_loop.official) to detect damage (r2 baseline 42% all100).
 Caveat: problems 5, 6, 7, 11, 16, 19, 23 of 1-25 were seen by GRPO (prompts + rewards); reported separately.
+Update 21:40 UTC (user's design, replaces the single SFT above, still before any run): SFT on half A (117 solutions,
+fixed seed split, fuse_sft.py), then GRPO (phase speed, 8 steps x 8 tasks x 8 samples) on half B ONLY (117 problems
+whose solutions were never shown). Same two official tests after EACH stage. GRPO's default pool no longer contains
+KernelBench L2; checker's lazy-kernel message made neutral (it used to say "move it into your kernel").

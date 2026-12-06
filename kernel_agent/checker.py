@@ -366,7 +366,8 @@ def check(task_id: str, candidate: pathlib.Path, timing: bool = True,
             fb += f". Your Triton kernels take {100 * cov:.0f}% of GPU time"
         res["feedback"] = fb
         if lazy:
-            res["feedback"] += " (most work still runs in PyTorch: move it into your kernel)"
+            res["feedback"] += " (most GPU time is outside your Triton kernels)"   # 6 Dec: the old text, "move it
+            # into your kernel", taught the model to rewrite cuDNN/cuBLAS convs and GEMMs in Triton (L2: 70/75 tries)
         res["feedback"] += "."
     else:
         res["feedback"] = "Correct on all hidden tests."

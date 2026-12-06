@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import pathlib
 import random
 import time
 from collections import Counter, defaultdict
@@ -59,10 +60,15 @@ def reward(res: dict, phase: str) -> float:
 
 
 def task_pool():
-    """Training tasks only: synthetic (minus validation ops and near-copies of level-1 problems) + level 2."""
+    """Training tasks only: synthetic (minus validation ops and near-copies of level-1 problems). KernelBench level 2
+    was in this pool until 6 Dec; it is an official TEST set now (user), so it is gone. KA_GRPO_TASKS=<file with one
+    task name per line> restricts the pool (e.g. the GRPO half of the L2-style training problems, fuse_sft.py)."""
     from kernel_agent.rsi_loop import l1_clean
+    if os.environ.get("KA_GRPO_TASKS"):
+        from kernel_agent.tasks import get_task
+        return [get_task(n) for n in pathlib.Path(os.environ["KA_GRPO_TASKS"]).read_text().split()]
     val = _val_ops()
-    return l1_clean([t for t in all_tasks(0) if _op(t.name) not in val]) + all_tasks(2)
+    return l1_clean([t for t in all_tasks(0) if _op(t.name) not in val])
 
 
 def _sample_tasks(pool, stats, rng):
