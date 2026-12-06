@@ -134,3 +134,21 @@ faster than eager 11 vs 10 (control timings from the official 100-trial run, so 
 Reading: the 1.7B model copies the tiled-matmul example onto other problems (as TritonBench saw for small models).
 NEGATIVE for accuracy, no clear speed gain. Next (10:25 UTC): agent_principles = plain first tries, then 2
 make-it-faster tries with the principles only (no examples) + measured time / % of the bandwidth limit.
+
+## 6 Dec: agent with principles-only refine prompt (agent_principles), official L1
+
+Setup: model rsi/grpo2_r2_a1.0; per problem greedy + 2 samples (plain prompt), then 2 refine/fix tries with
+expert_prompt.PRINCIPLES + measured %-of-bandwidth feedback; fastest correct kept; official KernelBench
+eval_from_generations (fp32, 1e-4, 5 correctness / 100 timing trials), H100 SXM baselines.
+
+| run | tries/problem | fast_0 all100 | fast_1 eager | fast_1 compile | held80 fast_0 | held80 fast_1 compile | held80 median vs compile |
+|---|---|---|---|---|---|---|---|
+| control rsi_grpo2_r2 (greedy) | 1 | 42% | 10% | 3% | 36.25% | 1.25% | 0.676 |
+| agent_principles | 5 | **49%** | **14%** | **9%** | 41.25% | **6.25%** | 0.983 |
+
+Caveats: not same compute (5 tries vs 1), so this measures the AGENT (search + refine), not a better model. The
+official re-score removes the winner's curse of picking the fastest internal timing. Internal timing split: samples
+alone reached 5 problems faster than compile, the refine stage added 2 (refine beat the first correct kernel by >3%
+on only 2 of 82 problems). Fast kernels checked by hand: 82 depthwise conv (1.74x compile) is a real direct
+convolution (cuDNN fp32 depthwise is weak); 88 MinGPTNewGelu 9.0x eager / 1.16x compile is a real fused GELU (eager
+launches ~8 elementwise kernels), so the earlier "9x outlier" is fusion, not a fake.
