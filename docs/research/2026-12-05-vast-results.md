@@ -259,3 +259,12 @@ forgetting. GRPO stage stopped (it would have built on the damaged model).
 Fix (v2): LoRA r16 (KA_LORA=16) instead of full fine-tuning + replay: the 117 fused examples mixed with the model's own
 correct native replies on synthetic single-op tasks (GRPO logs, <= 3 per task, no KernelBench). Same two official
 tests. Gate: GRPO on half B runs only if L1 fast_0 >= 38% (r2 42%, round 0 38%).
+
+## 6 Dec 23:15 UTC: outcome-conditioned steering (user's idea), HPC, RESULT: not proven
+
+Round-0 model, directions from 483 labelled kernels on 96 training tasks, test on 40 OTHER training tasks.
+Gate 1 (signal): probe on kernel-writing states predicts crash / wrong / correct 65% vs 43% majority (layer 8);
+state before writing predicts task solved 78% vs 65% (layer 14, 40 tasks, about +-7). Passed, modestly.
+Gate 2 (steer "failed -> correct" at layer 14, 160 kernels per setting): alpha 0: 41.9% correct, 22 tasks;
+alpha 1: 44.4%, 24 tasks, crashes 24 -> 19; alpha 2: 36.3%, 21 tasks. Inverted U: a gentle push may help a little
+(+2.5 points, within noise of about +-4), a strong push hurts. Not a proven gain at this sample size.
