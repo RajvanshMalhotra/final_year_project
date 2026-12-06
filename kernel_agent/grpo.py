@@ -46,7 +46,7 @@ G = int(os.environ.get("KA_GRPO_G", "8"))               # samples per task
 B = int(os.environ.get("KA_GRPO_B", "8"))               # tasks per step
 STEPS = int(os.environ.get("KA_GRPO_STEPS", "150"))
 LR = float(os.environ.get("KA_GRPO_LR", "2e-5"))
-TEMP, CHECK_WORKERS = 1.0, 16
+TEMP, CHECK_WORKERS = 1.0, 8                  # 16 parallel checks beside the model ran out of memory
 MAX_NEW = int(os.environ.get("KA_GRPO_MAX_NEW", "2048"))   # the 1.7B writes a plan first: 3072
 
 
@@ -134,10 +134,11 @@ def train_grpo(model, tok, seed: int = 0, phase: str = "correct", name: str = "g
         for b, t in enumerate(tasks):
             rs = rewards[b * G:(b + 1) * G]
             stats[t.name][0] += G; stats[t.name][1] += sum(1 for r in results[b * G:(b + 1) * G] if r.get("correct"))
-            if rs.max() == rs.min():                      # all equal: no signal in this group
+            ok = torch.tensor([not r.get("infra") for r in results[b * G:(b + 1) * G]])
+            if ok.sum() < 2 or rs[ok].max() == rs[ok].min():   # all equal: no signal in this group
                 continue
             used += 1
-            adv = rs - rs.mean()
+            adv = torch.where(ok, rs - rs[ok].mean(), torch.zeros_like(rs))   # out-of-memory samples: no update
             p_ids = tok(prompts_txt[b], add_special_tokens=False).input_ids     # this prompt, unpadded
             for i in range(G):
                 if adv[i] == 0:
@@ -163,6 +164,7 @@ def train_grpo(model, tok, seed: int = 0, phase: str = "correct", name: str = "g
         row = {"step": step, "mean_reward": round(rewards.mean().item(), 4),
                "median_speedup_compile_of_correct": round(sorted(sp)[len(sp) // 2], 3) if sp else None,
                "correct_rate": round(sum(r.get("correct", False) for r in results) / len(results), 4),
+               "infra_oom": sum(1 for r in results if r.get("infra")),
                "groups_used": used, "stages": dict(st), "loss": loss_sum, "seconds": round(time.time() - t0, 1),
                "gen_s": round(t_check - t_gen), "check_s": round(t_train - t_check), "train_s": round(time.time() - t_train)}
         with log_path.open("a") as f:
