@@ -1,0 +1,9 @@
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/smoke_search/L0_82__s0.py"}
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/smoke_search/L0_82__s1.py", "speedup_compile": 0.019062226204626182}
+{"task": "L2_88_Gemm_GroupNorm_Swish_Multiply_Swish", "tid": "L2_88", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/smoke_search/L2_88__s0.py"}
+{"task": "L2_88_Gemm_GroupNorm_Swish_Multiply_Swish", "tid": "L2_88", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/sdpo/smoke_search/L2_88__s1.py"}
+{"task": "L0_171_MatmulSquare_v0", "tid": "L0_171", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/smoke_search/L0_171__s0.py"}
+{"task": "L0_171_MatmulSquare_v0", "tid": "L0_171", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/smoke_search/L0_171__s1.py"}
+{"task": "L2_52_Conv2d_Activation_BatchNorm", "tid": "L2_52", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/smoke_search/L2_52__s0.py"}
+{"task": "L2_52_Conv2d_Activation_BatchNorm", "tid": "L2_52", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/sdpo/smoke_search/L2_52__s1.py"}
+{"task": "L0_82_Range_dim2_v2", "tid": "L0_82", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/sdpo/smoke_search/L0_82__r0.py", "speedup_compile": 0.03245373342218493}

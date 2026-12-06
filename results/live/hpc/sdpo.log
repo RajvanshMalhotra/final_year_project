@@ -1,0 +1,17 @@
+== smoke Sun Dec  6 09:46:35 PM IST 2026
+/home/fcse_shwetasharma/.local/lib/python3.11/site-packages/torch/nn/modules/module.py:1789: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
+  return forward_call(*args, **kwargs)
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 11973.13it/s]
+  generated 4/4 prompts
+  generated 1/1 prompts
+EVENT {"event": "search_done", "utc": "2026-12-06 16:20:16", "step": "search", "samples": 9, "correct_share": 0.2222, "timed_correct": 2, "median_speedup_compile": 0.026, "mean_speedup_compile": 0.026, "faster_than_compile": 0, "tasks": 4, "tasks_with_correct": 1, "minutes": 3.6}
+EVENT {"event": "pairs_built", "utc": "2026-12-06 16:20:16", "step": "pairs", "pairs": 1, "tasks": 1, "min_gap": 1.25, "median_gap": 1.703}
+EVENT {"event": "stopped", "utc": "2026-12-06 16:20:16", "reason": "only 1 speed pairs: too few to train on"}
+EVENT {"event": "smoke_ok"}
+== speed DPO full run Sun Dec  6 09:50:17 PM IST 2026
+/home/fcse_shwetasharma/.local/lib/python3.11/site-packages/torch/nn/modules/module.py:1789: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
+  return forward_call(*args, **kwargs)
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13582.87it/s]
+/home/fcse_shwetasharma/.local/lib/python3.11/site-packages/torch/nn/modules/module.py:1789: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
+  return forward_call(*args, **kwargs)
+  generated 8/96 prompts

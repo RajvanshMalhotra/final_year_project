@@ -1,0 +1,548 @@
+{"pid": 1, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['73.218323', '74.948608'])"}
+{"pid": 1, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 13.7, "err": ""}
+{"pid": 1, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['73.218323', '74.948608'])"}
+{"pid": 2, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 9.72, "err": ""}
+{"pid": 2, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 12.0, "err": ""}
+{"pid": 2, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 13.7, "err": ""}
+{"pid": 3, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 27.8, "err": ""}
+{"pid": 3, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 512, 2048]), got torch.Size([128, 512, 1024])"}
+{"pid": 3, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 10.8, "err": ""}
+{"pid": 4, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['53.500000', '50.031250'])"}
+{"pid": 4, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['53.500000', '50.031250'])"}
+{"pid": 4, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['53.500000', '50.031250'])"}
+{"pid": 5, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.02, "err": ""}
+{"pid": 5, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "'float' object has no attribute 'contiguous'"}
+{"pid": 5, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.04, "err": ""}
+{"pid": 6, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 5.51, "err": ""}
+{"pid": 6, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 8.14, "err": ""}
+{"pid": 6, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 24.1, "err": ""}
+{"pid": 7, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 15.0, "err": ""}
+{"pid": 7, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 15.0, "err": ""}
+{"pid": 7, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 13.2, "err": ""}
+{"pid": 8, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 30.5, "err": ""}
+{"pid": 8, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 25.3, "err": ""}
+{"pid": 8, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 30.5, "err": ""}
+{"pid": 9, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 8.03, "err": ""}
+{"pid": 9, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 8.03, "err": ""}
+{"pid": 9, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 12.2, "err": ""}
+{"pid": 10, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "shape '[16, 1024, 2048]' is invalid for input of size 2097152"}
+{"pid": 10, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "shape '[16, 1024, 768]' is invalid for input of size 786432"}
+{"pid": 10, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 2.35, "err": ""}
+{"pid": 11, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 176.0, "err": ""}
+{"pid": 11, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 54.3, "err": ""}
+{"pid": 11, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 54.3, "err": ""}
+{"pid": 12, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 0.0844, "err": ""}
+{"pid": 12, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([4096, 4096]), got torch.Size([4096, 1, 4096])"}
+{"pid": 12, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 0.0528, "err": ""}
+{"pid": 13, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 42.8, "err": ""}
+{"pid": 13, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 9.73, "err": ""}
+{"pid": 13, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 14.0, "err": ""}
+{"pid": 14, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1063.534424', '1072.250366'])"}
+{"pid": 14, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1063.534424', '1072.250366'])"}
+{"pid": 14, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1063.534424', '1072.250366'])"}
+{"pid": 15, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['92.860657'])"}
+{"pid": 15, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000910', '92.860657'])"}
+{"pid": 15, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000910', '92.860657'])"}
+{"pid": 16, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['102.014160', '106.424805'])"}
+{"pid": 16, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([8192, 4096])"}
+{"pid": 16, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([8192, 4096])"}
+{"pid": 17, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 27.5, "err": ""}
+{"pid": 17, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([2048, 8192])"}
+{"pid": 17, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([2048, 8192])"}
+{"pid": 18, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([8192, 4096])"}
+{"pid": 18, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['nan', 'nan'])"}
+{"pid": 18, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([2048, 8192])"}
+{"pid": 19, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 19, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.31, "err": ""}
+{"pid": 19, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.6, "err": ""}
+{"pid": 20, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.62, "err": ""}
+{"pid": 20, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.6, "err": ""}
+{"pid": 20, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.57, "err": ""}
+{"pid": 21, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 21, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.86, "err": ""}
+{"pid": 21, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 6.83, "err": ""}
+{"pid": 22, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 22, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.54, "err": ""}
+{"pid": 22, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.53, "err": ""}
+{"pid": 23, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 338.0, "err": ""}
+{"pid": 23, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.001605', '0.001589'])"}
+{"pid": 23, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "timed out after 300 s"}
+{"pid": 24, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 9.1, "err": ""}
+{"pid": 24, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 257.0, "err": ""}
+{"pid": 24, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 9.14, "err": ""}
+{"pid": 25, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.62, "err": ""}
+{"pid": 25, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 25, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.53, "err": ""}
+{"pid": 26, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 26, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 26, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 27, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.62, "err": ""}
+{"pid": 27, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.58, "err": ""}
+{"pid": 27, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.55, "err": ""}
+{"pid": 28, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 7.15, "err": ""}
+{"pid": 28, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.6, "err": ""}
+{"pid": 28, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.6, "err": ""}
+{"pid": 29, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 5.58, "err": ""}
+{"pid": 29, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 29, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.62, "err": ""}
+{"pid": 30, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 30, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 30, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 31, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 31, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.61, "err": ""}
+{"pid": 31, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 32, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.63, "err": ""}
+{"pid": 32, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 32, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 4.6, "err": ""}
+{"pid": 33, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 33, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.009727', '0.008903'])"}
+{"pid": 33, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "'ModelNew' object has no attribute 'weight'"}
+{"pid": 34, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 8.06, "err": ""}
+{"pid": 34, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "'ModelNew' object has no attribute 'inorm'"}
+{"pid": 34, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "TypeError: ModelNew.__init__() takes 1 positional argument but 2 were given"}
+{"pid": 35, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'ModelNew' object has no attribute 'weight'"}
+{"pid": 35, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['2.234304', '3.466429'])"}
+{"pid": 35, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "NameError: name 'num_channels' is not defined"}
+{"pid": 36, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 8.58, "err": ""}
+{"pid": 36, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 8.53, "err": ""}
+{"pid": 36, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 8.13, "err": ""}
+{"pid": 37, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 7.68, "err": ""}
+{"pid": 37, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 7.85, "err": ""}
+{"pid": 37, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "timed out after 300 s"}
+{"pid": 38, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 227.0, "err": ""}
+{"pid": 38, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 226.0, "err": ""}
+{"pid": 38, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 227.0, "err": ""}
+{"pid": 39, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 39, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 133.0, "err": ""}
+{"pid": 39, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 341.0, "err": ""}
+{"pid": 40, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.412943', '0.460728'])"}
+{"pid": 40, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.412944', '0.460728'])"}
+{"pid": 40, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.412944', '0.460728'])"}
+{"pid": 41, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.84, "err": ""}
+{"pid": 41, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 3.88, "err": ""}
+{"pid": 41, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.87, "err": ""}
+{"pid": 42, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 7.52, "err": ""}
+{"pid": 42, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 5.72, "err": ""}
+{"pid": 42, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "TypeError: ModelNew.__init__() takes 1 positional argument but 5 were given"}
+{"pid": 43, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 43, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 43, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 44, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.78, "err": ""}
+{"pid": 44, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.61, "err": ""}
+{"pid": 44, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "TypeError: ModelNew.__init__() takes 1 positional argument but 4 were given"}
+{"pid": 45, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 45, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 45, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 46, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Triton Error [CUDA]: invalid argument"}
+{"pid": 46, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.430618', '0.434712'])"}
+{"pid": 46, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.545888', '0.592694'])"}
+{"pid": 47, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.1, "err": ""}
+{"pid": 47, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.17, "err": ""}
+{"pid": 47, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.3, "err": ""}
+{"pid": 48, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.33, "err": ""}
+{"pid": 48, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 3.34, "err": ""}
+{"pid": 48, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.33, "err": ""}
+{"pid": 49, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 4095]), got torch.Size([128, 128, 4095])"}
+{"pid": 49, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.15, "err": ""}
+{"pid": 49, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.28, "err": ""}
+{"pid": 50, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000522', '0.000545'])"}
+{"pid": 50, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000522', '0.000545'])"}
+{"pid": 50, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "at 39:22:\n        r = offs_k % (kH * kW)\n        kh = r // kW\n        kw = r % kW\n        ih = oh[None, :] * stride_h - pad_h + kh[:, None]\n        iw = ow[None, :] * stride_w - pad_w + kw[:, None]..."}
+{"pid": 51, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Long did not match Float"}
+{"pid": 51, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Long"}
+{"pid": 51, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.61, "err": ""}
+{"pid": 52, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Long"}
+{"pid": 52, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 20.1, "err": ""}
+{"pid": 52, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Long"}
+{"pid": 53, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.62, "err": ""}
+{"pid": 53, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 3.62, "err": ""}
+{"pid": 53, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 3.62, "err": ""}
+{"pid": 54, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000523', '0.000544'])"}
+{"pid": 54, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000523', '0.000544'])"}
+{"pid": 54, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000523', '0.000544'])"}
+{"pid": 55, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000565', '0.000559'])"}
+{"pid": 55, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000565', '0.000559'])"}
+{"pid": 55, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000565', '0.000559'])"}
+{"pid": 56, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000494', '0.000538'])"}
+{"pid": 56, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000494', '0.000538'])"}
+{"pid": 56, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000494', '0.000538'])"}
+{"pid": 57, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000558', '0.000564'])"}
+{"pid": 57, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmpg1ewx70q.py, line 1)"}
+{"pid": 57, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000558', '0.000564'])"}
+{"pid": 58, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 16, 18, 36, 70]), got torch.Size([16, 32, 18, 36, 70])"}
+{"pid": 58, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmph6uvupck.py, line 1)"}
+{"pid": 58, "stage": "sample", "try": 2, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmpnm1tz1uc.py, line 1)"}
+{"pid": 59, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000567', '0.000574'])"}
+{"pid": 59, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000567', '0.000574'])"}
+{"pid": 59, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000567', '0.000574'])"}
+{"pid": 60, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000505', '0.000523'])"}
+{"pid": 60, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000505', '0.000523'])"}
+{"pid": 60, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000505', '0.000523'])"}
+{"pid": 61, "stage": "sample", "try": 0, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmp3geslhyh.py, line 1)"}
+{"pid": 61, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 61, "stage": "sample", "try": 2, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmpqnlex1pr.py, line 1)"}
+{"pid": 62, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000514', '0.000503'])"}
+{"pid": 62, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000514', '0.000503'])"}
+{"pid": 62, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.026400', '0.026409'])"}
+{"pid": 63, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000548', '0.000566'])"}
+{"pid": 63, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000548', '0.000566'])"}
+{"pid": 63, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000548', '0.000566'])"}
+{"pid": 64, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])"}
+{"pid": 64, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "name 'out' is not defined"}
+{"pid": 64, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])"}
+{"pid": 65, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000571', '0.000552'])"}
+{"pid": 65, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmp5ojh2qds.py, line 1)"}
+{"pid": 65, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000571', '0.000552'])"}
+{"pid": 66, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000513', '0.000535'])"}
+{"pid": 66, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000513', '0.000535'])"}
+{"pid": 66, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000513', '0.000535'])"}
+{"pid": 67, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000535', '0.000538'])"}
+{"pid": 67, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000535', '0.000538'])"}
+{"pid": 67, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.700439', '1.176224'])"}
+{"pid": 68, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.874943', '0.868747'])"}
+{"pid": 68, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 66, 68, 68]), got torch.Size([16, 32, 66, 68, 68])"}
+{"pid": 68, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 66, 68, 68]), got torch.Size([16, 32, 62, 60, 60])"}
+{"pid": 69, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 130, 260]), got torch.Size([64, 64, 130, 260])"}
+{"pid": 69, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 130, 260]), got torch.Size([64, 64, 130, 260])"}
+{"pid": 69, "stage": "sample", "try": 2, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmp673flnpb.py, line 1)"}
+{"pid": 70, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000752', '0.000722'])"}
+{"pid": 70, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000752', '0.000722'])"}
+{"pid": 70, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Triton Error [CUDA]: invalid argument"}
+{"pid": 71, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000500', '0.000480'])"}
+{"pid": 71, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000500', '0.000480'])"}
+{"pid": 71, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000500', '0.000480'])"}
+{"pid": 72, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([8, 32, 24, 48, 96]), got torch.Size([8, 32, 23, 47, 95])"}
+{"pid": 72, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmpq9yq38_r.py, line 1)"}
+{"pid": 72, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.768907', '1227277.875000'])"}
+{"pid": 73, "stage": "sample", "try": 0, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmpqxn5r8ku.py, line 1)"}
+{"pid": 73, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000260', '0.000249'])"}
+{"pid": 73, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 74, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000342', '0.000352'])"}
+{"pid": 74, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000342', '0.000352'])"}
+{"pid": 74, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32, 64, 131084]), got torch.Size([32, 64, 131060])"}
+{"pid": 75, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 257, 766]), got torch.Size([16, 16, 257, 766])"}
+{"pid": 75, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 257, 766]), got torch.Size([16, 32, 257, 766])"}
+{"pid": 75, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 257, 766]), got torch.Size([16, 32, 257, 766])"}
+{"pid": 76, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 174758]), got torch.Size([64, 128, 174760])"}
+{"pid": 76, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 174758]), got torch.Size([64, 128, 174763])"}
+{"pid": 76, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 174758]), got torch.Size([64, 128, 174760])"}
+{"pid": 77, "stage": "sample", "try": 0, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmp8jixb9pr.py, line 1)"}
+{"pid": 77, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.991903', '1.070800'])"}
+{"pid": 77, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.979429', '0.971175'])"}
+{"pid": 78, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000477', '0.000520'])"}
+{"pid": 78, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000477', '0.000520'])"}
+{"pid": 78, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000477', '0.000520'])"}
+{"pid": 79, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 262145]), got torch.Size([16, 64, 65535])"}
+{"pid": 79, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 262145]), got torch.Size([16, 64, 65535])"}
+{"pid": 79, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 262145]), got torch.Size([16, 64, 65535])"}
+{"pid": 80, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000520', '0.000486'])"}
+{"pid": 80, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000520', '0.000486'])"}
+{"pid": 80, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000520', '0.000486'])"}
+{"pid": 81, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 318, 638]), got torch.Size([16, 32, 318, 638])"}
+{"pid": 81, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 318, 638]), got torch.Size([16, 32, 318, 638])"}
+{"pid": 81, "stage": "sample", "try": 2, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax (tmp9j99aso8.py, line 1)"}
+{"pid": 82, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['11.658573', '16385626.000000'])"}
+{"pid": 82, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['11.658573', '16385626.000000'])"}
+{"pid": 82, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['51.766853', '51.313042'])"}
+{"pid": 83, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.117942', '2.995843'])"}
+{"pid": 83, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.117942', '2.995843'])"}
+{"pid": 83, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.117942', '2.995843'])"}
+{"pid": 84, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['15.308782', '29057192.000000'])"}
+{"pid": 84, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['15.308782', '29057192.000000'])"}
+{"pid": 84, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['22.682970', '422943296.000000'])"}
+{"pid": 85, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['13.254599', '20320586.000000'])"}
+{"pid": 85, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['13.254599', '20320586.000000'])"}
+{"pid": 85, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['13.254599', '20320586.000000'])"}
+{"pid": 86, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000377', '0.000373'])"}
+{"pid": 86, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000377', '0.000373'])"}
+{"pid": 86, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "at 28:19:\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for kh in range(KH):\n        for kw in range(KW):\n            ih = oh * STRIDE - PAD + kh * DIL\n            iw = ow * STRIDE - PAD + kw..."}
+{"pid": 87, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000540', '0.000527'])"}
+{"pid": 87, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000540', '0.000527'])"}
+{"pid": 87, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000540', '0.000527'])"}
+{"pid": 88, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 0.184, "err": ""}
+{"pid": 88, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 0.184, "err": ""}
+{"pid": 88, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 0.184, "err": ""}
+{"pid": 89, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16643.718750', '16617.742188'])"}
+{"pid": 89, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 60.2, "err": ""}
+{"pid": 89, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 59.9, "err": ""}
+{"pid": 90, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 61.0, "err": ""}
+{"pid": 90, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 61.0, "err": ""}
+{"pid": 90, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 61.0, "err": ""}
+{"pid": 91, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['33288.667969', '33236.277344'])"}
+{"pid": 91, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16643.839844', '341.152344'])"}
+{"pid": 91, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16644.337891', '32131.107422'])"}
+{"pid": 92, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 92, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 21:8:\n    mask = offs < (D + 1) * inner\n\n    # Position along the cumulative dimension\n    d = (offs // inner) % (D + 1)\n    is_first = d == 0\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n   ..."}
+{"pid": 92, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32768, 32768]), got torch.Size([32768, 32769])"}
+{"pid": 93, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 75.7, "err": ""}
+{"pid": 93, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16853.570312', '16857.597656'])"}
+{"pid": 93, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 75.7, "err": ""}
+{"pid": 94, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.78, "err": ""}
+{"pid": 94, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.78, "err": ""}
+{"pid": 94, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 2.78, "err": ""}
+{"pid": 95, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "RuntimeError: expected target dtype to be Long or Byte, but got Float"}
+{"pid": 95, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "RuntimeError: expected target dtype to be Long or Byte, but got Float"}
+{"pid": 95, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "RuntimeError: expected target dtype to be Long or Byte, but got Float"}
+{"pid": 96, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.06, "err": ""}
+{"pid": 96, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.78, "err": ""}
+{"pid": 96, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 2.82, "err": ""}
+{"pid": 97, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 24:4:\n    offs_d = tl.arange(0, BLOCK_D)\n    mask_d = offs_d < D\n\n    # P block: (BLOCK_S, BLOCK_D)\n    p = tl.load(P_ptr + (b * H * S * S + h * S * S + offs_s[:, None] * S + offs_d[None, :]),\n ..."}
+{"pid": 97, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['35429413648244670464.000000', '43415254561711980544.000000'])"}
+{"pid": 97, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32, 32, 512, 1024]), got torch.Size([1024, 512, 1024])"}
+{"pid": 98, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['159570.281250', '159504.296875'])"}
+{"pid": 98, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 0.755, "err": ""}
+{"pid": 98, "stage": "sample", "try": 2, "compiled": true, "correct": true, "ms": 0.974, "err": ""}
+{"pid": 99, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.000263', '0.999186'])"}
+{"pid": 99, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.000263', '0.999186'])"}
+{"pid": 99, "stage": "sample", "try": 2, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.000263', '0.999186'])"}
+{"pid": 100, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 100, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 100, "stage": "sample", "try": 2, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 1, "stage": "roofline", "mb": 201.326592, "floor_ms": 0.06009749014925373, "pct": 0.4386678113084214}
+{"pid": 2, "stage": "roofline", "mb": 234.881024, "floor_ms": 0.07011373850746269, "pct": 0.7213347583072293}
+{"pid": 3, "stage": "roofline", "mb": 1879.048192, "floor_ms": 0.5609099080597015, "pct": 5.193610259812051}
+{"pid": 5, "stage": "roofline", "mb": 8589.934592, "floor_ms": 2.5641595797014918, "pct": 84.90594634773151}
+{"pid": 6, "stage": "roofline", "mb": 1074.003968, "floor_ms": 0.32059819940298506, "pct": 5.818479118021507}
+{"pid": 7, "stage": "roofline", "mb": 4311.744512, "floor_ms": 1.2870879140298508, "pct": 9.750666015377657}
+{"pid": 8, "stage": "roofline", "mb": 360.957516, "floor_ms": 0.10774851223880597, "pct": 0.42588344758421326}
+{"pid": 9, "stage": "roofline", "mb": 4303.355904, "floor_ms": 1.2845838519402983, "pct": 15.9973082433412}
+{"pid": 10, "stage": "roofline", "mb": 190.840832, "floor_ms": 0.05696741253731344, "pct": 2.4241452143537634}
+{"pid": 11, "stage": "roofline", "mb": 4295.753728, "floor_ms": 1.2823145456716416, "pct": 2.3615369165223603}
+{"pid": 12, "stage": "roofline", "mb": 134.234112, "floor_ms": 0.04006988417910448, "pct": 75.88993215739485}
+{"pid": 13, "stage": "roofline", "mb": 201.326592, "floor_ms": 0.06009749014925373, "pct": 0.6176514917703364}
+{"pid": 17, "stage": "roofline", "mb": 234.881024, "floor_ms": 0.07011373850746269, "pct": 0.2549590491180461}
+{"pid": 19, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 89.23989256501714}
+{"pid": 20, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 84.16278707991769}
+{"pid": 21, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 83.7960646961272}
+{"pid": 22, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 84.90594634773154}
+{"pid": 23, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 1.1379406418793605}
+{"pid": 24, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 42.26636669837625}
+{"pid": 25, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 84.90594634773154}
+{"pid": 26, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 83.7960646961272}
+{"pid": 27, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 84.5327333967525}
+{"pid": 28, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 83.61389933809215}
+{"pid": 29, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 83.7960646961272}
+{"pid": 30, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 83.7960646961272}
+{"pid": 31, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 83.7960646961272}
+{"pid": 32, "stage": "roofline", "mb": 12884.901888, "floor_ms": 3.8462393695522388, "pct": 83.7960646961272}
+{"pid": 34, "stage": "roofline", "mb": 15032.385536, "floor_ms": 4.487279264477612, "pct": 55.673440005925706}
+{"pid": 36, "stage": "roofline", "mb": 15032.385536, "floor_ms": 4.487279264477612, "pct": 55.19408689394356}
+{"pid": 37, "stage": "roofline", "mb": 15032.385536, "floor_ms": 4.487279264477612, "pct": 58.428115422885575}
+{"pid": 38, "stage": "roofline", "mb": 17179.60704, "floor_ms": 5.128240907462686, "pct": 2.2691331448949943}
+{"pid": 39, "stage": "roofline", "mb": 17179.60704, "floor_ms": 5.128240907462686, "pct": 3.8558202311749525}
+{"pid": 41, "stage": "roofline", "mb": 6441.811968, "floor_ms": 1.9229289456716416, "pct": 50.07627462686567}
+{"pid": 42, "stage": "roofline", "mb": 4286.58688, "floor_ms": 1.2795781731343283, "pct": 22.370247782068677}
+{"pid": 44, "stage": "roofline", "mb": 4295.000064, "floor_ms": 1.2820895713432836, "pct": 49.12220579859324}
+{"pid": 47, "stage": "roofline", "mb": 8589.93408, "floor_ms": 2.564159426865672, "pct": 77.7018008141113}
+{"pid": 48, "stage": "roofline", "mb": 8589.93408, "floor_ms": 2.564159426865672, "pct": 77.00178459056073}
+{"pid": 49, "stage": "roofline", "mb": 8589.93408, "floor_ms": 2.564159426865672, "pct": 78.17559228249002}
+{"pid": 51, "stage": "roofline", "mb": 8592.03072, "floor_ms": 2.5647852895522387, "pct": 71.04668392111465}
+{"pid": 52, "stage": "roofline", "mb": 8592.03072, "floor_ms": 2.5647852895522387, "pct": 12.760125818667852}
+{"pid": 53, "stage": "roofline", "mb": 8589.93408, "floor_ms": 2.564159426865672, "pct": 70.83313333883072}
+{"pid": 88, "stage": "roofline", "mb": 536.870912, "floor_ms": 0.16025997373134324, "pct": 87.09781181051262}
+{"pid": 89, "stage": "roofline", "mb": 8589.934592, "floor_ms": 2.5641595797014918, "pct": 4.280733855929035}
+{"pid": 90, "stage": "roofline", "mb": 8589.934592, "floor_ms": 2.5641595797014918, "pct": 4.203540294592609}
+{"pid": 93, "stage": "roofline", "mb": 9663.676416, "floor_ms": 2.8846795271641787, "pct": 3.810673087403142}
+{"pid": 94, "stage": "roofline", "mb": 8589.934596, "floor_ms": 2.564159580895522, "pct": 92.23595614732093}
+{"pid": 96, "stage": "roofline", "mb": 8589.934596, "floor_ms": 2.564159580895522, "pct": 92.23595614732093}
+{"pid": 98, "stage": "roofline", "mb": 2147.483652, "floor_ms": 0.641039896119403, "pct": 84.9059465058812}
+{"pid": 1, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.755371', '0.751099'])"}
+{"pid": 1, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 13.7, "err": ""}
+{"pid": 2, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.529053', '1.529297'])"}
+{"pid": 2, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.529053', '1.529297'])"}
+{"pid": 3, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 10.7, "err": ""}
+{"pid": 3, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 14.8, "err": ""}
+{"pid": 4, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['53.500000', '50.031250'])"}
+{"pid": 4, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['2044.546875', '2043.015625'])"}
+{"pid": 5, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 3.02, "err": ""}
+{"pid": 5, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 3.02, "err": ""}
+{"pid": 6, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 5.52, "err": ""}
+{"pid": 6, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 7.76, "err": ""}
+{"pid": 7, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.018642', '0.019625'])"}
+{"pid": 7, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "'Keyword argument GROUP_N was specified but unrecognised'"}
+{"pid": 8, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 26.6, "err": ""}
+{"pid": 8, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 25.4, "err": ""}
+{"pid": 9, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32768, 32768]), got torch.Size([32768, 32])"}
+{"pid": 9, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32768, 32768]), got torch.Size([32768, 32])"}
+{"pid": 10, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.35, "err": ""}
+{"pid": 10, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 2.35, "err": ""}
+{"pid": 11, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 54.7, "err": ""}
+{"pid": 11, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 54.4, "err": ""}
+{"pid": 12, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 0.0527, "err": ""}
+{"pid": 12, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 0.0526, "err": ""}
+{"pid": 13, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 15.0, "err": ""}
+{"pid": 13, "stage": "refine", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "cannot import name 'tl' from 'triton.language.extra' (/venv/main/lib/python3.12/site-packages/triton/language/extra/__init__.py)"}
+{"pid": 14, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1063.534424', '1072.250366'])"}
+{"pid": 14, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1063.534424', '1072.250366'])"}
+{"pid": 15, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['92.860657'])"}
+{"pid": 15, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1071.373169', '1068.757202'])"}
+{"pid": 16, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([8192, 8192])"}
+{"pid": 16, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([8192, 4096])"}
+{"pid": 17, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 47.7, "err": ""}
+{"pid": 17, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 27.5, "err": ""}
+{"pid": 18, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([2048, 8192])"}
+{"pid": 18, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([2048, 4096]), got torch.Size([2048, 8192])"}
+{"pid": 19, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.62, "err": ""}
+{"pid": 19, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.57, "err": ""}
+{"pid": 20, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.53, "err": ""}
+{"pid": 20, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.5, "err": ""}
+{"pid": 21, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 21, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.58, "err": ""}
+{"pid": 22, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.45, "err": ""}
+{"pid": 22, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.55, "err": ""}
+{"pid": 23, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 338.0, "err": ""}
+{"pid": 23, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 338.0, "err": ""}
+{"pid": 24, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 9.11, "err": ""}
+{"pid": 24, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 9.1, "err": ""}
+{"pid": 25, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.58, "err": ""}
+{"pid": 25, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.62, "err": ""}
+{"pid": 26, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 26, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 27, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.6, "err": ""}
+{"pid": 27, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 28, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 28, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 29, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 29, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "ModelNew.forward() missing 1 required positional argument: 'b'"}
+{"pid": 30, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.51, "err": ""}
+{"pid": 30, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.37, "err": ""}
+{"pid": 31, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.6, "err": ""}
+{"pid": 31, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.62, "err": ""}
+{"pid": 32, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 32, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 4.59, "err": ""}
+{"pid": 33, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'ModelNew' object has no attribute 'weight'"}
+{"pid": 33, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 34, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 8.09, "err": ""}
+{"pid": 34, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 8.08, "err": ""}
+{"pid": 35, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "NameError: name 'num_channels' is not defined"}
+{"pid": 35, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "NameError: name 'num_channels' is not defined"}
+{"pid": 36, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 8.12, "err": ""}
+{"pid": 36, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 8.14, "err": ""}
+{"pid": 37, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 8.41, "err": ""}
+{"pid": 37, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 8.35, "err": ""}
+{"pid": 38, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "CUDA out of memory. Tried to allocate 2.00 GiB. GPU 0 has a total capacity of 79.17 GiB of which 552.88 MiB is free. Process 719676 has 26.02 GiB memory in use. Including non-PyTorch memory, this p..."}
+{"pid": 38, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "CUDA out of memory. Tried to allocate 2.00 GiB. GPU 0 has a total capacity of 79.17 GiB of which 552.88 MiB is free. Process 719676 has 26.02 GiB memory in use. Including non-PyTorch memory, this p..."}
+{"pid": 39, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "CUDA out of memory. Tried to allocate 2.00 GiB. GPU 0 has a total capacity of 79.17 GiB of which 552.88 MiB is free. Process 719676 has 26.02 GiB memory in use. Including non-PyTorch memory, this p..."}
+{"pid": 39, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "CUDA out of memory. Tried to allocate 2.00 GiB. GPU 0 has a total capacity of 79.17 GiB of which 552.88 MiB is free. Process 719676 has 26.02 GiB memory in use. Including non-PyTorch memory, this p..."}
+{"pid": 40, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "TypeError: ModelNew.__init__() takes 1 positional argument but 2 were given"}
+{"pid": 40, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.412944', '0.460728'])"}
+{"pid": 41, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 3.84, "err": ""}
+{"pid": 41, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 3.84, "err": ""}
+{"pid": 42, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 5.72, "err": ""}
+{"pid": 42, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 5.72, "err": ""}
+{"pid": 43, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 43, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 44, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.8, "err": ""}
+{"pid": 44, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 2.63, "err": ""}
+{"pid": 45, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 45, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 46, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.545888', '0.592694'])"}
+{"pid": 46, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "TypeError: ModelNew.__init__() takes 1 positional argument but 4 were given"}
+{"pid": 47, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 3.29, "err": ""}
+{"pid": 47, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 3.29, "err": ""}
+{"pid": 48, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 3.33, "err": ""}
+{"pid": 48, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 3.33, "err": ""}
+{"pid": 49, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 3.29, "err": ""}
+{"pid": 49, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 3.3, "err": ""}
+{"pid": 50, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 39:22:\n        r = offs_k % (kH * kW)\n        kh = r // kW\n        kw = r % kW\n        ih = oh[None, :] * stride_h - pad_h + kh[:, None]\n        iw = ow[None, :] * stride_w - pad_w + kw[:, None]..."}
+{"pid": 50, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000522', '0.000545'])"}
+{"pid": 51, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 3.62, "err": ""}
+{"pid": 51, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 3.61, "err": ""}
+{"pid": 52, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 20.1, "err": ""}
+{"pid": 52, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 20.1, "err": ""}
+{"pid": 53, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 3.29, "err": ""}
+{"pid": 53, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 3.3, "err": ""}
+{"pid": 54, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000523', '0.000544'])"}
+{"pid": 54, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000523', '0.000544'])"}
+{"pid": 55, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000565', '0.000559'])"}
+{"pid": 55, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000565', '0.000559'])"}
+{"pid": 56, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000494', '0.000538'])"}
+{"pid": 56, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000494', '0.000538'])"}
+{"pid": 57, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000558', '0.000564'])"}
+{"pid": 57, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000558', '0.000564'])"}
+{"pid": 58, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 16, 18, 36, 70]), got torch.Size([16, 32, 14, 28, 58])"}
+{"pid": 58, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.974469', '1.801019'])"}
+{"pid": 59, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000567', '0.000574'])"}
+{"pid": 59, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000567', '0.000574'])"}
+{"pid": 60, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000505', '0.000523'])"}
+{"pid": 60, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000505', '0.000523'])"}
+{"pid": 61, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.408558', '1.395352'])"}
+{"pid": 61, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.408558', '1.395352'])"}
+{"pid": 62, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.026400', '0.026409'])"}
+{"pid": 62, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000514', '0.000503'])"}
+{"pid": 63, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000548', '0.000566'])"}
+{"pid": 63, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000548', '0.000566'])"}
+{"pid": 64, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])"}
+{"pid": 64, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])"}
+{"pid": 65, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000571', '0.000552'])"}
+{"pid": 65, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000571', '0.000552'])"}
+{"pid": 66, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000513', '0.000535'])"}
+{"pid": 66, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000513', '0.000535'])"}
+{"pid": 67, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000535', '0.000538'])"}
+{"pid": 67, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.700439', '1.133935'])"}
+{"pid": 68, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 66, 68, 68]), got torch.Size([16, 32, 62, 60, 60])"}
+{"pid": 68, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 66, 68, 68]), got torch.Size([16, 32, 62, 60, 60])"}
+{"pid": 69, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000389', '0.000383'])"}
+{"pid": 69, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 130, 260]), got torch.Size([64, 64, 130, 260])"}
+{"pid": 70, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Triton Error [CUDA]: invalid argument"}
+{"pid": 70, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Triton Error [CUDA]: invalid argument"}
+{"pid": 71, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000500', '0.000480'])"}
+{"pid": 71, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000500', '0.000480'])"}
+{"pid": 72, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Triton Error [CUDA]: invalid argument"}
+{"pid": 72, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Triton Error [CUDA]: invalid argument"}
+{"pid": 73, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 73, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 74, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32, 64, 131084]), got torch.Size([32, 64, 131060])"}
+{"pid": 74, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32, 64, 131084]), got torch.Size([32, 64, 131060])"}
+{"pid": 75, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 257, 766]), got torch.Size([16, 32, 257, 766])"}
+{"pid": 75, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 257, 766]), got torch.Size([16, 32, 257, 766])"}
+{"pid": 76, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 174758]), got torch.Size([64, 128, 174760])"}
+{"pid": 76, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([64, 128, 174758]), got torch.Size([64, 128, 174760])"}
+{"pid": 77, "stage": "refine", "try": 0, "compiled": false, "correct": false, "ms": null, "err": "name 'input_pos' is not defined"}
+{"pid": 77, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.979429', '0.971175'])"}
+{"pid": 78, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000477', '0.000520'])"}
+{"pid": 78, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000477', '0.000520'])"}
+{"pid": 79, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 262145]), got torch.Size([16, 64, 65535])"}
+{"pid": 79, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 262145]), got torch.Size([16, 64, 65535])"}
+{"pid": 80, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000520', '0.000486'])"}
+{"pid": 80, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000520', '0.000486'])"}
+{"pid": 81, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000136', '0.000132'])"}
+{"pid": 81, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000136', '0.000132'])"}
+{"pid": 82, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['51.766853', '51.313042'])"}
+{"pid": 82, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 1.49, "err": ""}
+{"pid": 83, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.117942', '2.995843'])"}
+{"pid": 83, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 84, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['15.308782', '29057192.000000'])"}
+{"pid": 84, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['22.682970', '422943296.000000'])"}
+{"pid": 85, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['13.254599', '20320586.000000'])"}
+{"pid": 85, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['13.254599', '20320586.000000'])"}
+{"pid": 86, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 28:19:\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for kh in range(KH):\n        for kw in range(KW):\n            ih = oh * STRIDE - PAD + kh * DIL\n            iw = ow * STRIDE - PAD + kw..."}
+{"pid": 86, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 28:19:\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for kh in range(KH):\n        for kw in range(KW):\n            ih = oh * STRIDE - PAD + kh * DIL\n            iw = ow * STRIDE - PAD + kw..."}
+{"pid": 87, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000540', '0.000527'])"}
+{"pid": 87, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.000540', '0.000527'])"}
+{"pid": 88, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 0.184, "err": ""}
+{"pid": 88, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 0.184, "err": ""}
+{"pid": 89, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 59.9, "err": ""}
+{"pid": 89, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 60.1, "err": ""}
+{"pid": 90, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 61.0, "err": ""}
+{"pid": 90, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 61.0, "err": ""}
+{"pid": 91, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16644.337891', '32131.107422'])"}
+{"pid": 91, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16644.337891', '32131.107422'])"}
+{"pid": 92, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 92, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32768, 32768]), got torch.Size([32768, 32769])"}
+{"pid": 93, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "timed out after 300 s"}
+{"pid": 93, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 75.7, "err": ""}
+{"pid": 94, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.78, "err": ""}
+{"pid": 94, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 2.78, "err": ""}
+{"pid": 95, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "RuntimeError: expected target dtype to be Long or Byte, but got Float"}
+{"pid": 95, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "RuntimeError: expected target dtype to be Long or Byte, but got Float"}
+{"pid": 96, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.81, "err": ""}
+{"pid": 96, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 2.81, "err": ""}
+{"pid": 97, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32, 32, 512, 1024]), got torch.Size([1024, 512, 1024])"}
+{"pid": 97, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([32, 32, 512, 1024]), got torch.Size([1024, 512, 1024])"}
+{"pid": 98, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 0.751, "err": ""}
+{"pid": 98, "stage": "refine", "try": 1, "compiled": true, "correct": true, "ms": 0.972, "err": ""}
+{"pid": 99, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.000263', '0.999186'])"}
+{"pid": 99, "stage": "refine", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.000263', '0.999186'])"}
+{"pid": 100, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 100, "stage": "refine", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
