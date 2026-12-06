@@ -1,0 +1,15 @@
+{
+ "problems": 25,
+ "correct_by_agent": 1,
+ "n": 1,
+ "refine": 1,
+ "prompt": "detailed",
+ "system": "principles",
+ "system_stage": "refine",
+ "numerics": false,
+ "l2_fuse": true,
+ "resume_from": null,
+ "improved_by_refine": 0,
+ "only_correct": false,
+ "seconds": 2177
+}
