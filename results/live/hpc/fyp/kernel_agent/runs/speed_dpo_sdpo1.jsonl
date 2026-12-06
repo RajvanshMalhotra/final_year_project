@@ -1,2 +1,3 @@
 {"step": "search", "samples": 482, "correct_share": 0.527, "timed_correct": 254, "median_speedup_compile": 0.687, "mean_speedup_compile": 0.636, "faster_than_compile": 36, "tasks": 96, "tasks_with_correct": 49, "minutes": 86.8}
 {"step": "pairs", "pairs": 158, "tasks": 25, "min_gap": 1.25, "median_gap": 1.774}
+{"step": "train", "dir": "/dev/shm/scooby/models/sdpo1_dpo", "beta": 0.1, "lr": 5e-05, "epochs": 1, "nll_w": 1.0, "pairs_file": "/dev/shm/scooby/fyp/kernel_agent/runs/sdpo/sdpo1_pairs.jsonl", "log": [{"epoch": 0, "pairs": 158, "reward_acc": 0.633, "mean_margin": 0.781, "seconds": 87.1}, {"changed_frac_after_bf16_merge": {"10.self_attn.q_proj.weight": 0.2261, "10.mlp.down_proj.weight": 0.1445}}]}

@@ -41,3 +41,13 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:00,  5.12it/s]Fetching 7 files:  43%|████▎     | 3/7 [00:00<00:00,  6.08it/s]Fetching 7 files: 100%|██████████| 7/7 [01:04<00:00, 11.28s/it]Fetching 7 files: 100%|██████████| 7/7 [01:04<00:00,  9.18s/it]
 Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files:   5%|▍         | 1/21 [00:00<00:06,  2.88it/s]Fetching 21 files:  10%|▉         | 2/21 [00:00<00:04,  4.30it/s]Fetching 21 files:  48%|████▊     | 10/21 [00:00<00:00, 19.53it/s]Fetching 21 files:  62%|██████▏   | 13/21 [00:00<00:00, 18.41it/s]Fetching 21 files:  86%|████████▌ | 18/21 [00:01<00:00, 21.70it/s]Fetching 21 files: 100%|██████████| 21/21 [00:01<00:00, 19.92it/s]Fetching 21 files: 100%|██████████| 21/21 [00:01<00:00, 16.96it/s]
+{'epoch': 0, 'pairs': 158, 'reward_acc': 0.633, 'mean_margin': 0.781, 'seconds': 87.1}
+{'changed_frac_after_bf16_merge': {'10.self_attn.q_proj.weight': 0.2261, '10.mlp.down_proj.weight': 0.1445}}
+WARNING:kernels._internals._versions:You are using version 1 of 'kernels-community/activation', but version 2 is available.
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:00,  5.64it/s]Fetching 7 files:  43%|████▎     | 3/7 [00:00<00:00,  5.91it/s]Fetching 7 files: 100%|██████████| 7/7 [00:03<00:00,  1.85it/s]Fetching 7 files: 100%|██████████| 7/7 [00:03<00:00,  2.12it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.87s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.87s/it]
+GPU memory held by the loop after freeing: 0.1 GB
+EVENT {"event": "trained", "utc": "2026-12-06 17:50:17", "dir": "/dev/shm/scooby/models/sdpo1_dpo", "log": [{"epoch": 0, "pairs": 158, "reward_acc": 0.633, "mean_margin": 0.781, "seconds": 87.1}, {"changed_frac_after_bf16_merge": {"10.self_attn.q_proj.weight": 0.2261, "10.mlp.down_proj.weight": 0.1445}}]}
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13142.97it/s]
+  generated 8/40 prompts
+  generated 16/40 prompts
