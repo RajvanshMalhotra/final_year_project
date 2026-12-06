@@ -1,0 +1,431 @@
+== L2 baselines (eager + torch.compile, official timing) Sun Dec  6 16:57:15 UTC 2026
+  0%|          | 0/100 [00:00<?, ?it/s]Using PyTorch Eager Execution on 1_Conv2D_ReLU_BiasAdd.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  1%|          | 1/100 [00:01<02:45,  1.67s/it]Using PyTorch Eager Execution on 2_ConvTranspose2d_BiasAdd_Clamp_Scaling_Clamp_Divide.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  2%|▏         | 2/100 [00:03<03:09,  1.93s/it]Using PyTorch Eager Execution on 3_ConvTranspose3d_Sum_LayerNorm_AvgPool_GELU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  3%|▎         | 3/100 [00:05<02:37,  1.62s/it]Using PyTorch Eager Execution on 4_Conv2d_Mish_Mish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  4%|▍         | 4/100 [00:07<03:05,  1.94s/it]Using PyTorch Eager Execution on 5_ConvTranspose2d_Subtract_Tanh.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  5%|▌         | 5/100 [00:09<02:56,  1.86s/it]Using PyTorch Eager Execution on 6_Conv3d_Softmax_MaxPool_MaxPool.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  6%|▌         | 6/100 [00:09<02:01,  1.29s/it]Using PyTorch Eager Execution on 7_Conv3d_ReLU_LeakyReLU_GELU_Sigmoid_BiasAdd.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  7%|▋         | 7/100 [00:10<02:05,  1.35s/it]Using PyTorch Eager Execution on 8_Conv3d_Divide_Max_GlobalAvgPool_BiasAdd_Sum.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  8%|▊         | 8/100 [00:11<01:57,  1.28s/it]Using PyTorch Eager Execution on 9_Matmul_Subtract_Multiply_ReLU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  9%|▉         | 9/100 [00:12<01:43,  1.14s/it]Using PyTorch Eager Execution on 10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 10%|█         | 10/100 [00:16<03:01,  2.02s/it]Using PyTorch Eager Execution on 11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 11%|█         | 11/100 [00:17<02:19,  1.57s/it]Using PyTorch Eager Execution on 12_Gemm_Multiply_LeakyReLU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 12%|█▏        | 12/100 [00:18<01:55,  1.31s/it]Using PyTorch Eager Execution on 13_ConvTranspose3d_Mean_Add_Softmax_Tanh_Scaling.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 13%|█▎        | 13/100 [00:19<02:04,  1.44s/it]Using PyTorch Eager Execution on 14_Gemm_Divide_Sum_Scaling.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 14%|█▍        | 14/100 [00:20<01:45,  1.23s/it]Using PyTorch Eager Execution on 15_ConvTranspose3d_BatchNorm_Subtract.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 15%|█▌        | 15/100 [00:20<01:19,  1.07it/s]Using PyTorch Eager Execution on 16_ConvTranspose2d_Mish_Add_Hardtanh_Scaling.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 16%|█▌        | 16/100 [00:22<01:42,  1.22s/it]Using PyTorch Eager Execution on 17_Conv2d_InstanceNorm_Divide.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 17%|█▋        | 17/100 [00:23<01:42,  1.24s/it]Using PyTorch Eager Execution on 18_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 18%|█▊        | 18/100 [00:24<01:31,  1.11s/it]Using PyTorch Eager Execution on 19_ConvTranspose2d_GELU_GroupNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 19%|█▉        | 19/100 [00:29<02:46,  2.05s/it]Using PyTorch Eager Execution on 20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 20%|██        | 20/100 [00:29<02:05,  1.57s/it]Using PyTorch Eager Execution on 21_Conv2d_Add_Scale_Sigmoid_GroupNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 21%|██        | 21/100 [00:30<01:52,  1.43s/it]Using PyTorch Eager Execution on 22_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 22%|██▏       | 22/100 [00:31<01:35,  1.22s/it]Using PyTorch Eager Execution on 23_Conv3d_GroupNorm_Mean.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 23%|██▎       | 23/100 [00:31<01:11,  1.08it/s]Using PyTorch Eager Execution on 24_Conv3d_Min_Softmax.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 24%|██▍       | 24/100 [00:31<00:54,  1.40it/s]Using PyTorch Eager Execution on 25_Conv2d_Min_Tanh_Tanh.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 25%|██▌       | 25/100 [00:33<01:06,  1.12it/s]Using PyTorch Eager Execution on 26_ConvTranspose3d_Add_HardSwish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 26%|██▌       | 26/100 [00:35<01:32,  1.25s/it]Using PyTorch Eager Execution on 27_Conv3d_HardSwish_GroupNorm_Mean.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 27%|██▋       | 27/100 [00:36<01:35,  1.31s/it]Using PyTorch Eager Execution on 28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply.py
+[Profiling] Using timing method: cuda_event
+/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py:1794: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
+  return forward_call(*args, **kwargs)
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 28%|██▊       | 28/100 [00:37<01:22,  1.15s/it]Using PyTorch Eager Execution on 29_Matmul_Mish_Mish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 29%|██▉       | 29/100 [00:38<01:12,  1.02s/it]Using PyTorch Eager Execution on 30_Gemm_GroupNorm_Hardtanh.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 30%|███       | 30/100 [00:38<01:05,  1.07it/s]Using PyTorch Eager Execution on 31_Conv2d_Min_Add_Multiply.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 31%|███       | 31/100 [00:40<01:11,  1.04s/it]Using PyTorch Eager Execution on 32_Conv2d_Scaling_Min.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 32%|███▏      | 32/100 [00:42<01:36,  1.41s/it]Using PyTorch Eager Execution on 33_Gemm_Scale_BatchNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 33%|███▎      | 33/100 [00:43<01:21,  1.21s/it]Using PyTorch Eager Execution on 34_ConvTranspose3d_LayerNorm_GELU_Scaling.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 34%|███▍      | 34/100 [00:44<01:20,  1.22s/it]Using PyTorch Eager Execution on 35_Conv2d_Subtract_HardSwish_MaxPool_Mish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 35%|███▌      | 35/100 [00:45<01:20,  1.24s/it]Using PyTorch Eager Execution on 36_ConvTranspose2d_Min_Sum_GELU_Add.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 36%|███▌      | 36/100 [00:45<01:00,  1.06it/s]Using PyTorch Eager Execution on 37_Matmul_Swish_Sum_GroupNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 37%|███▋      | 37/100 [00:47<01:03,  1.01s/it]Using PyTorch Eager Execution on 38_ConvTranspose3d_AvgPool_Clamp_Softmax_Multiply.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 38%|███▊      | 38/100 [00:48<01:08,  1.11s/it]Using PyTorch Eager Execution on 39_Gemm_Scale_BatchNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 39%|███▉      | 39/100 [00:50<01:19,  1.31s/it]Using PyTorch Eager Execution on 40_Matmul_Scaling_ResidualAdd.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 40%|████      | 40/100 [00:51<01:26,  1.45s/it]Using PyTorch Eager Execution on 41_Gemm_BatchNorm_GELU_ReLU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 41%|████      | 41/100 [00:53<01:31,  1.55s/it]Using PyTorch Eager Execution on 42_ConvTranspose2d_GlobalAvgPool_BiasAdd_LogSumExp_Sum_Multiply.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 42%|████▏     | 42/100 [00:55<01:42,  1.77s/it]Using PyTorch Eager Execution on 43_Conv3d_Max_LogSumExp_ReLU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 43%|████▎     | 43/100 [00:56<01:21,  1.43s/it]Using PyTorch Eager Execution on 44_ConvTranspose2d_Multiply_GlobalAvgPool_GlobalAvgPool_Mean.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 44%|████▍     | 44/100 [00:56<01:00,  1.09s/it]Using PyTorch Eager Execution on 45_Gemm_Sigmoid_LogSumExp.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 45%|████▌     | 45/100 [00:58<01:02,  1.13s/it]Using PyTorch Eager Execution on 46_Conv2d_Subtract_Tanh_Subtract_AvgPool.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 46%|████▌     | 46/100 [00:59<01:04,  1.19s/it]Using PyTorch Eager Execution on 47_Conv3d_Mish_Tanh.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 47%|████▋     | 47/100 [01:00<00:54,  1.03s/it]Using PyTorch Eager Execution on 48_Conv3d_Scaling_Tanh_Multiply_Sigmoid.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 48%|████▊     | 48/100 [01:00<00:47,  1.10it/s]Using PyTorch Eager Execution on 49_ConvTranspose3d_Softmax_Sigmoid.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 49%|████▉     | 49/100 [01:01<00:38,  1.34it/s]Using PyTorch Eager Execution on 50_ConvTranspose3d_Scaling_AvgPool_BiasAdd_Scaling.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 50%|█████     | 50/100 [01:02<00:50,  1.01s/it]Using PyTorch Eager Execution on 51_Gemm_Subtract_GlobalAvgPool_LogSumExp_GELU_ResidualAdd.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 51%|█████     | 51/100 [01:03<00:51,  1.04s/it]Using PyTorch Eager Execution on 52_Conv2d_Activation_BatchNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 52%|█████▏    | 52/100 [01:04<00:45,  1.05it/s]Using PyTorch Eager Execution on 53_Gemm_Scaling_Hardtanh_GELU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 53%|█████▎    | 53/100 [01:05<00:46,  1.01it/s]Using PyTorch Eager Execution on 54_Conv2d_Multiply_LeakyReLU_GELU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 54%|█████▍    | 54/100 [01:07<01:00,  1.32s/it]Using PyTorch Eager Execution on 55_Matmul_MaxPool_Sum_Scale.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 55%|█████▌    | 55/100 [01:14<02:09,  2.88s/it]Using PyTorch Eager Execution on 56_Matmul_Sigmoid_Sum.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 56%|█████▌    | 56/100 [01:20<02:54,  3.98s/it]Using PyTorch Eager Execution on 57_Conv2d_ReLU_HardSwish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 57%|█████▋    | 57/100 [01:21<02:05,  2.91s/it]Using PyTorch Eager Execution on 58_ConvTranspose3d_LogSumExp_HardSwish_Subtract_Clamp.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 58%|█████▊    | 58/100 [01:22<01:47,  2.55s/it]Using PyTorch Eager Execution on 59_Matmul_Swish_Scaling.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 59%|█████▉    | 59/100 [01:29<02:34,  3.76s/it]Using PyTorch Eager Execution on 60_ConvTranspose3d_Swish_GroupNorm_HardSwish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 60%|██████    | 60/100 [01:31<02:07,  3.18s/it]Using PyTorch Eager Execution on 61_ConvTranspose3d_ReLU_GroupNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 61%|██████    | 61/100 [01:31<01:32,  2.36s/it]Using PyTorch Eager Execution on 62_Matmul_GroupNorm_LeakyReLU_Sum.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 62%|██████▏   | 62/100 [01:32<01:11,  1.88s/it]Using PyTorch Eager Execution on 63_Gemm_ReLU_Divide.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 63%|██████▎   | 63/100 [01:33<00:56,  1.54s/it]Using PyTorch Eager Execution on 64_Gemm_LogSumExp_LeakyReLU_LeakyReLU_GELU_GELU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 64%|██████▍   | 64/100 [01:34<00:46,  1.30s/it]Using PyTorch Eager Execution on 65_Conv2d_AvgPool_Sigmoid_Sum.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 65%|██████▌   | 65/100 [01:36<00:53,  1.54s/it]Using PyTorch Eager Execution on 66_Matmul_Dropout_Softmax.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 66%|██████▌   | 66/100 [01:37<00:53,  1.56s/it]Using PyTorch Eager Execution on 67_Conv2d_GELU_GlobalAvgPool.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 67%|██████▋   | 67/100 [01:38<00:46,  1.41s/it]Using PyTorch Eager Execution on 68_Matmul_Min_Subtract.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 68%|██████▊   | 68/100 [01:40<00:46,  1.47s/it]Using PyTorch Eager Execution on 69_Conv2d_HardSwish_ReLU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 69%|██████▉   | 69/100 [01:40<00:34,  1.12s/it]Using PyTorch Eager Execution on 70_Gemm_Sigmoid_Scaling_ResidualAdd.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 70%|███████   | 70/100 [01:41<00:29,  1.00it/s]Using PyTorch Eager Execution on 71_Conv2d_Divide_LeakyReLU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 71%|███████   | 71/100 [01:41<00:22,  1.27it/s]Using PyTorch Eager Execution on 72_ConvTranspose3d_BatchNorm_AvgPool_AvgPool.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 72%|███████▏  | 72/100 [01:44<00:34,  1.25s/it]Using PyTorch Eager Execution on 73_Conv2d_BatchNorm_Scaling.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 73%|███████▎  | 73/100 [01:44<00:26,  1.01it/s]Using PyTorch Eager Execution on 74_ConvTranspose3d_LeakyReLU_Multiply_LeakyReLU_Max.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 74%|███████▍  | 74/100 [01:44<00:19,  1.33it/s]Using PyTorch Eager Execution on 75_Gemm_GroupNorm_Min_BiasAdd.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 75%|███████▌  | 75/100 [01:45<00:18,  1.32it/s]Using PyTorch Eager Execution on 76_Gemm_Add_ReLU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 76%|███████▌  | 76/100 [01:46<00:17,  1.34it/s]Using PyTorch Eager Execution on 77_ConvTranspose3d_Scale_BatchNorm_GlobalAvgPool.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 77%|███████▋  | 77/100 [01:46<00:16,  1.37it/s]Using PyTorch Eager Execution on 78_ConvTranspose3d_Max_Max_Sum.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 78%|███████▊  | 78/100 [01:47<00:14,  1.48it/s]Using PyTorch Eager Execution on 79_Conv3d_Multiply_InstanceNorm_Clamp_Multiply_Max.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 79%|███████▉  | 79/100 [01:47<00:11,  1.91it/s]Using PyTorch Eager Execution on 80_Gemm_Max_Subtract_GELU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 80%|████████  | 80/100 [01:48<00:11,  1.70it/s]Using PyTorch Eager Execution on 81_Gemm_Swish_Divide_Clamp_Tanh_Clamp.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 81%|████████  | 81/100 [01:49<00:12,  1.57it/s]Using PyTorch Eager Execution on 82_Conv2d_Tanh_Scaling_BiasAdd_Max.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 82%|████████▏ | 82/100 [01:50<00:15,  1.15it/s]Using PyTorch Eager Execution on 83_Conv3d_GroupNorm_Min_Clamp_Dropout.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 83%|████████▎ | 83/100 [01:51<00:13,  1.23it/s]Using PyTorch Eager Execution on 84_Gemm_BatchNorm_Scaling_Softmax.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 84%|████████▍ | 84/100 [01:51<00:12,  1.25it/s]Using PyTorch Eager Execution on 85_Conv2d_GroupNorm_Scale_MaxPool_Clamp.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 85%|████████▌ | 85/100 [01:52<00:10,  1.49it/s]Using PyTorch Eager Execution on 86_Matmul_Divide_GELU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 86%|████████▌ | 86/100 [01:53<00:09,  1.45it/s]Using PyTorch Eager Execution on 87_Conv2d_Subtract_Subtract_Mish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 87%|████████▋ | 87/100 [01:54<00:11,  1.15it/s]Using PyTorch Eager Execution on 88_Gemm_GroupNorm_Swish_Multiply_Swish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 88%|████████▊ | 88/100 [01:55<00:10,  1.19it/s]Using PyTorch Eager Execution on 89_ConvTranspose3d_MaxPool_Softmax_Subtract_Swish_Max.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 89%|████████▉ | 89/100 [01:56<00:11,  1.08s/it]Using PyTorch Eager Execution on 90_Conv3d_LeakyReLU_Sum_Clamp_GELU.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 90%|█████████ | 90/100 [01:58<00:12,  1.24s/it]Using PyTorch Eager Execution on 91_ConvTranspose2d_Softmax_BiasAdd_Scaling_Sigmoid.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 91%|█████████ | 91/100 [01:59<00:11,  1.23s/it]Using PyTorch Eager Execution on 92_Conv2d_GroupNorm_Tanh_HardSwish_ResidualAdd_LogSumExp.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 92%|█████████▏| 92/100 [02:00<00:08,  1.03s/it]Using PyTorch Eager Execution on 93_ConvTranspose2d_Add_Min_GELU_Multiply.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 93%|█████████▎| 93/100 [02:00<00:06,  1.03it/s]Using PyTorch Eager Execution on 94_Gemm_BiasAdd_Hardtanh_Mish_GroupNorm.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 94%|█████████▍| 94/100 [02:01<00:05,  1.11it/s]Using PyTorch Eager Execution on 95_Matmul_Add_Swish_Tanh_GELU_Hardtanh.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 95%|█████████▌| 95/100 [02:02<00:04,  1.17it/s]Using PyTorch Eager Execution on 96_ConvTranspose3d_Multiply_Max_GlobalAvgPool_Clamp.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 96%|█████████▌| 96/100 [02:03<00:04,  1.07s/it]Using PyTorch Eager Execution on 97_Matmul_BatchNorm_BiasAdd_Divide_Swish.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 97%|█████████▋| 97/100 [02:04<00:02,  1.03it/s]Using PyTorch Eager Execution on 98_Matmul_AvgPool_GELU_Scale_Max.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 98%|█████████▊| 98/100 [02:05<00:01,  1.12it/s]Using PyTorch Eager Execution on 99_Matmul_GELU_Softmax.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 99%|█████████▉| 99/100 [02:06<00:00,  1.19it/s]Using PyTorch Eager Execution on 100_ConvTranspose3d_Clamp_Min_Divide.py
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+100%|██████████| 100/100 [02:07<00:00,  1.12s/it]100%|██████████| 100/100 [02:07<00:00,  1.28s/it]
+wrote /workspace/KernelBench/results/timing/H100_SXM_vast/baseline_time_torch.json
+  0%|          | 0/100 [00:00<?, ?it/s]Using torch.compile to compile model 1_Conv2D_ReLU_BiasAdd.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  1%|          | 1/100 [00:04<07:53,  4.78s/it]Using torch.compile to compile model 2_ConvTranspose2d_BiasAdd_Clamp_Scaling_Clamp_Divide.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  2%|▏         | 2/100 [00:06<05:14,  3.21s/it]Using torch.compile to compile model 3_ConvTranspose3d_Sum_LayerNorm_AvgPool_GELU.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  3%|▎         | 3/100 [00:08<03:47,  2.34s/it]Using torch.compile to compile model 4_Conv2d_Mish_Mish.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  4%|▍         | 4/100 [00:14<06:09,  3.85s/it]Using torch.compile to compile model 5_ConvTranspose2d_Subtract_Tanh.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  5%|▌         | 5/100 [00:16<05:19,  3.36s/it]Using torch.compile to compile model 6_Conv3d_Softmax_MaxPool_MaxPool.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  6%|▌         | 6/100 [00:17<03:54,  2.50s/it]Using torch.compile to compile model 7_Conv3d_ReLU_LeakyReLU_GELU_Sigmoid_BiasAdd.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  7%|▋         | 7/100 [00:19<03:26,  2.22s/it]Using torch.compile to compile model 8_Conv3d_Divide_Max_GlobalAvgPool_BiasAdd_Sum.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  8%|▊         | 8/100 [00:22<03:52,  2.53s/it]Using torch.compile to compile model 9_Matmul_Subtract_Multiply_ReLU.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+  9%|▉         | 9/100 [00:23<03:08,  2.07s/it]Using torch.compile to compile model 10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 10%|█         | 10/100 [00:28<04:19,  2.89s/it]Using torch.compile to compile model 11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 11%|█         | 11/100 [00:31<04:14,  2.86s/it]Using torch.compile to compile model 12_Gemm_Multiply_LeakyReLU.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 12%|█▏        | 12/100 [00:32<03:21,  2.28s/it]Using torch.compile to compile model 13_ConvTranspose3d_Mean_Add_Softmax_Tanh_Scaling.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 13%|█▎        | 13/100 [00:34<03:24,  2.35s/it]Using torch.compile to compile model 14_Gemm_Divide_Sum_Scaling.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 14%|█▍        | 14/100 [00:35<02:45,  1.92s/it]Using torch.compile to compile model 15_ConvTranspose3d_BatchNorm_Subtract.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 15%|█▌        | 15/100 [00:36<02:28,  1.74s/it]Using torch.compile to compile model 16_ConvTranspose2d_Mish_Add_Hardtanh_Scaling.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 16%|█▌        | 16/100 [00:40<03:02,  2.18s/it]Using torch.compile to compile model 17_Conv2d_InstanceNorm_Divide.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 17%|█▋        | 17/100 [00:42<03:18,  2.39s/it]Using torch.compile to compile model 18_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 18%|█▊        | 18/100 [00:43<02:44,  2.01s/it]Using torch.compile to compile model 19_ConvTranspose2d_GELU_GroupNorm.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 19%|█▉        | 19/100 [00:51<04:51,  3.60s/it]Using torch.compile to compile model 20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 20%|██        | 20/100 [00:51<03:33,  2.67s/it]Using torch.compile to compile model 21_Conv2d_Add_Scale_Sigmoid_GroupNorm.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 21%|██        | 21/100 [00:54<03:25,  2.60s/it]Using torch.compile to compile model 22_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 22%|██▏       | 22/100 [00:56<03:05,  2.37s/it]Using torch.compile to compile model 23_Conv3d_GroupNorm_Mean.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 23%|██▎       | 23/100 [00:57<02:37,  2.05s/it]Using torch.compile to compile model 24_Conv3d_Min_Softmax.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 24%|██▍       | 24/100 [00:58<02:14,  1.77s/it]Using torch.compile to compile model 25_Conv2d_Min_Tanh_Tanh.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 25%|██▌       | 25/100 [01:01<02:32,  2.03s/it]Using torch.compile to compile model 26_ConvTranspose3d_Add_HardSwish.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 26%|██▌       | 26/100 [01:03<02:39,  2.16s/it]Using torch.compile to compile model 27_Conv3d_HardSwish_GroupNorm_Mean.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 27%|██▋       | 27/100 [01:05<02:30,  2.06s/it]Using torch.compile to compile model 28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py:1794: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
+  return forward_call(*args, **kwargs)
+/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py:1794: UserWarning: input's size at dim=1 does not match num_features. You can silence this warning by not passing in num_features, which is not used because affine=False
+  return forward_call(*args, **kwargs)
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 28%|██▊       | 28/100 [01:06<02:07,  1.77s/it]Using torch.compile to compile model 29_Matmul_Mish_Mish.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 29%|██▉       | 29/100 [01:07<01:55,  1.62s/it]Using torch.compile to compile model 30_Gemm_GroupNorm_Hardtanh.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 30%|███       | 30/100 [01:08<01:44,  1.49s/it]Using torch.compile to compile model 31_Conv2d_Min_Add_Multiply.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 31%|███       | 31/100 [01:10<01:50,  1.60s/it]Using torch.compile to compile model 32_Conv2d_Scaling_Min.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 32%|███▏      | 32/100 [01:14<02:24,  2.13s/it]Using torch.compile to compile model 33_Gemm_Scale_BatchNorm.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 33%|███▎      | 33/100 [01:15<02:06,  1.89s/it]Using torch.compile to compile model 34_ConvTranspose3d_LayerNorm_GELU_Scaling.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 34%|███▍      | 34/100 [01:16<01:51,  1.69s/it]Using torch.compile to compile model 35_Conv2d_Subtract_HardSwish_MaxPool_Mish.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 35%|███▌      | 35/100 [01:18<01:49,  1.68s/it]Using torch.compile to compile model 36_ConvTranspose2d_Min_Sum_GELU_Add.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 36%|███▌      | 36/100 [01:20<01:47,  1.68s/it]Using torch.compile to compile model 37_Matmul_Swish_Sum_GroupNorm.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 37%|███▋      | 37/100 [01:21<01:48,  1.72s/it]Using torch.compile to compile model 38_ConvTranspose3d_AvgPool_Clamp_Softmax_Multiply.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 38%|███▊      | 38/100 [01:23<01:45,  1.70s/it]Using torch.compile to compile model 39_Gemm_Scale_BatchNorm.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 39%|███▉      | 39/100 [01:25<01:55,  1.90s/it]Using torch.compile to compile model 40_Matmul_Scaling_ResidualAdd.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 5, trials 100
+ 40%|████      | 40/100 [01:27<01:55,  1.93s/it]Using torch.compile to compile model 41_Gemm_BatchNorm_GELU_ReLU.py with inductor backend and default mode
+[Profiling] Using timing method: cuda_event

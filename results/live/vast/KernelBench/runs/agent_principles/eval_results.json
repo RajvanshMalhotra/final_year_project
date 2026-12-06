@@ -2088,5 +2088,167 @@
             "runtime": -1.0,
             "runtime_stats": {}
         }
+    ],
+    "93": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 75.6,
+            "runtime_stats": {
+                "mean": 75.6,
+                "std": 0.484,
+                "min": 75.5,
+                "max": 80.4,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "94": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 2.74,
+            "runtime_stats": {
+                "mean": 2.74,
+                "std": 0.0963,
+                "min": 2.71,
+                "max": 3.24,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "95": [
+        {
+            "sample_id": 0,
+            "compiled": false,
+            "correctness": false,
+            "metadata": {
+                "other_error": "error: expected target dtype to be Long or Byte, but got Float",
+                "other_error_name": "builtins.RuntimeError",
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "96": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 2.74,
+            "runtime_stats": {
+                "mean": 2.74,
+                "std": 0.124,
+                "min": 2.71,
+                "max": 3.23,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "97": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([32, 32, 512, 1024]), got torch.Size([1024, 512, 1024])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "98": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 0.726,
+            "runtime_stats": {
+                "mean": 0.726,
+                "std": 0.0273,
+                "min": 0.717,
+                "max": 0.847,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "99": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "1.000263",
+                    "0.999186",
+                    "0.997884",
+                    "0.999415",
+                    "0.999977"
+                ],
+                "avg_difference": [
+                    "1.000263",
+                    "0.999186",
+                    "0.997884",
+                    "0.999415",
+                    "0.999977"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "100": [
+        {
+            "sample_id": 0,
+            "compiled": false,
+            "correctness": false,
+            "metadata": {
+                "cuda_error": "CUDA Error: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2\n\n",
+                "cuda_error_name": "torch.AcceleratorError",
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
     ]
 }

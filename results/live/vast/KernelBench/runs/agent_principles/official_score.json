@@ -1,0 +1,20 @@
+{
+ "all100": {
+  "fast_0": 0.49,
+  "fast_1_eager": 0.14,
+  "fast_1.5_eager": 0.11,
+  "median_speedup_eager": 0.983,
+  "fast_1_compile": 0.09,
+  "fast_1.5_compile": 0.01,
+  "median_speedup_compile": 0.982
+ },
+ "held80": {
+  "fast_0": 0.4125,
+  "fast_1_eager": 0.125,
+  "fast_1.5_eager": 0.1,
+  "median_speedup_eager": 0.986,
+  "fast_1_compile": 0.0625,
+  "fast_1.5_compile": 0.0125,
+  "median_speedup_compile": 0.983
+ }
+}
