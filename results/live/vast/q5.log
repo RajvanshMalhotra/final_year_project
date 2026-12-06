@@ -1698,3 +1698,97 @@ Adding Eval Result to file for problem 38 sample 0
 --------------------------------------------------------------------------------------------------------------------------------
 [Curr batch] Evaluation took 29.41 seconds
 Processing batches:  38%|███▊      | 38/100 [15:44<40:35, 39.28s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 61
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: ModelNew.forward() missing 1 required positional argument: 'b'
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ModelNew.forward() missing 1 required positional argument: 'b'
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 39, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': "ModelNew.forward() missing 1 required positional argument: 'b'", 'runtime_error_name': 'builtins.TypeError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: ModelNew.forward() missing 1 required positional argument: \'b\'\n'} runtime=-1.0 runtime_stats={} ref_runtime=10.1 ref_runtime_stats={'mean': 10.1, 'std': 0.0272, 'min': 10.1, 'max': 10.4, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 39 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 29.85 seconds
+Processing batches:  39%|███▉      | 39/100 [16:14<37:06, 36.50s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 60
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 40, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.733431', '1.733664', '1.733283', '1.733240', '1.732937'], 'avg_difference': ['0.865977', '0.865953', '0.865968', '0.865955', '0.866011'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=8.44 ref_runtime_stats={'mean': 8.44, 'std': 0.00545, 'min': 8.43, 'max': 8.45, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 40 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 8.99 seconds
+Processing batches:  40%|████      | 40/100 [16:23<28:17, 28.30s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 59
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 6 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 41, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 6 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 41 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.74 seconds
+Processing batches:  41%|████      | 41/100 [16:28<20:55, 21.28s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 58
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 5 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 42, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 5 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 42 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.65 seconds
+Processing batches:  42%|████▏     | 42/100 [16:34<16:04, 16.63s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 57
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 5 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 43, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 5 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 43 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.12 seconds
+Processing batches:  43%|████▎     | 43/100 [16:39<12:33, 13.22s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 56
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 44, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.968484', '0.962742', '0.961230', '0.974817', '0.966335'], 'avg_difference': ['0.499979', '0.499972', '0.499964', '0.499983', '0.499965'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=5.91 ref_runtime_stats={'mean': 5.91, 'std': 0.13, 'min': 5.89, 'max': 7.2, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 44 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 23.66 seconds
+Processing batches:  44%|████▍     | 44/100 [17:03<15:18, 16.39s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 55
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 45, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.642048', '0.637298', '0.658464', '0.652685', '0.633739'], 'avg_difference': ['0.499996', '0.500002', '0.500001', '0.500003', '0.499990'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=6.53 ref_runtime_stats={'mean': 6.53, 'std': 0.0116, 'min': 6.5, 'max': 6.56, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 45 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 148.51 seconds
+Processing batches:  45%|████▌     | 45/100 [19:32<51:24, 56.08s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 54
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 46, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.794194', '0.806671', '0.799700', '0.803460', '0.802253'], 'avg_difference': ['0.493513', '0.493504', '0.493516', '0.493513', '0.493506'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=9.17 ref_runtime_stats={'mean': 9.17, 'std': 0.0895, 'min': 9.16, 'max': 10.1, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 46 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 76.30 seconds
+Processing batches:  46%|████▌     | 46/100 [20:48<55:58, 62.19s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 53
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 2 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 47, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 2 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 47 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.61 seconds
+Processing batches:  47%|████▋     | 47/100 [20:53<39:43, 44.97s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 52
