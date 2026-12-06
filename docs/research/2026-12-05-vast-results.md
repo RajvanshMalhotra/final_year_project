@@ -91,3 +91,4 @@ Reasoning check (84 logged best/worst replies of round 1): the "Plan" text talks
 near 1.0x torch.compile were checked by hand: real Triton launches (no fallback to torch), on single elementwise ops
 where torch.compile is already at memory bandwidth, so the speed term (0.5*log2 speedup ~ +0.01) barely separates
 samples. Speed bias after one round: NOT visible. The reward is still driven by correctness.
+Seed 3 abandoned: the shared HPC /home is full again (20 KB free at 07:10 IST, filled by other users). pg6 is final at 3 seeds.
