@@ -51,3 +51,4 @@ EVENT {"event": "trained", "utc": "2026-12-06 17:50:17", "dir": "/dev/shm/scooby
 Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13142.97it/s]
   generated 8/40 prompts
   generated 16/40 prompts
+  generated 24/40 prompts
