@@ -35,6 +35,57 @@ REFINE = ("\n\nHere is a CORRECT Triton implementation (verified on random input
 FIX = ("\n\nHere is an earlier attempt:\n```python\n{code}\n```\nKernelBench rejected it: {err}\n"
        "Write a corrected version. Reply with the full ModelNew code.")
 
+# --prompt detailed (6 Dec, user's idea: "make it faster" is too vague): measured facts about THIS kernel (time vs
+# eager and torch.compile, minimum bytes moved, % of the H100 bandwidth limit) plus a concrete H100 checklist.
+H100_GBS = 3350.0                                       # H100 SXM HBM3 peak, GB/s
+GUIDE = """H100 optimisation checklist (apply what fits this problem):
+1. Memory-bound ops (elementwise, reductions, norms, softmax, losses): read each input once, write each output once.
+   Fuse every operation into ONE kernel; never write intermediates to global memory; drop copies you do not need
+   (.contiguous(), .clone(), extra torch ops in forward). Elementwise: BLOCK_SIZE 1024-8192, num_warps 4-8.
+   Row reductions: one program per row, BLOCK = triton.next_power_of_2(row length) if it is <= 16384, else loop over
+   chunks keeping accumulators in registers; one pass where possible (online max+sum for softmax, Welford for var).
+2. Compute-bound ops (matmul, bmm, conv): tile with tl.dot over BLOCK_M x BLOCK_N x BLOCK_K (e.g. 128x128x32,
+   num_warps 8, num_stages 3-4), group program ids along M (GROUP_M = 8) for L2 reuse, accumulate in fp32, and pass
+   input_precision="ieee" to tl.dot: the default TF32 rounding breaks the 1e-4 fp32 tolerance.
+3. Wrap the kernel in @triton.autotune with 3-6 configs (block sizes, num_warps, num_stages), key = the sizes.
+4. Small problems (under ~1M elements): launch overhead dominates; one kernel launch, nothing else in forward.
+5. Contiguous vectorised access: offs = pid * BLOCK + tl.arange(0, BLOCK); mask only the tail; use int64 offsets
+   when the tensor has more than 2**31 elements.
+6. The Triton kernel must do the main computation; do not call PyTorch for it."""
+REFINE_DETAILED = ("\n\nHere is a CORRECT Triton implementation (verified on random inputs):\n```python\n{code}\n```\n"
+                   "Measured on an H100: it runs in {ms:.4f} ms; PyTorch eager {eager:.4f} ms; torch.compile {comp:.4f} ms. "
+                   "Target: faster than {target:.4f} ms.\n"
+                   "Data movement: the problem reads and writes at least {mb:.1f} MB, which takes at least {floor:.4f} ms "
+                   "at the H100's 3.35 TB/s; your kernel reaches {pct:.0f}% of that bandwidth limit. {diag}\n\n"
+                   + GUIDE + "\n\nFirst write a short plan (which checklist items you apply, expected time), then "
+                   "the full ModelNew code.")
+FIX_DETAILED = ("\n\nHere is an earlier attempt:\n```python\n{code}\n```\nKernelBench rejected it: {err}\n"
+                "Common causes: wrong output shape or dtype, a missing mask on the last block, int32 index overflow, "
+                "TF32 rounding in tl.dot (use input_precision=\"ieee\"), a reduction over the wrong axis. Find the cause, "
+                "then write a corrected version. Reply with the full ModelNew code.")
+
+
+def diagnose(pct: float, name: str) -> str:
+    if any(k in name.lower() for k in ("matmul", "matrix", "conv", "bmm", "gemm")):
+        return "This is compute-bound: the bandwidth figure is only a floor; use checklist item 2."
+    if pct < 50:
+        return "Far below the bandwidth limit: the kernel moves extra data, launches too many kernels, or uses blocks that are too small."
+    return "Already near the bandwidth limit: only less data movement (fusion, no copies) or less launch overhead can help."
+
+
+def io_bytes(ref: str) -> dict:
+    """Minimum data movement of a problem: its inputs, parameters and outputs (each read or written once)."""
+    import torch
+    ns: dict = {}
+    exec(compile(pathlib.Path(ref).read_text(), ref, "exec"), ns)
+    m = ns["Model"](*ns["get_init_inputs"]()).cuda().eval()
+    xs = [x.cuda() if isinstance(x, torch.Tensor) else x for x in ns["get_inputs"]()]
+    with torch.no_grad():
+        out = m(*xs)
+    outs = out if isinstance(out, (tuple, list)) else [out]
+    t = [x for x in xs if isinstance(x, torch.Tensor)] + list(m.parameters()) + [o for o in outs if isinstance(o, torch.Tensor)]
+    return {"bytes": sum(x.numel() * x.element_size() for x in t)}
+
 
 def eval_one(ref: str, cand: str) -> dict:
     """KernelBench's eval_kernel_against_ref in THIS process (called in a child process: CUDA errors are sticky)."""
@@ -53,11 +104,12 @@ def eval_one(ref: str, cand: str) -> dict:
     return {"compiled": r.compiled, "correct": r.correctness, "ms": r.runtime if r.correctness else None, "err": err}
 
 
-def run_eval(ref: pathlib.Path, cand: pathlib.Path) -> dict:
+def run_eval(ref: pathlib.Path, cand: pathlib.Path | None = None) -> dict:
     from kernel_agent.loop import _GpuLock
+    args = ["--eval-one", str(ref), str(cand)] if cand else ["--io-bytes", str(ref)]
     with _GpuLock(shared=False):                       # one timed evaluation at a time on this GPU
         try:
-            p = subprocess.run([sys.executable, "-m", "kernel_agent.kb_agent", "--eval-one", str(ref), str(cand)],
+            p = subprocess.run([sys.executable, "-m", "kernel_agent.kb_agent", *args],
                                capture_output=True, text=True, timeout=300, env=ENV, cwd=KB)
             line = next((l for l in p.stdout.splitlines() if l.startswith("RESULT ")), None)
             return json.loads(line[7:]) if line else {"compiled": False, "correct": False,
@@ -69,6 +121,10 @@ def run_eval(ref: pathlib.Path, cand: pathlib.Path) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--eval-one", nargs=2, default=None)
+    ap.add_argument("--io-bytes", default=None)
+    ap.add_argument("--prompt", choices=["basic", "detailed"], default="basic", help="refine / fix prompt")
+    ap.add_argument("--resume-from", default=None,
+                    help="reuse stage 1 (the sampled tries) of an earlier agent run: an A/B test of the refine prompt")
     ap.add_argument("--model")
     ap.add_argument("--name")
     ap.add_argument("--n", type=int, default=4)
@@ -76,9 +132,9 @@ def main():
     ap.add_argument("--problems", default="1-100")
     ap.add_argument("--no-official", action="store_true", help="smoke test: skip the official evaluation")
     a = ap.parse_args()
-    if a.eval_one:
+    if a.eval_one or a.io_bytes:
         try:
-            res = eval_one(*a.eval_one)
+            res = eval_one(*a.eval_one) if a.eval_one else io_bytes(a.io_bytes)
         except Exception as e:                         # noqa: BLE001 - reported to the parent
             res = {"compiled": False, "correct": False, "err": f"{type(e).__name__}: {str(e)[:500]}"}
         print("RESULT " + json.dumps(res), flush=True)
@@ -139,20 +195,45 @@ def main():
             elif not res.get("correct") and code.strip():
                 last_bad[pid] = (code, res.get("err", ""))
 
-    first = gen([prompts[pid] for pid in probs], a.n, greedy_first=True)   # try 0 = the one-shot greedy kernel
-    for pid, codes in zip(probs, first):
-        try_all("sample", pid, codes)
+    if a.resume_from:                                   # same stage 1 as the earlier run, so only the prompt differs
+        src = KB / "runs" / a.resume_from
+        for r in map(json.loads, (src / "agent_log.jsonl").read_text().splitlines()):
+            if r["stage"] != "sample" or r["pid"] not in probs:
+                continue
+            code = (src / "tries" / f"{r['pid']}_sample_{r['try']}.py").read_text()
+            with log.open("a") as fh:
+                fh.write(json.dumps({**r, "reused_from": a.resume_from}) + "\n")
+            if r.get("correct") and r.get("ms") and (r["pid"] not in best or r["ms"] < best[r["pid"]]["ms"]):
+                best[r["pid"]] = {"ms": r["ms"], "code": code, "stage": "sample"}
+            elif not r.get("correct") and code.strip():
+                last_bad[r["pid"]] = (code, r.get("err", ""))
+    else:
+        first = gen([prompts[pid] for pid in probs], a.n, greedy_first=True)   # try 0 = the one-shot greedy kernel
+        for pid, codes in zip(probs, first):
+            try_all("sample", pid, codes)
     print(f"stage 1: {len(best)}/{len(probs)} problems with a correct kernel, {time.time() - t0:.0f}s", flush=True)
     if a.refine:
         todo = list(probs)
         msgs = []
         for pid in todo:
             b = base.get(pid, {})
-            if pid in best and b.get("eager") and b.get("comp"):
+            if pid in best and b.get("eager") and b.get("comp") and a.prompt == "detailed":
+                ms = best[pid]["ms"]
+                mb = run_eval(probs[pid]).get("bytes", 0) / 1e6
+                floor = mb / 1e3 / H100_GBS * 1e3          # MB -> GB, / (GB/s) -> s, -> ms
+                pct = 100 * floor / ms if ms else 0
+                msgs.append(prompts[pid] + REFINE_DETAILED.format(
+                    code=best[pid]["code"].strip(), ms=ms, eager=b["eager"], comp=b["comp"],
+                    target=min(b["eager"], b["comp"]), mb=mb, floor=floor, pct=pct,
+                    diag=diagnose(pct, probs[pid].name)))
+                with log.open("a") as fh:
+                    fh.write(json.dumps({"pid": pid, "stage": "roofline", "mb": mb, "floor_ms": floor, "pct": pct}) + "\n")
+            elif pid in best and b.get("eager") and b.get("comp"):
                 msgs.append(prompts[pid] + REFINE.format(code=best[pid]["code"].strip(), ms=best[pid]["ms"],
                                                          eager=b["eager"], comp=b["comp"]))
             elif pid in last_bad:
-                msgs.append(prompts[pid] + FIX.format(code=last_bad[pid][0].strip(), err=last_bad[pid][1][:600]))
+                fix = FIX_DETAILED if a.prompt == "detailed" else FIX
+                msgs.append(prompts[pid] + fix.format(code=last_bad[pid][0].strip(), err=last_bad[pid][1][:600]))
             else:
                 msgs.append(prompts[pid])
         for pid, codes in zip(todo, gen(msgs, a.refine)):
@@ -166,6 +247,7 @@ def main():
         elif pid in last_bad:
             f.write_text(last_bad[pid][0])
     summary = {"problems": len(probs), "correct_by_agent": len(best), "n": a.n, "refine": a.refine,
+               "prompt": a.prompt, "resume_from": a.resume_from,
                "improved_by_refine": sum(1 for b in best.values() if b["stage"] == "refine"),
                "seconds": round(time.time() - t0)}
     (out / "agent_summary.json").write_text(json.dumps(summary, indent=1))
