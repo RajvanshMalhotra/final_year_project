@@ -237,3 +237,15 @@ Update 21:40 UTC (user's design, replaces the single SFT above, still before any
 fixed seed split, fuse_sft.py), then GRPO (phase speed, 8 steps x 8 tasks x 8 samples) on half B ONLY (117 problems
 whose solutions were never shown). Same two official tests after EACH stage. GRPO's default pool no longer contains
 KernelBench L2; checker's lazy-kernel message made neutral (it used to say "move it into your kernel").
+
+## 6 Dec 21:38 UTC: fuse SFT (half A), RESULT: L2 1-25 correct 1/25 -> 16/25 (official)
+
+l2_fusesft_p1_25 (fuse_sft model = grpo2_r2 + SFT on 117 fused-epilogue solutions of L2-style TRAINING problems; same
+agent settings as l2_p1_25), official KernelBench eval, H100 SXM:
+fast_0 16/25 (64%) vs 1/25; fast_1 vs eager 11/25 (44%) vs 0; fast_1 vs compile 2/25 (problems 9 at 1.01x, 12 at
+1.00x: ties); median speedup of correct kernels 1.02x eager, 0.64x compile.
+Unseen by our training: 11 of 18 correct (61%); seen in GRPO (5,6,7,11,16,19,23): 5 of 7.
+Checked by hand: every correct kernel keeps conv / ConvTranspose / GEMM in PyTorch and fuses part of the epilogue in
+Triton (1-9 Triton ops per kernel); some fuse little (8, 17: one op) and leave norms / pools in PyTorch. Best vs
+eager: 2 (1.92x), 16 (1.64x), 21 (1.37x), 7 (1.33x), 1 (1.25x).
+Pending: L1 damage check (r2 = 42%), then GRPO on half B and the same two tests.
