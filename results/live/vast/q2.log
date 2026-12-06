@@ -1,2 +1,1255 @@
 == TF32 conv test: L1 problems 50-87, same settings as agent_principles + --numerics Sun Dec  6 17:46:13 UTC 2026
 Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 14024.90it/s]
+stage 1: 5/38 problems with a correct kernel, 2935s
+stage 2: 5/38 problems with a correct kernel, 4748s
+AGENT {"problems": 38, "correct_by_agent": 5, "n": 2, "refine": 2, "prompt": "detailed", "system": "principles", "system_stage": "refine", "numerics": true, "resume_from": null, "improved_by_refine": 2, "only_correct": false, "seconds": 4748}
+Starting Batch Eval with config: EvalConfig({'run_name': 'agent_tf32', 'dataset_src': 'local', 'dataset_name': 'ScalingIntelligence/KernelBench', 'level': 1, 'subset': [None, None], 'problem_ids': 'None', 'eval_mode': 'local', 'gpu': 'H100', 'gpu_arch': ['Hopper'], 'runs_dir': '/workspace/KernelBench/runs', 'verbose': False, 'num_correct_trials': 5, 'num_perf_trials': 100, 'timeout': 300, 'measure_performance': True, 'timing_method': 'cuda_event', 'build_cache': False, 'num_cpu_workers': 20, 'kernel_eval_build_dir': '/workspace/KernelBench/cache', 'num_gpu_devices': 1, 'backend': 'triton', 'precision': 'fp32', 'num_samples_per_problem': 1, 'pass_at_k_values': [1]})
+Evaluating 1 sample(s) each for level 1 problems: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]
+Start evaluation on 100 unevaluated samples in range: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100]
+Processing batches:   0%|          | 0/100 [00:00<?, ?it/s][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 99
+[ERROR] Evaluation FAILED for Problem ID: 1, Sample ID: 0: Kernel not found for problem 1 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/1/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 1, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 1 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 1 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.97 seconds
+Processing batches:   1%|          | 1/100 [00:03<06:33,  3.98s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 98
+[ERROR] Evaluation FAILED for Problem ID: 2, Sample ID: 0: Kernel not found for problem 2 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/2/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 2, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 2 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 2 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.13 seconds
+Processing batches:   2%|▏         | 2/100 [00:08<06:41,  4.09s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 97
+[ERROR] Evaluation FAILED for Problem ID: 3, Sample ID: 0: Kernel not found for problem 3 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/3/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 3, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 3 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 3 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.00 seconds
+Processing batches:   3%|▎         | 3/100 [00:12<06:35,  4.08s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 96
+[ERROR] Evaluation FAILED for Problem ID: 4, Sample ID: 0: Kernel not found for problem 4 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/4/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 4, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 4 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 4 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.19 seconds
+Processing batches:   4%|▍         | 4/100 [00:16<06:37,  4.14s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 95
+[ERROR] Evaluation FAILED for Problem ID: 5, Sample ID: 0: Kernel not found for problem 5 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/5/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 5, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 5 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 5 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.07 seconds
+Processing batches:   5%|▌         | 5/100 [00:20<06:32,  4.14s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 94
+[ERROR] Evaluation FAILED for Problem ID: 6, Sample ID: 0: Kernel not found for problem 6 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/6/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 6, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 6 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 6 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.00 seconds
+Processing batches:   6%|▌         | 6/100 [00:24<06:25,  4.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 93
+[ERROR] Evaluation FAILED for Problem ID: 7, Sample ID: 0: Kernel not found for problem 7 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/7/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 7, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 7 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 7 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.04 seconds
+Processing batches:   7%|▋         | 7/100 [00:28<06:21,  4.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 92
+[ERROR] Evaluation FAILED for Problem ID: 8, Sample ID: 0: Kernel not found for problem 8 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/8/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 8, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 8 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 8 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.10 seconds
+Processing batches:   8%|▊         | 8/100 [00:32<06:18,  4.12s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 91
+[ERROR] Evaluation FAILED for Problem ID: 9, Sample ID: 0: Kernel not found for problem 9 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/9/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 9, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 9 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 9 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.98 seconds
+Processing batches:   9%|▉         | 9/100 [00:36<06:12,  4.09s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 90
+[ERROR] Evaluation FAILED for Problem ID: 10, Sample ID: 0: Kernel not found for problem 10 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/10/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 10, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 10 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 10 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.06 seconds
+Processing batches:  10%|█         | 10/100 [00:40<06:08,  4.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 89
+[ERROR] Evaluation FAILED for Problem ID: 11, Sample ID: 0: Kernel not found for problem 11 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/11/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 11, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 11 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 11 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.09 seconds
+Processing batches:  11%|█         | 11/100 [00:45<06:05,  4.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 88
+[ERROR] Evaluation FAILED for Problem ID: 12, Sample ID: 0: Kernel not found for problem 12 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/12/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 12, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 12 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 12 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.06 seconds
+Processing batches:  12%|█▏        | 12/100 [00:49<06:01,  4.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 87
+[ERROR] Evaluation FAILED for Problem ID: 13, Sample ID: 0: Kernel not found for problem 13 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/13/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 13, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 13 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 13 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.01 seconds
+Processing batches:  13%|█▎        | 13/100 [00:53<05:56,  4.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 86
+[ERROR] Evaluation FAILED for Problem ID: 14, Sample ID: 0: Kernel not found for problem 14 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/14/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 14, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 14 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 14 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.05 seconds
+Processing batches:  14%|█▍        | 14/100 [00:57<05:52,  4.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 85
+[ERROR] Evaluation FAILED for Problem ID: 15, Sample ID: 0: Kernel not found for problem 15 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/15/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 15, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 15 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 15 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.00 seconds
+Processing batches:  15%|█▌        | 15/100 [01:01<05:46,  4.08s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 84
+[ERROR] Evaluation FAILED for Problem ID: 16, Sample ID: 0: Kernel not found for problem 16 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/16/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 16, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 16 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 16 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.99 seconds
+Processing batches:  16%|█▌        | 16/100 [01:05<05:41,  4.07s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 83
+[ERROR] Evaluation FAILED for Problem ID: 17, Sample ID: 0: Kernel not found for problem 17 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/17/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 17, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 17 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 17 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.01 seconds
+Processing batches:  17%|█▋        | 17/100 [01:09<05:37,  4.06s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 82
+[ERROR] Evaluation FAILED for Problem ID: 18, Sample ID: 0: Kernel not found for problem 18 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/18/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 18, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 18 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 18 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.01 seconds
+Processing batches:  18%|█▊        | 18/100 [01:13<05:33,  4.06s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 81
+[ERROR] Evaluation FAILED for Problem ID: 19, Sample ID: 0: Kernel not found for problem 19 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/19/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 19, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 19 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 19 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.31 seconds
+Processing batches:  19%|█▉        | 19/100 [01:17<05:36,  4.15s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 80
+[ERROR] Evaluation FAILED for Problem ID: 20, Sample ID: 0: Kernel not found for problem 20 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/20/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 20, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 20 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 20 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.97 seconds
+Processing batches:  20%|██        | 20/100 [01:21<05:29,  4.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 79
+[ERROR] Evaluation FAILED for Problem ID: 21, Sample ID: 0: Kernel not found for problem 21 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/21/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 21, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 21 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 21 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.07 seconds
+Processing batches:  21%|██        | 21/100 [01:26<05:25,  4.12s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 78
+[ERROR] Evaluation FAILED for Problem ID: 22, Sample ID: 0: Kernel not found for problem 22 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/22/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 22, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 22 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 22 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.26 seconds
+Processing batches:  22%|██▏       | 22/100 [01:30<05:25,  4.17s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 77
+[ERROR] Evaluation FAILED for Problem ID: 23, Sample ID: 0: Kernel not found for problem 23 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/23/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 23, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 23 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 23 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.28 seconds
+Processing batches:  23%|██▎       | 23/100 [01:34<05:25,  4.22s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 76
+[ERROR] Evaluation FAILED for Problem ID: 24, Sample ID: 0: Kernel not found for problem 24 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/24/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 24, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 24 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 24 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.98 seconds
+Processing batches:  24%|██▍       | 24/100 [01:38<05:16,  4.16s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 75
+[ERROR] Evaluation FAILED for Problem ID: 25, Sample ID: 0: Kernel not found for problem 25 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/25/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 25, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 25 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 25 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.08 seconds
+Processing batches:  25%|██▌       | 25/100 [01:42<05:11,  4.15s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 74
+[ERROR] Evaluation FAILED for Problem ID: 26, Sample ID: 0: Kernel not found for problem 26 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/26/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 26, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 26 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 26 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.10 seconds
+Processing batches:  26%|██▌       | 26/100 [01:47<05:07,  4.15s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 73
+[ERROR] Evaluation FAILED for Problem ID: 27, Sample ID: 0: Kernel not found for problem 27 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/27/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 27, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 27 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 27 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.06 seconds
+Processing batches:  27%|██▋       | 27/100 [01:51<05:02,  4.14s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 72
+[ERROR] Evaluation FAILED for Problem ID: 28, Sample ID: 0: Kernel not found for problem 28 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/28/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 28, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 28 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 28 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.08 seconds
+Processing batches:  28%|██▊       | 28/100 [01:55<04:58,  4.14s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 71
+[ERROR] Evaluation FAILED for Problem ID: 29, Sample ID: 0: Kernel not found for problem 29 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/29/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 29, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 29 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 29 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.15 seconds
+Processing batches:  29%|██▉       | 29/100 [01:59<04:55,  4.16s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 70
+[ERROR] Evaluation FAILED for Problem ID: 30, Sample ID: 0: Kernel not found for problem 30 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/30/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 30, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 30 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 30 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.08 seconds
+Processing batches:  30%|███       | 30/100 [02:03<04:50,  4.15s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 69
+[ERROR] Evaluation FAILED for Problem ID: 31, Sample ID: 0: Kernel not found for problem 31 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/31/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 31, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 31 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 31 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.18 seconds
+Processing batches:  31%|███       | 31/100 [02:07<04:48,  4.18s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 68
+[ERROR] Evaluation FAILED for Problem ID: 32, Sample ID: 0: Kernel not found for problem 32 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/32/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 32, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 32 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 32 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.16 seconds
+Processing batches:  32%|███▏      | 32/100 [02:12<04:44,  4.19s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 67
+[ERROR] Evaluation FAILED for Problem ID: 33, Sample ID: 0: Kernel not found for problem 33 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/33/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 33, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 33 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 33 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.12 seconds
+Processing batches:  33%|███▎      | 33/100 [02:16<04:40,  4.19s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 66
+[ERROR] Evaluation FAILED for Problem ID: 34, Sample ID: 0: Kernel not found for problem 34 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/34/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 34, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 34 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 34 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.03 seconds
+Processing batches:  34%|███▍      | 34/100 [02:20<04:34,  4.16s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 65
+[ERROR] Evaluation FAILED for Problem ID: 35, Sample ID: 0: Kernel not found for problem 35 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/35/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 35, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 35 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 35 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.25 seconds
+Processing batches:  35%|███▌      | 35/100 [02:24<04:33,  4.20s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 64
+[ERROR] Evaluation FAILED for Problem ID: 36, Sample ID: 0: Kernel not found for problem 36 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/36/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 36, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 36 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 36 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.07 seconds
+Processing batches:  36%|███▌      | 36/100 [02:28<04:27,  4.18s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 63
+[ERROR] Evaluation FAILED for Problem ID: 37, Sample ID: 0: Kernel not found for problem 37 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/37/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 37, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 37 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 37 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.06 seconds
+Processing batches:  37%|███▋      | 37/100 [02:32<04:21,  4.16s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 62
+[ERROR] Evaluation FAILED for Problem ID: 38, Sample ID: 0: Kernel not found for problem 38 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/38/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 38, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 38 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 38 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.12 seconds
+Processing batches:  38%|███▊      | 38/100 [02:37<04:18,  4.16s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 61
+[ERROR] Evaluation FAILED for Problem ID: 39, Sample ID: 0: Kernel not found for problem 39 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/39/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 39, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 39 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 39 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.03 seconds
+Processing batches:  39%|███▉      | 39/100 [02:41<04:12,  4.14s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 60
+[ERROR] Evaluation FAILED for Problem ID: 40, Sample ID: 0: Kernel not found for problem 40 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/40/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 40, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 40 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 40 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.00 seconds
+Processing batches:  40%|████      | 40/100 [02:45<04:06,  4.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 59
+[ERROR] Evaluation FAILED for Problem ID: 41, Sample ID: 0: Kernel not found for problem 41 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/41/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 41, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 41 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 41 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.08 seconds
+Processing batches:  41%|████      | 41/100 [02:49<04:02,  4.12s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 58
+[ERROR] Evaluation FAILED for Problem ID: 42, Sample ID: 0: Kernel not found for problem 42 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/42/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 42, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 42 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 42 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.98 seconds
+Processing batches:  42%|████▏     | 42/100 [02:53<03:57,  4.09s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 57
+[ERROR] Evaluation FAILED for Problem ID: 43, Sample ID: 0: Kernel not found for problem 43 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/43/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 43, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 43 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 43 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.10 seconds
+Processing batches:  43%|████▎     | 43/100 [02:57<03:54,  4.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 56
+[ERROR] Evaluation FAILED for Problem ID: 44, Sample ID: 0: Kernel not found for problem 44 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/44/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 44, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 44 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 44 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.07 seconds
+Processing batches:  44%|████▍     | 44/100 [03:01<03:50,  4.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 55
+[ERROR] Evaluation FAILED for Problem ID: 45, Sample ID: 0: Kernel not found for problem 45 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/45/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 45, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 45 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 45 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.07 seconds
+Processing batches:  45%|████▌     | 45/100 [03:05<03:46,  4.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 54
+[ERROR] Evaluation FAILED for Problem ID: 46, Sample ID: 0: Kernel not found for problem 46 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/46/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 46, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 46 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 46 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.02 seconds
+Processing batches:  46%|████▌     | 46/100 [03:09<03:41,  4.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 53
+[ERROR] Evaluation FAILED for Problem ID: 47, Sample ID: 0: Kernel not found for problem 47 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/47/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 47, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 47 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 47 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.06 seconds
+Processing batches:  47%|████▋     | 47/100 [03:13<03:37,  4.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 52
+[ERROR] Evaluation FAILED for Problem ID: 48, Sample ID: 0: Kernel not found for problem 48 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/48/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 48, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 48 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 48 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.03 seconds
+Processing batches:  48%|████▊     | 48/100 [03:18<03:33,  4.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 51
+[ERROR] Evaluation FAILED for Problem ID: 49, Sample ID: 0: Kernel not found for problem 49 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/49/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 49, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 49 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 49 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.98 seconds
+Processing batches:  49%|████▉     | 49/100 [03:22<03:27,  4.07s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 50
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: at 29:24:
+
+    acc = tl.zeros((BLOCK,), dtype=tl.float32)
+    for ci in range(0, C_in):
+        for kh in range(0, KH):
+            for kw in range(0, KW):
+                ih = oh * STRIDE - PAD + kh
+                iw = ow * STRIDE - PAD + kw
+                valid = mask & (ih >= 0) & (ih < H_in) & (iw >= 0) & (iw < W_in)
+                x_val = tl.load(x_ptr + (n * C_in * H_in * W_in + ci * H_in * W_in + ih * W_in + iw),
+                             mask=valid, other=0.0)
+                w_val = tl.load(w_ptr + co * C_in * KH * KW + ci * KH * KW + kh * KW + kw)
+                x_val = tl.round_tf32(x_val)
+                        ^
+AttributeError("module 'triton.language' has no attribute 'round_tf32'")
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp3_8l91f6.py", line 85, in forward
+    return triton_conv2d(x, self.conv1.weight, self.conv1.bias, 4, 2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp3_8l91f6.py", line 69, in triton_conv2d
+    _conv2d_kernel[grid](
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 374, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 757, in run
+    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 902, in _do_compile
+    kernel = self.compile(src, target=target, options=options.__dict__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 307, in compile
+    module = src.make_ir(target, options, codegen_fns, module_map, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 80, in make_ir
+    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+triton.compiler.errors.CompilationError: at 29:24:
+
+    acc = tl.zeros((BLOCK,), dtype=tl.float32)
+    for ci in range(0, C_in):
+        for kh in range(0, KH):
+            for kw in range(0, KW):
+                ih = oh * STRIDE - PAD + kh
+                iw = ow * STRIDE - PAD + kw
+                valid = mask & (ih >= 0) & (ih < H_in) & (iw >= 0) & (iw < W_in)
+                x_val = tl.load(x_ptr + (n * C_in * H_in * W_in + ci * H_in * W_in + ih * W_in + iw),
+                             mask=valid, other=0.0)
+                w_val = tl.load(w_ptr + co * C_in * KH * KW + ci * KH * KW + kh * KW + kw)
+                x_val = tl.round_tf32(x_val)
+                        ^
+AttributeError("module 'triton.language' has no attribute 'round_tf32'")
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 50, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': 'at 29:24:\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for ci in range(0, C_in):\n        for kh in range(0, KH):\n            for kw in range(0, KW):\n                ih = oh * STRIDE - PAD + ...', 'runtime_error_name': 'triton.compiler.errors.CompilationError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/tmp3_8l91f6.py", line 85, in forward\n    return triton_conv2d(x, self.conv1.weight, self.conv1.bias, 4, 2)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/tmp3_8l91f6.py", line 69, in triton_conv2d\n    _conv2d_kernel[grid](\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 757, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 902, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 307, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 29:24:\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for ci in range(0, C_in):\n        for kh in range(0, KH):\n            for kw in range(0, KW):\n                ih = oh * STRIDE - PAD + kh\n                iw = ow * STRIDE - PAD + kw\n                valid = mask & (ih >= 0) & (ih < H_in) & (iw >= 0) & (iw < W_in)\n                x_val = tl.load(x_ptr + (n * C_in * H_in * W_in + ci * H_in * W_in + ih * W_in + iw),\n                             mask=valid, other=0.0)\n                w_val = tl.load(w_ptr + co * C_in * KH * KW + ci * KH * KW + kh * KW + kw)\n                x_val = tl.round_tf32(x_val)\n                        ^\nAttributeError("module \'triton.language\' has no attribute \'round_tf32\'")\n'} runtime=-1.0 runtime_stats={} ref_runtime=2.96 ref_runtime_stats={'mean': 2.96, 'std': 0.0168, 'min': 2.94, 'max': 3.11, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 50 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.59 seconds
+Processing batches:  50%|█████     | 50/100 [03:27<03:47,  4.54s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 49
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: at 8:4:
+def _argmax_kernel(x_ptr, out_ptr, D, BLOCK: tl.constexpr):
+    row = tl.program_id(0)
+    base = row * D
+
+    best_val = float("-inf")
+    best_idx = 0
+
+    for d in range(0, D, BLOCK):
+    ^
+AssertionError("Loop-carried variable best_val has initial type fp32 but is re-assigned to <['1024'], fp32> in loop! Please make sure that the type stays consistent.")
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpkwjz8syb.py", line 53, in forward
+    _argmax_kernel[grid](x, out, D, BLOCK=BLOCK)
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 374, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 757, in run
+    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 902, in _do_compile
+    kernel = self.compile(src, target=target, options=options.__dict__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 307, in compile
+    module = src.make_ir(target, options, codegen_fns, module_map, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 80, in make_ir
+    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+triton.compiler.errors.CompilationError: at 8:4:
+def _argmax_kernel(x_ptr, out_ptr, D, BLOCK: tl.constexpr):
+    row = tl.program_id(0)
+    base = row * D
+
+    best_val = float("-inf")
+    best_idx = 0
+
+    for d in range(0, D, BLOCK):
+    ^
+AssertionError("Loop-carried variable best_val has initial type fp32 but is re-assigned to <['1024'], fp32> in loop! Please make sure that the type stays consistent.")
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 51, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': 'at 8:4:\ndef _argmax_kernel(x_ptr, out_ptr, D, BLOCK: tl.constexpr):\n    row = tl.program_id(0)\n    base = row * D\n\n    best_val = float("-inf")\n    best_idx = 0\n\n    for d in range(0, D, BLOCK):\n  ...', 'runtime_error_name': 'triton.compiler.errors.CompilationError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/tmpkwjz8syb.py", line 53, in forward\n    _argmax_kernel[grid](x, out, D, BLOCK=BLOCK)\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 757, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 902, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 307, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 8:4:\ndef _argmax_kernel(x_ptr, out_ptr, D, BLOCK: tl.constexpr):\n    row = tl.program_id(0)\n    base = row * D\n\n    best_val = float("-inf")\n    best_idx = 0\n\n    for d in range(0, D, BLOCK):\n    ^\nAssertionError("Loop-carried variable best_val has initial type fp32 but is re-assigned to <[\'1024\'], fp32> in loop! Please make sure that the type stays consistent.")\n'} runtime=-1.0 runtime_stats={} ref_runtime=3.21 ref_runtime_stats={'mean': 3.21, 'std': 0.00433, 'min': 3.2, 'max': 3.22, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 51 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 27.96 seconds
+Processing batches:  51%|█████     | 51/100 [03:55<09:29, 11.61s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 48
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 52, Sample ID: 0
+compiled=True correctness=True metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_trials': '(5 / 5)'} runtime=3.61 runtime_stats={'mean': 3.61, 'std': 0.0395, 'min': 3.52, 'max': 3.72, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} ref_runtime=3.21 ref_runtime_stats={'mean': 3.21, 'std': 0.00351, 'min': 3.2, 'max': 3.22, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 52 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 87.04 seconds
+Processing batches:  52%|█████▏    | 52/100 [05:22<27:25, 34.28s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 47
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 53, Sample ID: 0
+compiled=True correctness=True metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_trials': '(5 / 5)'} runtime=3.63 runtime_stats={'mean': 3.63, 'std': 0.0403, 'min': 3.55, 'max': 3.76, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} ref_runtime=3.21 ref_runtime_stats={'mean': 3.21, 'std': 0.00416, 'min': 3.2, 'max': 3.22, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 53 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 87.50 seconds
+Processing batches:  53%|█████▎    | 53/100 [06:50<39:23, 50.30s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 46
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 54, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000523', '0.000544', '0.000532', '0.000514', '0.000524'], 'avg_difference': ['0.000077', '0.000077', '0.000076', '0.000077', '0.000077'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.78 ref_runtime_stats={'mean': 2.78, 'std': 0.126, 'min': 2.76, 'max': 4.03, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 54 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.69 seconds
+Processing batches:  54%|█████▍    | 54/100 [06:56<28:20, 36.96s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 45
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: at 33:24:
+        for kh in range(0, KH):
+            for kw in range(0, KW):
+                ih = oh * stride_h - pad_h + kh * dil_h
+                iw = ow * stride_w - pad_w + kw * dil_w
+                valid = mask & (ih >= 0) & (ih < H) & (iw >= 0) & (iw < W)
+                x_val = tl.load(x_ptr + (n * C_in * H * W + ic * H * W + ih * W + iw),
+                             mask=valid, other=0.0)
+                # Round both the input value and the weight value in TF32.
+                w_val = tl.load(w_ptr + oc * C_in * KH * KW + ic * KH * KW + kh * KW + kw)
+                x_val = x_val.to(tl.float32)
+                w_val = w_val.to(tl.float32)
+                x_val = tl.round(x_val, 10)
+                        ^
+AttributeError("module 'triton.language' has no attribute 'round'")
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7k5_glqj.py", line 92, in forward
+    conv2d_kernel[grid](
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 374, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 757, in run
+    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 902, in _do_compile
+    kernel = self.compile(src, target=target, options=options.__dict__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 307, in compile
+    module = src.make_ir(target, options, codegen_fns, module_map, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 80, in make_ir
+    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+triton.compiler.errors.CompilationError: at 33:24:
+        for kh in range(0, KH):
+            for kw in range(0, KW):
+                ih = oh * stride_h - pad_h + kh * dil_h
+                iw = ow * stride_w - pad_w + kw * dil_w
+                valid = mask & (ih >= 0) & (ih < H) & (iw >= 0) & (iw < W)
+                x_val = tl.load(x_ptr + (n * C_in * H * W + ic * H * W + ih * W + iw),
+                             mask=valid, other=0.0)
+                # Round both the input value and the weight value in TF32.
+                w_val = tl.load(w_ptr + oc * C_in * KH * KW + ic * KH * KW + kh * KW + kw)
+                x_val = x_val.to(tl.float32)
+                w_val = w_val.to(tl.float32)
+                x_val = tl.round(x_val, 10)
+                        ^
+AttributeError("module 'triton.language' has no attribute 'round'")
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 55, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': 'at 33:24:\n        for kh in range(0, KH):\n            for kw in range(0, KW):\n                ih = oh * stride_h - pad_h + kh * dil_h\n                iw = ow * stride_w - pad_w + kw * dil_w\n       ...', 'runtime_error_name': 'triton.compiler.errors.CompilationError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/tmp7k5_glqj.py", line 92, in forward\n    conv2d_kernel[grid](\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 757, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 902, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 307, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 33:24:\n        for kh in range(0, KH):\n            for kw in range(0, KW):\n                ih = oh * stride_h - pad_h + kh * dil_h\n                iw = ow * stride_w - pad_w + kw * dil_w\n                valid = mask & (ih >= 0) & (ih < H) & (iw >= 0) & (iw < W)\n                x_val = tl.load(x_ptr + (n * C_in * H * W + ic * H * W + ih * W + iw),\n                             mask=valid, other=0.0)\n                # Round both the input value and the weight value in TF32.\n                w_val = tl.load(w_ptr + oc * C_in * KH * KW + ic * KH * KW + kh * KW + kw)\n                x_val = x_val.to(tl.float32)\n                w_val = w_val.to(tl.float32)\n                x_val = tl.round(x_val, 10)\n                        ^\nAttributeError("module \'triton.language\' has no attribute \'round\'")\n'} runtime=-1.0 runtime_stats={} ref_runtime=4.12 ref_runtime_stats={'mean': 4.12, 'std': 0.362, 'min': 3.95, 'max': 7.66, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 55 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 8.15 seconds
+Processing batches:  55%|█████▌    | 55/100 [07:04<21:16, 28.36s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 44
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 56, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000494', '0.000538', '0.000510', '0.000501', '0.000507'], 'avg_difference': ['0.000075', '0.000075', '0.000075', '0.000075', '0.000075'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=3.52 ref_runtime_stats={'mean': 3.52, 'std': 0.0267, 'min': 3.51, 'max': 3.78, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 56 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 8.67 seconds
+Processing batches:  56%|█████▌    | 56/100 [07:13<16:30, 22.50s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 43
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 57, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000558', '0.000564', '0.000544', '0.000532', '0.000548'], 'avg_difference': ['0.000077', '0.000077', '0.000077', '0.000077', '0.000077'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=6.45 ref_runtime_stats={'mean': 6.45, 'std': 0.189, 'min': 6.41, 'max': 8.27, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 57 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 23.80 seconds
+Processing batches:  57%|█████▋    | 57/100 [07:37<16:26, 22.94s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 42
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 58, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.940645', '1.853734', '1.924597', '2.024752', '1.958933'], 'avg_difference': ['0.289058', '0.289098', '0.289104', '0.289128', '0.289113'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=3.53 ref_runtime_stats={'mean': 3.53, 'std': 0.00734, 'min': 3.51, 'max': 3.55, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 58 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.92 seconds
+Processing batches:  58%|█████▊    | 58/100 [07:43<12:31, 17.89s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 41
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 59, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.363169', '1.237609', '1.313269', '1.232925', '1.263487'], 'avg_difference': ['0.158994', '0.158979', '0.159002', '0.159008', '0.159012'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=3.79 ref_runtime_stats={'mean': 3.79, 'std': 0.131, 'min': 3.77, 'max': 5.09, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 59 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.50 seconds
+Processing batches:  59%|█████▉    | 59/100 [07:50<09:55, 14.53s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 40
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 60, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000505', '0.000523', '0.000526', '0.000502', '0.000535'], 'avg_difference': ['0.000073', '0.000073', '0.000073', '0.000073', '0.000073'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=24.4 ref_runtime_stats={'mean': 24.4, 'std': 0.137, 'min': 24.3, 'max': 25.3, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 60 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 8.31 seconds
+Processing batches:  60%|██████    | 60/100 [07:58<08:28, 12.71s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 39
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 61, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000469', '0.000475', '0.000487', '0.000452', '0.000464'], 'avg_difference': ['0.000065', '0.000065', '0.000065', '0.000065', '0.000065'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=5.21 ref_runtime_stats={'mean': 5.21, 'std': 0.0287, 'min': 5.2, 'max': 5.5, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 61 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 9.12 seconds
+Processing batches:  61%|██████    | 61/100 [08:08<07:35, 11.68s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 38
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 62, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000514', '0.000503', '0.000524', '0.000509', '0.000498'], 'avg_difference': ['0.000073', '0.000073', '0.000073', '0.000073', '0.000073'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.53 ref_runtime_stats={'mean': 2.53, 'std': 0.041, 'min': 2.52, 'max': 2.93, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 62 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 7.83 seconds
+Processing batches:  62%|██████▏   | 62/100 [08:16<06:41, 10.57s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 37
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 63, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000548', '0.000566', '0.000545', '0.000529', '0.000547'], 'avg_difference': ['0.000073', '0.000073', '0.000073', '0.000073', '0.000073'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=6.77 ref_runtime_stats={'mean': 6.77, 'std': 0.264, 'min': 6.7, 'max': 9.31, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 63 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 16.36 seconds
+Processing batches:  63%|██████▎   | 63/100 [08:32<07:37, 12.36s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 36
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 64, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_issue': 'Output shape mismatch: Expected torch.Size([64, 128, 65538]), got torch.Size([64, 128, 65534])', 'correctness_issue_name': 'correctness_issue'} runtime=-1.0 runtime_stats={} ref_runtime=5.8 ref_runtime_stats={'mean': 5.8, 'std': 0.168, 'min': 5.76, 'max': 7.47, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 64 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 11.38 seconds
+Processing batches:  64%|██████▍   | 64/100 [08:44<07:16, 12.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 35
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 65, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000571', '0.000552', '0.000556', '0.000578', '0.000560'], 'avg_difference': ['0.000072', '0.000072', '0.000072', '0.000072', '0.000072'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.74 ref_runtime_stats={'mean': 2.74, 'std': 0.0567, 'min': 2.71, 'max': 3.29, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 65 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 10.17 seconds
+Processing batches:  65%|██████▌   | 65/100 [08:54<06:45, 11.58s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 34
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 66, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000513', '0.000535', '0.000517', '0.000503', '0.000489'], 'avg_difference': ['0.000073', '0.000073', '0.000073', '0.000073', '0.000073'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=12.0 ref_runtime_stats={'mean': 12.0, 'std': 0.0329, 'min': 12.0, 'max': 12.3, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 66 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.41 seconds
+Processing batches:  66%|██████▌   | 66/100 [09:01<05:42, 10.08s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 33
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: ModelNew.forward() missing 1 required positional argument: 'b'
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ModelNew.forward() missing 1 required positional argument: 'b'
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 67, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': "ModelNew.forward() missing 1 required positional argument: 'b'", 'runtime_error_name': 'builtins.TypeError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: ModelNew.forward() missing 1 required positional argument: \'b\'\n'} runtime=-1.0 runtime_stats={} ref_runtime=2.66 ref_runtime_stats={'mean': 2.66, 'std': 0.0424, 'min': 2.65, 'max': 3.08, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 67 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 7.53 seconds
+Processing batches:  67%|██████▋   | 67/100 [09:08<05:08,  9.36s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 32
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 68, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_issue': 'Output shape mismatch: Expected torch.Size([16, 64, 66, 68, 68]), got torch.Size([16, 32, 66, 68, 68])', 'correctness_issue_name': 'correctness_issue'} runtime=-1.0 runtime_stats={} ref_runtime=16.6 ref_runtime_stats={'mean': 16.6, 'std': 0.0427, 'min': 16.6, 'max': 17.0, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 68 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 9.31 seconds
+Processing batches:  68%|██████▊   | 68/100 [09:18<05:00,  9.39s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 31
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 69, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_issue': 'Output shape mismatch: Expected torch.Size([64, 128, 130, 260]), got torch.Size([64, 64, 130, 260])', 'correctness_issue_name': 'correctness_issue'} runtime=-1.0 runtime_stats={} ref_runtime=2.98 ref_runtime_stats={'mean': 2.98, 'std': 0.0409, 'min': 2.93, 'max': 3.36, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 69 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.68 seconds
+Processing batches:  69%|██████▉   | 69/100 [09:25<04:27,  8.62s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 30
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 70, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_issue': 'Output shape mismatch: Expected torch.Size([8, 24, 98, 98, 98]), got torch.Size([8, 48, 98, 98, 98])', 'correctness_issue_name': 'correctness_issue'} runtime=-1.0 runtime_stats={} ref_runtime=17.1 ref_runtime_stats={'mean': 17.1, 'std': 0.0483, 'min': 17.1, 'max': 17.6, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 70 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 10.64 seconds
+Processing batches:  70%|███████   | 70/100 [09:35<04:38,  9.27s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 29
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 71, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000500', '0.000480', '0.000499', '0.000484', '0.000487'], 'avg_difference': ['0.000069', '0.000069', '0.000069', '0.000069', '0.000069'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=1.59 ref_runtime_stats={'mean': 1.59, 'std': 0.0462, 'min': 1.58, 'max': 2.05, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 71 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 9.76 seconds
+Processing batches:  71%|███████   | 71/100 [09:45<04:34,  9.46s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 28
+Failed to compile custom CUDA kernel: Record as compilation failure. 
+Error: name 'ID' is not defined
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 72, Sample ID: 0
+compiled=False correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'compilation_error_name': 'builtins.NameError', 'compilation_error': NameError("name 'ID' is not defined")} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 72 sample 0
+[WARNING] Metadata is not JSON serializable, error: Object of type NameError is not JSON serializable
+[WARNING] Metadata now converted to be JSON serializable: {'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'compilation_error_name': 'builtins.NameError', 'compilation_error': "name 'ID' is not defined"}
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.35 seconds
+Processing batches:  72%|███████▏  | 72/100 [09:50<03:43,  7.98s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 27
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: ModelNew.forward() missing 1 required positional argument: 'b'
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ModelNew.forward() missing 1 required positional argument: 'b'
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 73, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': "ModelNew.forward() missing 1 required positional argument: 'b'", 'runtime_error_name': 'builtins.TypeError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: ModelNew.forward() missing 1 required positional argument: \'b\'\n'} runtime=-1.0 runtime_stats={} ref_runtime=2.06 ref_runtime_stats={'mean': 2.06, 'std': 0.03, 'min': 2.04, 'max': 2.35, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 73 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.94 seconds
+Processing batches:  73%|███████▎  | 73/100 [09:55<03:11,  7.11s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 26
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: ModelNew.forward() missing 1 required positional argument: 'b'
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ModelNew.forward() missing 1 required positional argument: 'b'
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 74, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': "ModelNew.forward() missing 1 required positional argument: 'b'", 'runtime_error_name': 'builtins.TypeError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: ModelNew.forward() missing 1 required positional argument: \'b\'\n'} runtime=-1.0 runtime_stats={} ref_runtime=4.79 ref_runtime_stats={'mean': 4.79, 'std': 0.0353, 'min': 4.77, 'max': 5.13, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 74 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.26 seconds
+Processing batches:  74%|███████▍  | 74/100 [10:01<02:59,  6.89s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 25
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 75, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_issue': 'Output shape mismatch: Expected torch.Size([16, 64, 257, 766]), got torch.Size([16, 32, 257, 766])', 'correctness_issue_name': 'correctness_issue'} runtime=-1.0 runtime_stats={} ref_runtime=22.7 ref_runtime_stats={'mean': 22.7, 'std': 0.0288, 'min': 22.7, 'max': 23.0, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 75 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 7.43 seconds
+Processing batches:  75%|███████▌  | 75/100 [10:09<02:57,  7.10s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 24
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 76, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_issue': 'Output shape mismatch: Expected torch.Size([64, 128, 174758]), got torch.Size([64, 128, 174760])', 'correctness_issue_name': 'correctness_issue'} runtime=-1.0 runtime_stats={} ref_runtime=16.8 ref_runtime_stats={'mean': 16.8, 'std': 0.893, 'min': 16.7, 'max': 25.7, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 76 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 30.22 seconds
+Processing batches:  76%|███████▌  | 76/100 [10:39<05:37, 14.08s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 23
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 77, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_issue': 'Output shape mismatch: Expected torch.Size([16, 64, 33, 65, 65]), got torch.Size([16, 32, 33, 65, 65])', 'correctness_issue_name': 'correctness_issue'} runtime=-1.0 runtime_stats={} ref_runtime=5.9 ref_runtime_stats={'mean': 5.9, 'std': 0.0278, 'min': 5.88, 'max': 6.17, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 77 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.73 seconds
+Processing batches:  77%|███████▋  | 77/100 [10:45<04:27, 11.62s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 22
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 78, Sample ID: 0
+compiled=True correctness=True metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_trials': '(5 / 5)'} runtime=121.0 runtime_stats={'mean': 121.0, 'std': 0.0673, 'min': 121.0, 'max': 121.0, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} ref_runtime=2.41 ref_runtime_stats={'mean': 2.41, 'std': 0.0427, 'min': 2.39, 'max': 2.83, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 78 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 23.31 seconds
+Processing batches:  78%|███████▊  | 78/100 [11:09<05:33, 15.17s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 21
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 79, Sample ID: 0
+compiled=True correctness=True metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_trials': '(5 / 5)'} runtime=12.8 runtime_stats={'mean': 12.8, 'std': 0.0621, 'min': 12.8, 'max': 13.4, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} ref_runtime=3.13 ref_runtime_stats={'mean': 3.13, 'std': 0.0642, 'min': 3.12, 'max': 3.76, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 79 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 9.30 seconds
+Processing batches:  79%|███████▉  | 79/100 [11:18<04:42, 13.46s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 20
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: Unsupported function referenced: <function _round_tf32 at 0x73c544fa4cc0>
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpaz_4sitb.py", line 104, in forward
+    _conv2d_kernel[grid](
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 374, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 757, in run
+    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 902, in _do_compile
+    kernel = self.compile(src, target=target, options=options.__dict__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 246, in compile
+    key = get_cache_key(src, backend, options, env_vars=env_vars)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/cache.py", line 320, in get_cache_key
+    key = f"{triton_key()}-{src.hash()}-{backend.hash()}-{backend_options.hash()}-{str(sorted(env_vars.items()))}"
+                            ^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 75, in hash
+    key = f"{self.fn.cache_key}-{str(self.attrs)}-{sorted_sig}-{constants_key}"
+             ^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 527, in cache_key
+    dependencies_finder.visit(self.parse())
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit
+    self.visit(item)
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 199, in visit_FunctionDef
+    self.generic_visit(node)
+  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit
+    self.visit(item)
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 269, in visit_For
+    self.generic_visit(node)
+  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit
+    self.visit(item)
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 269, in visit_For
+    self.generic_visit(node)
+  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit
+    self.visit(item)
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 269, in visit_For
+    self.generic_visit(node)
+  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit
+    self.visit(item)
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit
+    self.visit(item)
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 257, in visit_Assign
+    self.generic_visit(node)
+  File "/venv/main/lib/python3.12/ast.py", line 417, in generic_visit
+    self.visit(value)
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/ast.py", line 417, in generic_visit
+    self.visit(value)
+  File "/venv/main/lib/python3.12/ast.py", line 407, in visit
+    return visitor(node)
+           ^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 177, in visit_Name
+    self.record_reference(val, var_dict, node.id)
+  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 142, in record_reference
+    raise RuntimeError(f"Unsupported function referenced: {val}")
+RuntimeError: Unsupported function referenced: <function _round_tf32 at 0x73c544fa4cc0>
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 80, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': 'Unsupported function referenced: <function _round_tf32 at 0x73c544fa4cc0>', 'runtime_error_name': 'builtins.RuntimeError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/tmpaz_4sitb.py", line 104, in forward\n    _conv2d_kernel[grid](\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 757, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 902, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 246, in compile\n    key = get_cache_key(src, backend, options, env_vars=env_vars)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/cache.py", line 320, in get_cache_key\n    key = f"{triton_key()}-{src.hash()}-{backend.hash()}-{backend_options.hash()}-{str(sorted(env_vars.items()))}"\n                            ^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py", line 75, in hash\n    key = f"{self.fn.cache_key}-{str(self.attrs)}-{sorted_sig}-{constants_key}"\n             ^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 527, in cache_key\n    dependencies_finder.visit(self.parse())\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit\n    self.visit(item)\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 199, in visit_FunctionDef\n    self.generic_visit(node)\n  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit\n    self.visit(item)\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 269, in visit_For\n    self.generic_visit(node)\n  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit\n    self.visit(item)\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 269, in visit_For\n    self.generic_visit(node)\n  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit\n    self.visit(item)\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 269, in visit_For\n    self.generic_visit(node)\n  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit\n    self.visit(item)\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/ast.py", line 415, in generic_visit\n    self.visit(item)\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 257, in visit_Assign\n    self.generic_visit(node)\n  File "/venv/main/lib/python3.12/ast.py", line 417, in generic_visit\n    self.visit(value)\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/ast.py", line 417, in generic_visit\n    self.visit(value)\n  File "/venv/main/lib/python3.12/ast.py", line 407, in visit\n    return visitor(node)\n           ^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 177, in visit_Name\n    self.record_reference(val, var_dict, node.id)\n  File "/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py", line 142, in record_reference\n    raise RuntimeError(f"Unsupported function referenced: {val}")\nRuntimeError: Unsupported function referenced: <function _round_tf32 at 0x73c544fa4cc0>\n'} runtime=-1.0 runtime_stats={} ref_runtime=2.49 ref_runtime_stats={'mean': 2.49, 'std': 0.025, 'min': 2.48, 'max': 2.73, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 80 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.83 seconds
+Processing batches:  80%|████████  | 80/100 [11:24<03:44, 11.22s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 19
+Failed to compile custom CUDA kernel: Record as compilation failure. 
+Error: name 'H_in' is not defined
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 81, Sample ID: 0
+compiled=False correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'compilation_error_name': 'builtins.NameError', 'compilation_error': NameError("name 'H_in' is not defined")} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 81 sample 0
+[WARNING] Metadata is not JSON serializable, error: Object of type NameError is not JSON serializable
+[WARNING] Metadata now converted to be JSON serializable: {'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'compilation_error_name': 'builtins.NameError', 'compilation_error': "name 'H_in' is not defined"}
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.23 seconds
+Processing batches:  81%|████████  | 81/100 [11:28<02:54,  9.17s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 18
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 82, Sample ID: 0
+compiled=True correctness=True metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'correctness_trials': '(5 / 5)'} runtime=1.45 runtime_stats={'mean': 1.45, 'std': 0.0486, 'min': 1.44, 'max': 1.93, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} ref_runtime=2.7 ref_runtime_stats={'mean': 2.7, 'std': 0.205, 'min': 2.68, 'max': 4.74, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 82 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 15.15 seconds
+Processing batches:  82%|████████▏ | 82/100 [11:44<03:18, 11.00s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 17
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 83, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['3.117942', '2.995843', '3.004308', '3.079060', '3.018018'], 'avg_difference': ['0.344884', '0.334480', '0.334415', '0.334440', '0.334393'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=1.55 ref_runtime_stats={'mean': 1.55, 'std': 0.0247, 'min': 1.55, 'max': 1.8, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 83 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 9.34 seconds
+Processing batches:  83%|████████▎ | 83/100 [11:53<02:59, 10.55s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 16
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 84, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['15.308782', '29057192.000000', '204804978638848.000000', '481071732630321364992.000000', '1013538053959850193665916928.000000'], 'avg_difference': ['0.316972', '656959.062500', '1361683283968.000000', '2822093955024289792.000000', '5849114363478907549646848.000000'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=10.7 ref_runtime_stats={'mean': 10.7, 'std': 0.178, 'min': 10.7, 'max': 12.4, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 84 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 42.98 seconds
+Processing batches:  84%|████████▍ | 84/100 [12:36<05:25, 20.32s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 15
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 85, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['13.254599', '20320586.000000', '13419783651328.000000', '6528544903478116352.000000', '3307808754227476481179648.000000'], 'avg_difference': ['0.287972', '145137.953125', '73131048960.000000', '36862802358435840.000000', '18586395068654776483840.000000'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.43 ref_runtime_stats={'mean': 2.43, 'std': 0.0213, 'min': 2.43, 'max': 2.64, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 85 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 10.20 seconds
+Processing batches:  85%|████████▌ | 85/100 [12:47<04:19, 17.33s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 14
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 86, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.326936', '0.326948', '0.326964', '0.326952', '0.326944'], 'avg_difference': ['0.116628', '0.116628', '0.116628', '0.116628', '0.116628'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=3.85 ref_runtime_stats={'mean': 3.85, 'std': 0.128, 'min': 3.84, 'max': 5.11, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 86 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 14.22 seconds
+Processing batches:  86%|████████▌ | 86/100 [13:01<03:50, 16.45s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 13
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 87, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.000540', '0.000527', '0.000539', '0.000522', '0.000538'], 'avg_difference': ['0.000068', '0.000068', '0.000068', '0.000068', '0.000068'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=4.73 ref_runtime_stats={'mean': 4.73, 'std': 0.306, 'min': 4.64, 'max': 7.23, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 87 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 41.46 seconds
+Processing batches:  87%|████████▋ | 87/100 [13:43<05:12, 24.00s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 12
+[ERROR] Evaluation FAILED for Problem ID: 88, Sample ID: 0: Kernel not found for problem 88 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/88/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 88, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 88 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 88 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.01 seconds
+Processing batches:  88%|████████▊ | 88/100 [13:47<03:36, 18.06s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 11
+[ERROR] Evaluation FAILED for Problem ID: 89, Sample ID: 0: Kernel not found for problem 89 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/89/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 89, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 89 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 89 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.05 seconds
+Processing batches:  89%|████████▉ | 89/100 [13:51<02:32, 13.87s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 10
+[ERROR] Evaluation FAILED for Problem ID: 90, Sample ID: 0: Kernel not found for problem 90 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/90/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 90, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 90 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 90 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.03 seconds
+Processing batches:  90%|█████████ | 90/100 [13:55<01:49, 10.93s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 9
+[ERROR] Evaluation FAILED for Problem ID: 91, Sample ID: 0: Kernel not found for problem 91 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/91/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 91, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 91 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 91 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.07 seconds
+Processing batches:  91%|█████████ | 91/100 [13:59<01:20,  8.89s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 8
+[ERROR] Evaluation FAILED for Problem ID: 92, Sample ID: 0: Kernel not found for problem 92 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/92/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 92, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 92 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 92 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.00 seconds
+Processing batches:  92%|█████████▏| 92/100 [14:03<00:59,  7.44s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 7
+[ERROR] Evaluation FAILED for Problem ID: 93, Sample ID: 0: Kernel not found for problem 93 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/93/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 93, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 93 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 93 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.10 seconds
+Processing batches:  93%|█████████▎| 93/100 [14:07<00:45,  6.45s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 6
+[ERROR] Evaluation FAILED for Problem ID: 94, Sample ID: 0: Kernel not found for problem 94 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/94/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 94, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 94 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 94 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.02 seconds
+Processing batches:  94%|█████████▍| 94/100 [14:11<00:34,  5.74s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 5
+[ERROR] Evaluation FAILED for Problem ID: 95, Sample ID: 0: Kernel not found for problem 95 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/95/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 95, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 95 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 95 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.03 seconds
+Processing batches:  95%|█████████▌| 95/100 [14:15<00:26,  5.24s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 4
+[ERROR] Evaluation FAILED for Problem ID: 96, Sample ID: 0: Kernel not found for problem 96 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/96/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 96, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 96 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 96 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.95 seconds
+Processing batches:  96%|█████████▌| 96/100 [14:19<00:19,  4.87s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 3
+[ERROR] Evaluation FAILED for Problem ID: 97, Sample ID: 0: Kernel not found for problem 97 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/97/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 97, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 97 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 97 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 3.98 seconds
+Processing batches:  97%|█████████▋| 97/100 [14:24<00:13,  4.62s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 2
+[ERROR] Evaluation FAILED for Problem ID: 98, Sample ID: 0: Kernel not found for problem 98 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/98/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 98, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 98 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 98 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.20 seconds
+Processing batches:  98%|█████████▊| 98/100 [14:28<00:09,  4.51s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 1
+[ERROR] Evaluation FAILED for Problem ID: 99, Sample ID: 0: Kernel not found for problem 99 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/99/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 99, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 99 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 99 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.11 seconds
+Processing batches:  99%|█████████▉| 99/100 [14:32<00:04,  4.41s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 0
+[ERROR] Evaluation FAILED for Problem ID: 100, Sample ID: 0: Kernel not found for problem 100 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/agent_tf32/100/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 100, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 100 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 100 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.03 seconds
+Processing batches: 100%|██████████| 100/100 [14:36<00:00,  4.31s/it]Processing batches: 100%|██████████| 100/100 [14:36<00:00,  8.77s/it]
+OFFICIAL {"all100": {"fast_0": 0.05, "fast_1_eager": 0.01, "fast_1.5_eager": 0.01, "median_speedup_eager": 0.884, "fast_1_compile": 0.01, "fast_1.5_compile": 0.01, "median_speedup_compile": 0.961}, "held80": {"fast_0": 0.0625, "fast_1_eager": 0.0125, "fast_1.5_eager": 0.0125, "median_speedup_eager": 0.884, "fast_1_compile": 0.0125, "fast_1.5_compile": 0.0125, "median_speedup_compile": 0.961}}
+TF32_DONE Sun Dec 6 19:20:13 UTC 2026
+== L2 agent problems 26-50 Sun Dec  6 19:20:13 UTC 2026
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 13351.21it/s]
