@@ -1944,3 +1944,309 @@ Adding Eval Result to file for problem 64 sample 0
 --------------------------------------------------------------------------------------------------------------------------------
 [Curr batch] Evaluation took 23.60 seconds
 Processing batches:  64%|██████▍   | 64/100 [26:15<09:21, 15.59s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 35
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 65, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.607351', '1.583352', '1.597293', '1.632624', '1.517662'], 'avg_difference': ['0.270632', '0.270063', '0.270061', '0.270529', '0.270416'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.74 ref_runtime_stats={'mean': 2.74, 'std': 0.0467, 'min': 2.7, 'max': 3.19, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 65 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 10.23 seconds
+Processing batches:  65%|██████▌   | 65/100 [26:25<08:11, 14.03s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 34
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 66, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['2.582397', '2.441932', '2.598403', '2.448966', '2.439675'], 'avg_difference': ['0.966788', '0.964479', '0.964821', '0.965212', '0.965071'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=12.0 ref_runtime_stats={'mean': 12.0, 'std': 0.021, 'min': 12.0, 'max': 12.2, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 66 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.73 seconds
+Processing batches:  66%|██████▌   | 66/100 [26:32<06:44, 11.89s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 33
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 67, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.115710', '0.900490', '1.364147', '1.267559', '0.925934'], 'avg_difference': ['0.660308', '0.444287', '0.828028', '0.779476', '0.558389'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.68 ref_runtime_stats={'mean': 2.68, 'std': 0.141, 'min': 2.65, 'max': 4.04, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 67 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 14.55 seconds
+Processing batches:  67%|██████▋   | 67/100 [26:47<07:00, 12.73s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 32
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 68, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.639834', '1.568202', '1.601181', '1.546788', '1.575230'], 'avg_difference': ['0.170744', '0.170720', '0.170714', '0.170705', '0.170792'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=16.6 ref_runtime_stats={'mean': 16.6, 'std': 0.119, 'min': 16.6, 'max': 17.8, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 68 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 11.80 seconds
+Processing batches:  68%|██████▊   | 68/100 [26:59<06:39, 12.50s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 31
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 69, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.530064', '1.462838', '1.498747', '1.341963', '1.470946'], 'avg_difference': ['0.492373', '0.495251', '0.491230', '0.493470', '0.492254'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.96 ref_runtime_stats={'mean': 2.96, 'std': 0.0923, 'min': 2.91, 'max': 3.86, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 69 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 10.09 seconds
+Processing batches:  69%|██████▉   | 69/100 [27:09<06:06, 11.83s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 30
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 4 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 70, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 4 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 70 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.79 seconds
+Processing batches:  70%|███████   | 70/100 [27:14<04:52,  9.76s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 29
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 71, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['2.397981', '2.444914', '2.287830', '2.319520', '2.271494'], 'avg_difference': ['0.694630', '0.693452', '0.693898', '0.693783', '0.693277'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=1.59 ref_runtime_stats={'mean': 1.59, 'std': 0.043, 'min': 1.58, 'max': 2.02, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 71 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 10.12 seconds
+Processing batches:  71%|███████   | 71/100 [27:24<04:47,  9.91s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 28
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 72, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.562430', '1.549531', '1.556769', '1.584991', '1.487925'], 'avg_difference': ['0.230957', '0.230951', '0.231005', '0.231014', '0.230447'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.83 ref_runtime_stats={'mean': 2.83, 'std': 0.00617, 'min': 2.81, 'max': 2.85, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 72 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.03 seconds
+Processing batches:  72%|███████▏  | 72/100 [27:31<04:06,  8.80s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 27
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 73, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.606168', '1.600027', '1.619004', '1.585269', '1.716472'], 'avg_difference': ['0.183089', '0.183103', '0.183058', '0.183074', '0.183067'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.06 ref_runtime_stats={'mean': 2.06, 'std': 0.0296, 'min': 2.03, 'max': 2.35, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 73 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 7.14 seconds
+Processing batches:  73%|███████▎  | 73/100 [27:38<03:45,  8.35s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 26
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 74, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.425483', '1.365655', '1.421826', '1.364950', '1.816120'], 'avg_difference': ['0.201187', '0.200898', '0.200882', '0.200916', '0.200958'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=4.79 ref_runtime_stats={'mean': 4.79, 'std': 0.033, 'min': 4.77, 'max': 5.11, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 74 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 10.41 seconds
+Processing batches:  74%|███████▍  | 74/100 [27:49<03:54,  9.02s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 25
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 8 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 75, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 8 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 75 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.57 seconds
+Processing batches:  75%|███████▌  | 75/100 [27:53<03:13,  7.74s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 24
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 76, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['2.251808', '2.286101', '2.171417', '2.307186', '2.310661'], 'avg_difference': ['0.254146', '0.253932', '0.254003', '0.254037', '0.254069'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=16.8 ref_runtime_stats={'mean': 16.8, 'std': 0.459, 'min': 16.7, 'max': 20.9, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 76 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 79.64 seconds
+Processing batches:  76%|███████▌  | 76/100 [29:13<11:44, 29.35s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 23
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 77, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.979429', '0.971175', '0.958136', '1.041464', '0.944509'], 'avg_difference': ['0.021180', '0.021188', '0.021182', '0.021174', '0.021170'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=5.89 ref_runtime_stats={'mean': 5.89, 'std': 0.0296, 'min': 5.88, 'max': 6.18, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 77 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.31 seconds
+Processing batches:  77%|███████▋  | 77/100 [29:20<08:37, 22.49s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 22
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 783, in run_and_check_correctness
+    torch.cuda.synchronize(device=device)
+  File "/venv/main/lib/python3.12/site-packages/torch/cuda/__init__.py", line 1281, in synchronize
+    return torch._C._cuda_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+
+
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Sticky error detected
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+ 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 78, Sample ID: 0
+compiled=False correctness=False metadata={'cuda_error': "CUDA Error: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2\n\n", 'cuda_error_name': 'torch.AcceleratorError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 78 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 6.89 seconds
+Processing batches:  78%|███████▊  | 78/100 [29:27<06:32, 17.86s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 21
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 79, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.346114', '1.371766', '1.448759', '1.369802', '1.393081'], 'avg_difference': ['0.090983', '0.090989', '0.090915', '0.091004', '0.090957'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=3.13 ref_runtime_stats={'mean': 3.13, 'std': 0.09, 'min': 3.12, 'max': 4.02, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 79 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 8.06 seconds
+Processing batches:  79%|███████▉  | 79/100 [29:35<05:14, 14.97s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 20
+[ERROR] Evaluation FAILED for Problem ID: 80, Sample ID: 0: Kernel not found for problem 80 sample 0
+cache_dir to remove: /workspace/KernelBench/cache/fusesft_l1/80/0
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 80, Sample ID: 0
+compiled=False correctness=False metadata={'error': 'Kernel not found for problem 80 sample 0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 80 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.52 seconds
+Processing batches:  80%|████████  | 80/100 [29:39<03:57, 11.89s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 19
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 81, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['0.466730', '0.480435', '0.484013', '0.458770', '0.475427'], 'avg_difference': ['0.022841', '0.022831', '0.022830', '0.022841', '0.022833'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=1.86 ref_runtime_stats={'mean': 1.86, 'std': 0.109, 'min': 1.84, 'max': 2.95, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 81 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.61 seconds
+Processing batches:  81%|████████  | 81/100 [29:45<03:10, 10.02s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 18
+22:16:10 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 82, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['2.484245', '2.417833', '2.475918', '2.482056', '2.454333'], 'avg_difference': ['1.077738', '1.077492', '1.080362', '1.077122', '1.076719'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.69 ref_runtime_stats={'mean': 2.69, 'std': 0.132, 'min': 2.68, 'max': 4.0, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 82 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 18.64 seconds
+Processing batches:  82%|████████▏ | 82/100 [30:04<03:47, 12.65s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 17
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 6 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 83, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 6 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 83 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.45 seconds
+Processing batches:  83%|████████▎ | 83/100 [30:09<02:54, 10.24s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 16
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 783, in run_and_check_correctness
+    torch.cuda.synchronize(device=device)
+  File "/venv/main/lib/python3.12/site-packages/torch/cuda/__init__.py", line 1281, in synchronize
+    return torch._C._cuda_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+
+
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Sticky error detected
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+ 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 84, Sample ID: 0
+compiled=False correctness=False metadata={'cuda_error': "CUDA Error: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2\n\n", 'cuda_error_name': 'torch.AcceleratorError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 84 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 11.82 seconds
+Processing batches:  84%|████████▍ | 84/100 [30:21<02:52, 10.76s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 15
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 85, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['2.352280', '2.407653', '2.388626', '2.507673', '2.356561'], 'avg_difference': ['1.085206', '1.081666', '1.089583', '1.084858', '1.083058'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=2.43 ref_runtime_stats={'mean': 2.43, 'std': 0.0213, 'min': 2.43, 'max': 2.65, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 85 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 10.74 seconds
+Processing batches:  85%|████████▌ | 85/100 [30:31<02:41, 10.80s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 14
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 7 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 86, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 7 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 86 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.63 seconds
+Processing batches:  86%|████████▌ | 86/100 [30:36<02:05,  8.99s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 13
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 87, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['2.161105', '2.209912', '2.159753', '2.189425', '2.200478'], 'avg_difference': ['0.677029', '0.677479', '0.677010', '0.676811', '0.677124'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=4.8 ref_runtime_stats={'mean': 4.8, 'std': 0.415, 'min': 4.67, 'max': 8.27, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 87 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 41.71 seconds
+Processing batches:  87%|████████▋ | 87/100 [31:18<04:05, 18.85s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 12
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: ModelNew.forward() missing 1 required positional argument: 'b'
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ModelNew.forward() missing 1 required positional argument: 'b'
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 88, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': "ModelNew.forward() missing 1 required positional argument: 'b'", 'runtime_error_name': 'builtins.TypeError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: ModelNew.forward() missing 1 required positional argument: \'b\'\n'} runtime=-1.0 runtime_stats={} ref_runtime=1.62 ref_runtime_stats={'mean': 1.62, 'std': 0.00166, 'min': 1.61, 'max': 1.62, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 88 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 5.53 seconds
+Processing batches:  88%|████████▊ | 88/100 [31:24<02:58, 14.91s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 11
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: ModelNew.__init__() takes 1 positional argument but 2 were given 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 89, Sample ID: 0
+compiled=False correctness=False metadata={'other_error': 'error: ModelNew.__init__() takes 1 positional argument but 2 were given', 'other_error_name': 'builtins.TypeError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 89 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 4.75 seconds
+Processing batches:  89%|████████▉ | 89/100 [31:29<02:10, 11.90s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 10
