@@ -128,6 +128,8 @@ def main():
                          "principles: the principles only, no examples")
     ap.add_argument("--system-stage", choices=["all", "refine"], default="all",
                     help="refine: the system prompt only for the make-it-faster tries (first tries use the plain prompt)")
+    ap.add_argument("--numerics", action="store_true",
+                    help="add expert_prompt.NUMERICS (match PyTorch's TF32 conv / exact fp32 matmul) to EVERY try")
     ap.add_argument("--resume-from", default=None,
                     help="reuse stage 1 (the sampled tries) of an earlier agent run: an A/B test of the refine prompt")
     ap.add_argument("--model")
@@ -174,6 +176,11 @@ def main():
     refine_system = system_text
     if a.system_stage == "refine":                      # first tries: the plain prompt the model was trained on
         system_text = ""
+    if a.numerics:                                      # one rule for every try, first tries included
+        from kernel_agent.expert_prompt import NUMERICS
+        system_text = (system_text + "\n\n" + NUMERICS).strip()
+        refine_system = (refine_system + "\n\n" + NUMERICS).strip()
+        (out / "numerics.txt").write_text(NUMERICS)
 
     def gen(user_msgs: list[str], n: int, greedy_first: bool = False, system: str | None = None) -> list[list[str]]:
         kw = {"enable_thinking": False} if qwen3 else {}
@@ -267,7 +274,7 @@ def main():
         elif pid in last_bad:
             f.write_text(last_bad[pid][0])
     summary = {"problems": len(probs), "correct_by_agent": len(best), "n": a.n, "refine": a.refine,
-               "prompt": a.prompt, "system": a.system, "system_stage": a.system_stage, "resume_from": a.resume_from,
+               "prompt": a.prompt, "system": a.system, "system_stage": a.system_stage, "numerics": a.numerics, "resume_from": a.resume_from,
                "improved_by_refine": sum(1 for b in best.values() if b["stage"] == "refine"),
                "only_correct": a.only_correct,
                "seconds": round(time.time() - t0)}

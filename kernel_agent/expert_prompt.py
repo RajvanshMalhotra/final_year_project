@@ -251,6 +251,26 @@ class ModelNew(nn.Module):
 RUNS = pathlib.Path(__file__).resolve().parent / "runs"
 
 
+# 6 Dec (error grouping of the 49% run): 22 conv problems failed only by ~5e-4. PyTorch's reference conv runs cuDNN in
+# TF32 (torch.backends.cudnn.allow_tf32 defaults to True; KernelBench never turns it off), so an exact fp32 kernel
+# fails the 1e-4 tolerance. Measured (kernel_agent/tf32_check.py): inputs rounded to TF32 round-to-nearest-even, then
+# tl.dot -> max diff 0.0. Matmul / Linear are exact fp32 in PyTorch (matmul.allow_tf32 defaults to False).
+NUMERICS = """Numerics rule: how to match PyTorch's reference exactly (fp32, tolerance 1e-4).
+- Convolutions (Conv1d/2d/3d and ConvTranspose, except depthwise where groups == channels): PyTorch runs them with
+  cuDNN in TF32, i.e. every input and weight value is rounded to TF32 (10 mantissa bits, round-to-nearest-even) before
+  it is multiplied. An exact fp32 kernel differs by about 5e-4 and FAILS. Round every loaded input and weight value
+  with this helper, then multiply-accumulate in fp32 (tl.dot on the rounded values is exact and uses tensor cores):
+```python
+@triton.jit
+def round_tf32(v):
+    i = v.to(tl.int32, bitcast=True)
+    i = (i + 0xFFF + ((i >> 13) & 1)) & -8192
+    return i.to(tl.float32, bitcast=True)
+```
+- Matrix multiplications (torch.matmul, bmm, nn.Linear) are exact fp32 in PyTorch: use
+  tl.dot(a, b, input_precision="ieee"). This rule overrides any other TF32 advice for convolutions."""
+
+
 def system_prompt(examples: bool = True) -> str:
     """Principles + the worked examples (with their measured timings when the verify run exists).
 
