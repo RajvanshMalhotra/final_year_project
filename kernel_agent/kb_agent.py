@@ -135,6 +135,7 @@ def main():
     ap.add_argument("--n", type=int, default=4)
     ap.add_argument("--refine", type=int, default=4)
     ap.add_argument("--problems", default="1-100")
+    ap.add_argument("--level", type=int, default=1)
     ap.add_argument("--no-official", action="store_true", help="smoke test: skip the official evaluation")
     a = ap.parse_args()
     if a.eval_one or a.io_bytes:
@@ -151,11 +152,11 @@ def main():
     from kernelbench.utils import extract_first_code
     from transformers import AutoModelForCausalLM, AutoTokenizer
     lo, hi = map(int, a.problems.split("-"))
-    probs = {int(p.name.split("_")[0]): p for p in (KB / "KernelBench/level1").glob("*.py")}
+    probs = {int(p.name.split("_")[0]): p for p in (KB / f"KernelBench/level{a.level}").glob("*.py")}
     probs = {k: v for k, v in sorted(probs.items()) if lo <= k <= hi}
     base = {}
     for f, key in (("baseline_time_torch", "eager"), ("baseline_time_torch_compile_inductor_default", "comp")):
-        for k, v in json.loads((KB / "results/timing/H100_SXM_vast" / f"{f}.json").read_text())["level1"].items():
+        for k, v in json.loads((KB / "results/timing/H100_SXM_vast" / f"{f}.json").read_text()).get(f"level{a.level}", {}).items():
             base.setdefault(int(k.split("_")[0]), {})[key] = (v or {}).get("mean")
     out = KB / "runs" / a.name; work = out / "tries"; work.mkdir(parents=True, exist_ok=True)
     log = out / "agent_log.jsonl"
@@ -258,7 +259,7 @@ def main():
         print(f"stage 2: {len(best)}/{len(probs)} problems with a correct kernel, {time.time() - t0:.0f}s", flush=True)
     del model; torch.cuda.empty_cache()
     for pid in probs:                                   # the agent's answer per problem -> official evaluation
-        f = out / f"level_1_problem_{pid}_sample_0_kernel.py"
+        f = out / f"level_{a.level}_problem_{pid}_sample_0_kernel.py"
         if pid in best:
             f.write_text(best[pid]["code"])
         elif pid in last_bad:
@@ -272,11 +273,26 @@ def main():
     if a.no_official:
         return
     subprocess.run([sys.executable, "scripts/eval_from_generations.py", f"run_name={a.name}", "dataset_src=local",
-                    "level=1", "backend=triton", "precision=fp32", "gpu=H100", 'gpu_arch=["Hopper"]',
+                    f"level={a.level}", "backend=triton", "precision=fp32", "gpu=H100", 'gpu_arch=["Hopper"]',
                     "num_gpu_devices=1", "timeout=300"], check=True, env=ENV, cwd=KB)
-    from kernel_agent.rsi_loop import official_score
-    from kernel_agent.tasks import EVAL_TASKS
-    o = official_score(a.name, list(EVAL_TASKS)); o.pop("per_problem")
+    if a.level == 1:
+        from kernel_agent.rsi_loop import official_score
+        from kernel_agent.tasks import EVAL_TASKS
+        o = official_score(a.name, list(EVAL_TASKS)); o.pop("per_problem")
+    else:                                               # fast_p from the official eval results and our baselines
+        res = json.loads((out / "eval_results.json").read_text())
+        rt = {}
+        for k, v in res.items():
+            v = v[0] if isinstance(v, list) else v
+            if v and v.get("correctness") and (v.get("runtime") or -1) > 0:
+                rt[int(k)] = v["runtime"]
+        n = len(probs)
+        o = {"problems": n, "fast_0": len(rt) / n}
+        for key in ("eager", "comp"):
+            sp = [base[p][key] / t for p, t in rt.items() if base.get(p, {}).get(key)]
+            o[f"fast_1_{key}"] = sum(x > 1 for x in sp) / n
+            o[f"fast_1.5_{key}"] = sum(x > 1.5 for x in sp) / n
+            o[f"median_speedup_{key}_of_correct"] = sorted(sp)[len(sp) // 2] if sp else None
     (out / "official_score.json").write_text(json.dumps(o, indent=1))
     print("OFFICIAL", json.dumps(o), flush=True)
 
