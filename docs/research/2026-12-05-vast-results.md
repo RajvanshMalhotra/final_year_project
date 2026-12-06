@@ -222,3 +222,14 @@ Held-out 40 training-style tasks, 4 samples each, same seed, before -> after:
 correct share 42.5% -> 37.5%; tasks with any correct 26 -> 22; faster than compile 4 -> 2 samples;
 paired best speed on the 21 tasks correct in both: geo-mean 1.07x, 8 faster / 4 slower, sign test p = 0.39.
 Verdict: not significant for speed, slightly worse for correctness. Timings on a shared GPU (noisy), n = 40 tasks.
+
+## 6 Dec 21:20 UTC, pre-registered: teach the L2 habit by example (fuse_sft)
+
+Data: 234 checker-verified solutions (kernel_agent/fuse_solutions.py) of the 240 L2-style TRAINING problems: heavy op
+kept as the nn module call, every run of elementwise ops fused into one in-place Triton kernel, norms/reductions/pools
+left in PyTorch. No KernelBench problem involved. Training: distill.train recipe B from grpo2_r2, 2 epochs, full reply
+format (<think></think> Plan + code).
+Tests (official KernelBench eval): (1) L2 problems 1-25 with the same agent settings as l2_p1_25 (baseline 1/25);
+primary metric fast_0, secondary fast_1 vs eager / compile, and the share of tries that keep the heavy op in PyTorch
+(baseline 5/75); (2) L1 greedy one-shot (rsi_loop.official) to detect damage (r2 baseline 42% all100).
+Caveat: problems 5, 6, 7, 11, 16, 19, 23 of 1-25 were seen by GRPO (prompts + rewards); reported separately.
