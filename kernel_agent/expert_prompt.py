@@ -251,8 +251,13 @@ class ModelNew(nn.Module):
 RUNS = pathlib.Path(__file__).resolve().parent / "runs"
 
 
-def system_prompt() -> str:
-    """Principles + the worked examples (with their measured timings when the verify run exists)."""
+def system_prompt(examples: bool = True) -> str:
+    """Principles + the worked examples (with their measured timings when the verify run exists).
+
+    examples=False: principles only. 6 Dec test: with the examples, the 1.7B model copied the tiled-matmul example
+    onto other problems and broke them (22 vs 32 correct of the first 47 L1 problems)."""
+    if not examples:
+        return PRINCIPLES
     meas = {}
     f = RUNS / "expert_examples.json"
     if f.exists():

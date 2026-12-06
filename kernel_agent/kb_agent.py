@@ -123,8 +123,11 @@ def main():
     ap.add_argument("--eval-one", nargs=2, default=None)
     ap.add_argument("--io-bytes", default=None)
     ap.add_argument("--prompt", choices=["basic", "detailed"], default="basic", help="refine / fix prompt")
-    ap.add_argument("--system", choices=["none", "expert"], default="none",
-                    help="expert: hardware principles + 3 verified worked examples as the system prompt of EVERY try")
+    ap.add_argument("--system", choices=["none", "expert", "principles"], default="none",
+                    help="expert: hardware principles + 3 verified worked examples as the system prompt of EVERY try; "
+                         "principles: the principles only, no examples")
+    ap.add_argument("--system-stage", choices=["all", "refine"], default="all",
+                    help="refine: the system prompt only for the make-it-faster tries (first tries use the plain prompt)")
     ap.add_argument("--resume-from", default=None,
                     help="reuse stage 1 (the sampled tries) of an earlier agent run: an A/B test of the refine prompt")
     ap.add_argument("--model")
@@ -159,16 +162,20 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model); tok.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16).cuda().eval()
     qwen3 = "qwen3" in (model.config.model_type or "")
-    if a.system == "expert":
+    if a.system != "none":
         from kernel_agent.expert_prompt import system_prompt
-        system_text = system_prompt()
+        system_text = system_prompt(examples=a.system == "expert")
         (out / "system_prompt.txt").write_text(system_text)
     else:
         system_text = ""
+    refine_system = system_text
+    if a.system_stage == "refine":                      # first tries: the plain prompt the model was trained on
+        system_text = ""
 
-    def gen(user_msgs: list[str], n: int, greedy_first: bool = False) -> list[list[str]]:
+    def gen(user_msgs: list[str], n: int, greedy_first: bool = False, system: str | None = None) -> list[list[str]]:
         kw = {"enable_thinking": False} if qwen3 else {}
-        sys_msg = [{"role": "system", "content": system_text}] if system_text else []
+        st = system_text if system is None else system
+        sys_msg = [{"role": "system", "content": st}] if st else []
         txt = [tok.apply_chat_template(sys_msg + [{"role": "user", "content": u}], tokenize=False,
                                        add_generation_prompt=True, **kw) for u in user_msgs]
         outs = [[] for _ in txt]
@@ -246,7 +253,7 @@ def main():
                 msgs.append(prompts[pid] + fix.format(code=last_bad[pid][0].strip(), err=last_bad[pid][1][:600]))
             else:
                 msgs.append(prompts[pid])
-        for pid, codes in zip(todo, gen(msgs, a.refine)):
+        for pid, codes in zip(todo, gen(msgs, a.refine, system=refine_system)):
             try_all("refine", pid, codes)
         print(f"stage 2: {len(best)}/{len(probs)} problems with a correct kernel, {time.time() - t0:.0f}s", flush=True)
     del model; torch.cuda.empty_cache()
@@ -257,7 +264,7 @@ def main():
         elif pid in last_bad:
             f.write_text(last_bad[pid][0])
     summary = {"problems": len(probs), "correct_by_agent": len(best), "n": a.n, "refine": a.refine,
-               "prompt": a.prompt, "system": a.system, "resume_from": a.resume_from,
+               "prompt": a.prompt, "system": a.system, "system_stage": a.system_stage, "resume_from": a.resume_from,
                "improved_by_refine": sum(1 for b in best.values() if b["stage"] == "refine"),
                "seconds": round(time.time() - t0)}
     (out / "agent_summary.json").write_text(json.dumps(summary, indent=1))
