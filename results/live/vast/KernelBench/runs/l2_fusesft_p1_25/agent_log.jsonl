@@ -1,0 +1,91 @@
+{"pid": 1, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.64, "err": ""}
+{"pid": 1, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 3.61, "err": ""}
+{"pid": 2, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 6.78, "err": ""}
+{"pid": 2, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 6.78, "err": ""}
+{"pid": 3, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 10.6, "err": ""}
+{"pid": 3, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 10.6, "err": ""}
+{"pid": 4, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 7.63, "err": ""}
+{"pid": 4, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 7.62, "err": ""}
+{"pid": 5, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.766353', '0.766353'])"}
+{"pid": 5, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.766353', '0.766353'])"}
+{"pid": 6, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.221335', '0.208392'])"}
+{"pid": 6, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.134580', '0.125986'])"}
+{"pid": 7, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 7.84, "err": ""}
+{"pid": 7, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 7.83, "err": ""}
+{"pid": 8, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 1, 1]), got torch.Size([16, 1, 1])"}
+{"pid": 8, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 6.59, "err": ""}
+{"pid": 9, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 9, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 10, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'CompiledKernel' object has no attribute 'shape'"}
+{"pid": 10, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.431296', '0.431359'])"}
+{"pid": 11, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.71, "err": ""}
+{"pid": 11, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 12, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 12, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "'LeakyReLU' object has no attribute 'weight'"}
+{"pid": 13, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 9.5, "err": ""}
+{"pid": 13, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 9.55, "err": ""}
+{"pid": 14, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.94, "err": ""}
+{"pid": 14, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.94, "err": ""}
+{"pid": 15, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.007414', '0.010865'])"}
+{"pid": 15, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.007414', '0.010865'])"}
+{"pid": 16, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 16, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.519227', '1.529412'])"}
+{"pid": 17, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 5.04, "err": ""}
+{"pid": 17, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 5.03, "err": ""}
+{"pid": 18, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['60.673721', '51.419842'])"}
+{"pid": 18, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "tuple index out of range"}
+{"pid": 19, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 12.5, "err": ""}
+{"pid": 19, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 12.5, "err": ""}
+{"pid": 20, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "dynamic_func() got multiple values for argument 'BLOCK'"}
+{"pid": 20, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['10.885778', '10.671975'])"}
+{"pid": 21, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 32, 254, 254]), got torch.Size([32, 1, 1])"}
+{"pid": 21, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.93, "err": ""}
+{"pid": 22, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['89.532265', '89.474426'])"}
+{"pid": 22, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['89.532265', '89.474426'])"}
+{"pid": 23, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.440036', '0.698888'])"}
+{"pid": 23, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 1.84, "err": ""}
+{"pid": 24, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 24, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 25, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.252344', '0.257898'])"}
+{"pid": 25, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 1, "stage": "roofline", "mb": 1577.616384, "floor_ms": 0.470930263880597, "pct": 13.045159664282465}
+{"pid": 2, "stage": "roofline", "mb": 2684.502528, "floor_ms": 0.8013440382089552, "pct": 11.819233601901992}
+{"pid": 3, "stage": "roofline", "mb": 201.548548, "floor_ms": 0.060163745671641795, "pct": 0.5675825063362434}
+{"pid": 4, "stage": "roofline", "mb": 3188.097536, "floor_ms": 0.9516709062686568, "pct": 12.489119504838017}
+{"pid": 7, "stage": "roofline", "mb": 1213.1648, "floor_ms": 0.3621387462686567, "pct": 4.625015916585655}
+{"pid": 8, "stage": "roofline", "mb": 268.44992, "floor_ms": 0.08013430447761195, "pct": 1.2159985504948703}
+{"pid": 9, "stage": "roofline", "mb": 335.577088, "floor_ms": 0.10017226507462687, "pct": 3.43055702310366}
+{"pid": 11, "stage": "roofline", "mb": 210.799104, "floor_ms": 0.06292510567164179, "pct": 2.321959618879771}
+{"pid": 12, "stage": "roofline", "mb": 335.577088, "floor_ms": 0.10017226507462687, "pct": 3.43055702310366}
+{"pid": 13, "stage": "roofline", "mb": 604.09088, "floor_ms": 0.18032563582089553, "pct": 1.898164587588374}
+{"pid": 14, "stage": "roofline", "mb": 301.993984, "floor_ms": 0.09014745791044776, "pct": 3.0662400649812165}
+{"pid": 16, "stage": "roofline", "mb": 2684.502272, "floor_ms": 0.8013439617910447, "pct": 11.801825652298154}
+{"pid": 17, "stage": "roofline", "mb": 1577.615872, "floor_ms": 0.4709301110447761, "pct": 9.362427654965728}
+{"pid": 19, "stage": "roofline", "mb": 4328.801024, "floor_ms": 1.2921794101492539, "pct": 10.337435281194029}
+{"pid": 21, "stage": "roofline", "mb": 1325.475456, "floor_ms": 0.39566431522388057, "pct": 8.025645339226788}
+{"pid": 23, "stage": "roofline", "mb": 37.757312, "floor_ms": 0.011270839402985075, "pct": 0.6125456197274497}
+{"pid": 1, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 3.62, "err": ""}
+{"pid": 2, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 6.78, "err": ""}
+{"pid": 3, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 10.6, "err": ""}
+{"pid": 4, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 5, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.766353', '0.766353'])"}
+{"pid": 6, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.134580', '0.125986'])"}
+{"pid": 7, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 7.84, "err": ""}
+{"pid": 8, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 6.59, "err": ""}
+{"pid": 9, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 10, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'CompiledKernel' object has no attribute 'shape'"}
+{"pid": 11, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.72, "err": ""}
+{"pid": 12, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 13, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 9.5, "err": ""}
+{"pid": 14, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.95, "err": ""}
+{"pid": 15, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.007414', '0.010865'])"}
+{"pid": 16, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 17, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 5.04, "err": ""}
+{"pid": 18, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "name 'fused_max_1' is not defined"}
+{"pid": 19, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 12.5, "err": ""}
+{"pid": 20, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['7.398648', '7.469712'])"}
+{"pid": 21, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.93, "err": ""}
+{"pid": 22, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['89.532265', '89.474426'])"}
+{"pid": 23, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 1.84, "err": ""}
+{"pid": 24, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 25, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.280191', '0.287423'])"}
