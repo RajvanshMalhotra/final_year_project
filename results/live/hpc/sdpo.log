@@ -9,3 +9,23 @@ EVENT {"event": "smoke_ok"}
   generated 24/96 prompts
   generated 32/96 prompts
   generated 40/96 prompts
+  generated 48/96 prompts
+  generated 56/96 prompts
+  generated 64/96 prompts
+  generated 72/96 prompts
+  generated 80/96 prompts
+  generated 88/96 prompts
+  generated 96/96 prompts
+  generated 8/52 prompts
+  generated 16/52 prompts
+  generated 24/52 prompts
+  generated 32/52 prompts
+  generated 40/52 prompts
+  generated 48/52 prompts
+  generated 52/52 prompts
+EVENT {"event": "search_done", "utc": "2026-12-06 19:36:11", "step": "search", "samples": 488, "correct_share": 0.5041, "timed_correct": 246, "median_speedup_compile": 0.23, "mean_speedup_compile": 0.502, "faster_than_compile": 20, "tasks": 96, "tasks_with_correct": 52, "minutes": 79.8}
+EVENT {"event": "pairs_built", "utc": "2026-12-06 19:36:11", "step": "pairs", "pairs": 172, "tasks": 33, "min_gap": 1.25, "median_gap": 1.9635}
+/home/fcse_shwetasharma/gpu_research/pylib/transformers/modeling_utils.py:3206: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1891.15it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 3053.05it/s]
