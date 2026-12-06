@@ -1,8 +1,17 @@
-== fuse_sft: train grpo2_r2 on 234 fused-epilogue solutions Sun Dec  6 20:55:51 UTC 2026
-Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   1%|▏         | 4/310 [00:00<00:08, 36.36it/s]Loading weights:  26%|██▌       | 81/310 [00:00<00:00, 450.10it/s]Loading weights:  41%|████▏     | 128/310 [00:00<00:00, 453.96it/s]Loading weights:  57%|█████▋    | 177/310 [00:00<00:00, 465.79it/s]Loading weights:  73%|███████▎  | 225/310 [00:00<00:00, 363.00it/s]Loading weights:  85%|████████▌ | 265/310 [00:00<00:00, 366.77it/s]Loading weights:  98%|█████████▊| 304/310 [00:00<00:00, 355.96it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 375.38it/s]
+== stage 1: SFT on half A (117 fused-epilogue solutions) Sun Dec  6 20:58:43 UTC 2026
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<00:32,  9.58it/s]Loading weights:  18%|█▊        | 55/310 [00:00<00:00, 304.89it/s]Loading weights:  30%|██▉       | 92/310 [00:00<00:00, 253.53it/s]Loading weights:  46%|████▌     | 143/310 [00:00<00:00, 336.16it/s]Loading weights:  60%|██████    | 186/310 [00:00<00:00, 365.76it/s]Loading weights:  73%|███████▎  | 225/310 [00:00<00:00, 358.48it/s]Loading weights:  85%|████████▍ | 263/310 [00:00<00:00, 289.91it/s]Loading weights:  95%|█████████▌| 295/310 [00:00<00:00, 297.43it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 312.19it/s]
 /venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py:3206: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
   warnings.warn(
-Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2031.42it/s]
-Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2595.18it/s]
-234 examples fit in 3072 tokens, 0 longer ones skipped
-{'epoch': 0, 'loss': 0.23824982979965723, 'seconds': 56.6}
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2232.03it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2688.16it/s]
+117 examples fit in 3072 tokens, 0 longer ones skipped
+{'epoch': 0, 'loss': 0.36344679037077177, 'seconds': 31.1}
+{'epoch': 1, 'loss': 0.005772870227507451, 'seconds': 48.4}
+student B: 1720.6M params, kept in memory
+WARNING:kernels._internals._versions:You are using version 1 of 'kernels-community/activation', but version 2 is available.
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2113.15it/s]
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<00:53,  5.73it/s]Loading weights:  26%|██▌       | 80/310 [00:00<00:00, 356.47it/s]Loading weights:  41%|████      | 127/310 [00:00<00:00, 395.92it/s]Loading weights:  58%|█████▊    | 179/310 [00:00<00:00, 435.25it/s]Loading weights:  75%|███████▍  | 231/310 [00:00<00:00, 455.44it/s]Loading weights:  90%|█████████ | 280/310 [00:00<00:00, 351.08it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 350.72it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.21it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.21it/s]
+FUSE_SFT {"rows": 117, "epochs": 2, "changed": 0.5822, "out": "kernel_agent/runs/rsi/fuse_sft"}
+== fusesft: official L2 1-25 (same settings as l2_p1_25) Sun Dec  6 21:00:01 UTC 2026
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 12849.56it/s]
