@@ -145,6 +145,9 @@ def main():
     ap.add_argument("--keep", type=float, default=0.2, help="pruned candidate: share of the update kept")
     ap.add_argument("--sel-k", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--teacher", default=None, help="jsonl of verified GLM teacher rows (synthetic tasks only): adds "
+                    "candidate 'teacher' = same round, trained on own best kernels + up to --teacher-max teacher rows")
+    ap.add_argument("--teacher-max", type=int, default=300)
     ap.add_argument("--layer-push", type=int, default=0,
                     help="idea 6: > 0 = split the layers into this many blocks, score each block's update alone on "
                          "the selection tasks, and add a candidate that pushes only the blocks that beat the current model")
@@ -194,6 +197,16 @@ def main():
                 cand["layers"] = {"dir": WORK / f"{a.name}_r{r}_layers", "changed": good}
                 push_blocks(cur, new_model, good, a.layer_push, cand["layers"]["dir"])
         del new_model; rsi_loop._free()
+        if a.teacher:                                   # user's idea (6 Dec): does the GLM teacher data help the loop?
+            trows = [json.loads(l) for l in open(a.teacher) if l.strip()]
+            trows = random.Random(a.seed * 1000 + r).sample(trows, min(a.teacher_max, len(trows)))
+            tfile = WORK / f"{a.name}_data_r{r}_teacher.jsonl"
+            tfile.write_text("\n".join(json.dumps(x) for x in data + trows) + "\n")
+            t_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}_t", seed=a.seed + r,
+                                       epochs_override=1, data_file=str(tfile), save=False)
+            cand["teacher"] = {"dir": WORK / f"{a.name}_r{r}_teacher"}
+            cand["teacher"]["changed"] = rsi_loop.push(cur, t_model, 1.0, cand["teacher"]["dir"])
+            del t_model; rsi_loop._free()
         for nm, c in cand.items():
             c["sel"] = rsi_loop.score(c["dir"], f"expit_{a.name}_r{r}_{nm}_sel", sel, a.sel_k)
         prev = next(x for x in reversed(done) if x.get("accepted"))
