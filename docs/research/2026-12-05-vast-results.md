@@ -162,3 +162,13 @@ Test: L1 problems 50-87 (all conv problems), identical settings to agent_princip
 Primary metric: official correct count on 50-87, agent_tf32 vs agent_principles. Prediction: +8 to +15 problems
 (upper bound 22; the rule must be followed and the rest of the kernel be right). Secondary: faster than compile on
 50-87. Problems outside 50-87 are not re-run.
+
+## 6 Dec 18:00 UTC: L2 chunk 1 (problems 1-25, official) and the pre-registered fix
+
+l2_p1_25 (grpo2_r2, greedy + 1 sample + 1 refine, principles at refine): fast_0 = 1/25 (4%), the one correct kernel
+(12_Gemm_Multiply_LeakyReLU) is a naive Triton GEMM at 0.03x eager. 75 tries: 47 large mismatches, 5 tiny, rest
+crashes / interface bugs: the model rewrites conv/GEMM in Triton and gets indexing wrong.
+Fix (`--l2-fuse`, expert_prompt.L2_FUSE): keep conv/GEMM as the PyTorch module call (cuDNN/cuBLAS, identical
+numerics), fuse every follow-up op into one Triton kernel. Pre-registered: same 25 problems, same settings + --l2-fuse;
+primary metric official fast_0 vs 1/25; secondary fast_1 vs eager and vs compile. The old L2 chunks 26-100 are dropped
+(1/25 is not worth the credit); remaining chunks run with --l2-fuse.

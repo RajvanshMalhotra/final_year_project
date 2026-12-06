@@ -271,6 +271,19 @@ def round_tf32(v):
   tl.dot(a, b, input_precision="ieee"). This rule overrides any other TF32 advice for convolutions."""
 
 
+# 6 Dec (L2 chunk 1: 1/25 correct, 47 of 75 tries wrong by a large margin): the 1.7B model rewrites the whole chain,
+# convolution included, in Triton and gets the indexing wrong. The standard L2 win is epilogue fusion: keep the heavy
+# operator on cuDNN / cuBLAS (near the hardware limit, and bit-identical to the reference numerics) and fuse the cheap
+# ops that follow it into one Triton pass, which removes one full read + write of the activation per fused op.
+L2_FUSE = """Strategy for models that chain a heavy operator with cheap follow-up ops:
+- Keep the heavy operator (Conv*, ConvTranspose*, Linear, Gemm, matmul, bmm) as the PyTorch module call inside
+  ModelNew. cuDNN / cuBLAS are already near the hardware limit and match the reference numerics exactly.
+- Create the same nn modules in __init__ with the same constructor arguments as Model, so the weights match.
+- Write ONE Triton kernel that fuses ALL the remaining ops (bias add, activations, scaling, clamps, residual adds,
+  normalisations, reductions, pooling where possible) into a single pass over the heavy operator's output. Each
+  separate PyTorch op reads and writes the whole tensor again; fusing them removes that memory traffic."""
+
+
 def system_prompt(examples: bool = True) -> str:
     """Principles + the worked examples (with their measured timings when the verify run exists).
 
