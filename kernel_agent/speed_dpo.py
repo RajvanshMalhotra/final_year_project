@@ -59,7 +59,9 @@ def main():
     a = ap.parse_args()
     work = RUNS / "sdpo"; work.mkdir(parents=True, exist_ok=True)
     log = RUNS / f"speed_dpo_{a.name}.jsonl"
-    pool = [t for t in grpo.task_pool() if not t.name.startswith("L2_")]   # L2 is a TEST set since 6 Dec
+    from kernel_agent.tasks import all_tasks
+    pool = ([t for t in grpo.task_pool() if not t.name.startswith("L2_")]   # KernelBench L2/L3 = official TEST sets
+            + all_tasks(7))                                              # L2-style training problems (make_l2_test.py)
     random.Random(a.seed).shuffle(pool)
     train_t, held_t = pool[:a.tasks], pool[a.tasks:a.tasks + a.held]
 

@@ -182,3 +182,14 @@ run) saw the L2 problems listed below in rounds 1-2. Consequences: L2 results of
 near-copies of L1 removed since 6 Dec 00:00). Fix: expit.py and speed_dpo.py now drop L2 from the pool; the HPC
 speed-DPO run was restarted without L2 (the first search, which included L2, is kept in old/ and not used).
 Seen by grpo2_r2 in GRPO rounds 1-2 (35 L2 problems): 5, 6, 7, 11, 16, 19, 23, 28, 35, 36, 39, 41, 47, 49, 52, 55, 56, 57, 61, 63, 70, 71, 72, 75, 81, 82, 83, 89, 90, 91, 92, 93, 96, 99, 100. The other 65 are the clean L2 test set.
+
+## 6 Dec 19:00 UTC: L2-style TRAINING set (level 7), KernelBench L2/L3 stay official tests
+
+User decision: never train on KernelBench L2 or L3. kernel_agent/make_l2_test.py writes new problems of the same
+kind and size (one heavy op: Conv2d/Conv3d/ConvTranspose2d/ConvTranspose3d/Gemm at L2 sizes, then a 2-4 op chain from
+L2's vocabulary: activations, scaling, bias add, clamps, <=1 normalisation, <=1 reduction/pool), in KernelBench's file
+format. Decontamination: any problem whose op sequence equals a KernelBench L2 or L3 problem name is dropped (synonyms
+merged). 240 problems (seed 7): 55 Conv2d, 45 Conv3d, 39 ConvTranspose2d, 34 ConvTranspose3d, 67 Gemm; all 240 run
+eagerly on the GPU (HPC H100). Training pools (expit, speed_dpo) = synthetic single-op tasks + these 240; no
+KernelBench L1/L2/L3 problem. Known exposure that remains: the grpo2_r2 model saw 35 L2 problems during GRPO (listed
+above), so its official L2 numbers are headlined on the 65 unseen problems.

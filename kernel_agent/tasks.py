@@ -25,7 +25,8 @@ TASK_DIR = pathlib.Path(__file__).parent / "kb_level1"
 TASK_DIRS = {1: TASK_DIR, 2: pathlib.Path(__file__).parent / "kb_level2", 3: pathlib.Path(__file__).parent / "kb_level3",
              0: pathlib.Path(__file__).parent / "synth_tasks",    # level 0 = synthetic single-op training tasks (synth.py)
              5: pathlib.Path(__file__).parent / "ext_tasks",      # level 5 = outside datasets, re-verified (ext_data.py)
-             6: pathlib.Path(__file__).parent / "real_tasks"}     # level 6 = kernels real LLM / speech / vision training needs
+             6: pathlib.Path(__file__).parent / "real_tasks",
+             7: pathlib.Path(__file__).parent / "l2s_tasks"}      # level 7 = synthetic L2-style training tasks (make_l2_test.py)     # level 6 = kernels real LLM / speech / vision training needs
 MAX_INPUT_ELEMS = int(os.environ.get("KA_MAX_INPUT_ELEMS", 1 << 24))   # 16M elements per call (64 MB fp32; T4-era limit).
 # Real-model tasks (level 6) are run with a larger limit on an 80 GB GPU so their sizes stay real.
 MIN_SHRINKABLE = 64                # constants below this are ranks, kernel sizes, dims...
