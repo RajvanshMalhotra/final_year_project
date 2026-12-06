@@ -1,0 +1,228 @@
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_119__s0.py"}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_119__s1.py", "speedup_compile": 0.5694760822461804}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_119__s2.py", "speedup_compile": 0.9527438967580639}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_119__s3.py", "speedup_compile": 0.9615384374287795}
+{"task": "L7_205_Conv3d_Divide_Mean", "tid": "L7_205", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_205__s0.py", "speedup_compile": 0.6866754478587325}
+{"task": "L7_205_Conv3d_Divide_Mean", "tid": "L7_205", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_205__s1.py", "speedup_compile": 0.674571181039926}
+{"task": "L7_205_Conv3d_Divide_Mean", "tid": "L7_205", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_205__s2.py", "speedup_compile": 0.67482652134039}
+{"task": "L7_205_Conv3d_Divide_Mean", "tid": "L7_205", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_205__s3.py"}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_65__s0.py", "speedup_compile": 0.05047943757976281}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_65__s1.py", "speedup_compile": 0.018074768336728827}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_65__s2.py", "speedup_compile": 0.01806938495935024}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_65__s3.py", "speedup_compile": 0.018070922194275207}
+{"task": "L7_44_ConvTranspose3d_Hardtanh_ReLU", "tid": "L7_44", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_44__s0.py", "speedup_compile": 0.051268880076723}
+{"task": "L7_44_ConvTranspose3d_Hardtanh_ReLU", "tid": "L7_44", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_44__s1.py", "speedup_compile": 0.0512696327209495}
+{"task": "L7_44_ConvTranspose3d_Hardtanh_ReLU", "tid": "L7_44", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_44__s2.py"}
+{"task": "L7_44_ConvTranspose3d_Hardtanh_ReLU", "tid": "L7_44", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_44__s3.py"}
+{"task": "L0_107_CosineSimilarityMean_v0", "tid": "L0_107", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_107__s0.py", "speedup_compile": 0.04626549051503793}
+{"task": "L0_107_CosineSimilarityMean_v0", "tid": "L0_107", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_107__s1.py", "speedup_compile": 0.046219630375894466}
+{"task": "L0_107_CosineSimilarityMean_v0", "tid": "L0_107", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_107__s2.py", "speedup_compile": 0.9167309105123396}
+{"task": "L0_107_CosineSimilarityMean_v0", "tid": "L0_107", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_107__s3.py", "speedup_compile": 0.008415196363700025}
+{"task": "L7_167_Gemm_BiasAdd_ReLU", "tid": "L7_167", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_167__s0.py"}
+{"task": "L7_167_Gemm_BiasAdd_ReLU", "tid": "L7_167", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_167__s1.py"}
+{"task": "L7_167_Gemm_BiasAdd_ReLU", "tid": "L7_167", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_167__s2.py"}
+{"task": "L7_167_Gemm_BiasAdd_ReLU", "tid": "L7_167", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_167__s3.py"}
+{"task": "L7_144_Gemm_GroupNorm_Hardtanh_Scaling", "tid": "L7_144", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_144__s0.py"}
+{"task": "L7_144_Gemm_GroupNorm_Hardtanh_Scaling", "tid": "L7_144", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_144__s1.py", "speedup_compile": 0.07076298556486613}
+{"task": "L7_144_Gemm_GroupNorm_Hardtanh_Scaling", "tid": "L7_144", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_144__s2.py"}
+{"task": "L7_144_Gemm_GroupNorm_Hardtanh_Scaling", "tid": "L7_144", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_144__s3.py"}
+{"task": "L7_155_ConvTranspose2d_Tanh_Swish_Tanh_Mish", "tid": "L7_155", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_155__s0.py"}
+{"task": "L7_155_ConvTranspose2d_Tanh_Swish_Tanh_Mish", "tid": "L7_155", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_155__s1.py"}
+{"task": "L7_155_ConvTranspose2d_Tanh_Swish_Tanh_Mish", "tid": "L7_155", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_155__s2.py"}
+{"task": "L7_155_ConvTranspose2d_Tanh_Swish_Tanh_Mish", "tid": "L7_155", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_155__s3.py"}
+{"task": "L7_108_Conv2d_BatchNorm_Subtract", "tid": "L7_108", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_108__s0.py"}
+{"task": "L7_108_Conv2d_BatchNorm_Subtract", "tid": "L7_108", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_108__s1.py"}
+{"task": "L7_108_Conv2d_BatchNorm_Subtract", "tid": "L7_108", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_108__s2.py"}
+{"task": "L7_108_Conv2d_BatchNorm_Subtract", "tid": "L7_108", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_108__s3.py"}
+{"task": "L7_21_Conv3d_GroupNorm_GELU_Mish_HardSwish", "tid": "L7_21", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_21__s0.py"}
+{"task": "L7_21_Conv3d_GroupNorm_GELU_Mish_HardSwish", "tid": "L7_21", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_21__s1.py"}
+{"task": "L7_21_Conv3d_GroupNorm_GELU_Mish_HardSwish", "tid": "L7_21", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_21__s2.py"}
+{"task": "L7_21_Conv3d_GroupNorm_GELU_Mish_HardSwish", "tid": "L7_21", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_21__s3.py"}
+{"task": "L0_87_Cummin_dim0_v1", "tid": "L0_87", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_87__s0.py"}
+{"task": "L0_87_Cummin_dim0_v1", "tid": "L0_87", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_87__s1.py"}
+{"task": "L0_87_Cummin_dim0_v1", "tid": "L0_87", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_87__s2.py"}
+{"task": "L0_87_Cummin_dim0_v1", "tid": "L0_87", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_87__s3.py"}
+{"task": "L7_163_ConvTranspose2d_InstanceNorm_Sum_BiasAdd", "tid": "L7_163", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_163__s0.py"}
+{"task": "L7_163_ConvTranspose2d_InstanceNorm_Sum_BiasAdd", "tid": "L7_163", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_163__s1.py"}
+{"task": "L7_163_ConvTranspose2d_InstanceNorm_Sum_BiasAdd", "tid": "L7_163", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_163__s2.py"}
+{"task": "L7_163_ConvTranspose2d_InstanceNorm_Sum_BiasAdd", "tid": "L7_163", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_163__s3.py"}
+{"task": "L0_21_Hardshrink_v0", "tid": "L0_21", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_21__s0.py"}
+{"task": "L0_21_Hardshrink_v0", "tid": "L0_21", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_21__s1.py"}
+{"task": "L0_21_Hardshrink_v0", "tid": "L0_21", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_21__s2.py"}
+{"task": "L0_21_Hardshrink_v0", "tid": "L0_21", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_21__s3.py"}
+{"task": "L7_113_Conv3d_GELU_Hardtanh_Divide_LeakyReLU", "tid": "L7_113", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_113__s0.py", "speedup_compile": 0.8909488162257617}
+{"task": "L7_113_Conv3d_GELU_Hardtanh_Divide_LeakyReLU", "tid": "L7_113", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_113__s1.py"}
+{"task": "L7_113_Conv3d_GELU_Hardtanh_Divide_LeakyReLU", "tid": "L7_113", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_113__s2.py", "speedup_compile": 0.6821166243945497}
+{"task": "L7_113_Conv3d_GELU_Hardtanh_Divide_LeakyReLU", "tid": "L7_113", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_113__s3.py", "speedup_compile": 0.6170999616392977}
+{"task": "L7_135_ConvTranspose2d_Swish_GELU", "tid": "L7_135", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_135__s0.py"}
+{"task": "L7_135_ConvTranspose2d_Swish_GELU", "tid": "L7_135", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_135__s1.py"}
+{"task": "L7_135_ConvTranspose2d_Swish_GELU", "tid": "L7_135", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_135__s2.py"}
+{"task": "L7_135_ConvTranspose2d_Swish_GELU", "tid": "L7_135", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_135__s3.py"}
+{"task": "L7_225_ConvTranspose3d_Scaling_InstanceNorm_Sum_HardSwish", "tid": "L7_225", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_225__s0.py"}
+{"task": "L7_225_ConvTranspose3d_Scaling_InstanceNorm_Sum_HardSwish", "tid": "L7_225", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_225__s1.py"}
+{"task": "L7_225_ConvTranspose3d_Scaling_InstanceNorm_Sum_HardSwish", "tid": "L7_225", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_225__s2.py"}
+{"task": "L7_225_ConvTranspose3d_Scaling_InstanceNorm_Sum_HardSwish", "tid": "L7_225", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_225__s3.py"}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_2__s0.py", "speedup_compile": 1.0108303017720344}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_2__s1.py", "speedup_compile": 1.0035842566845188}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_2__s2.py", "speedup_compile": 1.0108303017720344}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_2__s3.py", "speedup_compile": 1.0108303017720344}
+{"task": "L7_142_Gemm_Mish_Sum_Sigmoid", "tid": "L7_142", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_142__s0.py"}
+{"task": "L7_142_Gemm_Mish_Sum_Sigmoid", "tid": "L7_142", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_142__s1.py"}
+{"task": "L7_142_Gemm_Mish_Sum_Sigmoid", "tid": "L7_142", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_142__s2.py"}
+{"task": "L7_142_Gemm_Mish_Sum_Sigmoid", "tid": "L7_142", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_142__s3.py"}
+{"task": "L7_50_Conv2d_BiasAdd_AvgPool", "tid": "L7_50", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_50__s0.py"}
+{"task": "L7_50_Conv2d_BiasAdd_AvgPool", "tid": "L7_50", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_50__s1.py"}
+{"task": "L7_50_Conv2d_BiasAdd_AvgPool", "tid": "L7_50", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_50__s2.py"}
+{"task": "L7_50_Conv2d_BiasAdd_AvgPool", "tid": "L7_50", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_50__s3.py"}
+{"task": "L7_31_Gemm_Clamp_HardSwish", "tid": "L7_31", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_31__s0.py"}
+{"task": "L7_31_Gemm_Clamp_HardSwish", "tid": "L7_31", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_31__s1.py"}
+{"task": "L7_31_Gemm_Clamp_HardSwish", "tid": "L7_31", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_31__s2.py"}
+{"task": "L7_31_Gemm_Clamp_HardSwish", "tid": "L7_31", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_31__s3.py"}
+{"task": "L7_216_Conv3d_BiasAdd_BatchNorm", "tid": "L7_216", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_216__s0.py"}
+{"task": "L7_216_Conv3d_BiasAdd_BatchNorm", "tid": "L7_216", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_216__s1.py"}
+{"task": "L7_216_Conv3d_BiasAdd_BatchNorm", "tid": "L7_216", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_216__s2.py"}
+{"task": "L7_216_Conv3d_BiasAdd_BatchNorm", "tid": "L7_216", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_216__s3.py"}
+{"task": "L0_91_LogCumSumExp_dim2_v2", "tid": "L0_91", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_91__s0.py"}
+{"task": "L0_91_LogCumSumExp_dim2_v2", "tid": "L0_91", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_91__s1.py"}
+{"task": "L0_91_LogCumSumExp_dim2_v2", "tid": "L0_91", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_91__s2.py"}
+{"task": "L0_91_LogCumSumExp_dim2_v2", "tid": "L0_91", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_91__s3.py"}
+{"task": "L7_76_Gemm_Clamp_Subtract_LayerNorm_Softmax", "tid": "L7_76", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_76__s0.py"}
+{"task": "L7_76_Gemm_Clamp_Subtract_LayerNorm_Softmax", "tid": "L7_76", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_76__s1.py"}
+{"task": "L7_76_Gemm_Clamp_Subtract_LayerNorm_Softmax", "tid": "L7_76", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_76__s2.py"}
+{"task": "L7_76_Gemm_Clamp_Subtract_LayerNorm_Softmax", "tid": "L7_76", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_76__s3.py", "speedup_compile": 0.06808140124679038}
+{"task": "L0_22_Hardshrink_v1", "tid": "L0_22", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_22__s0.py"}
+{"task": "L0_22_Hardshrink_v1", "tid": "L0_22", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_22__s1.py"}
+{"task": "L0_22_Hardshrink_v1", "tid": "L0_22", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_22__s2.py"}
+{"task": "L0_22_Hardshrink_v1", "tid": "L0_22", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_22__s3.py"}
+{"task": "L0_18_Erf_v1", "tid": "L0_18", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_18__s0.py", "speedup_compile": 1.0375235205916433}
+{"task": "L0_18_Erf_v1", "tid": "L0_18", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_18__s1.py", "speedup_compile": 1.0336448984521114}
+{"task": "L0_18_Erf_v1", "tid": "L0_18", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_18__s2.py", "speedup_compile": 1.0297951675719386}
+{"task": "L0_18_Erf_v1", "tid": "L0_18", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_18__s3.py", "speedup_compile": 1.024074150526526}
+{"task": "L0_20_Softshrink_v1", "tid": "L0_20", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_20__s0.py"}
+{"task": "L0_20_Softshrink_v1", "tid": "L0_20", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_20__s1.py"}
+{"task": "L0_20_Softshrink_v1", "tid": "L0_20", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_20__s2.py"}
+{"task": "L0_20_Softshrink_v1", "tid": "L0_20", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_20__s3.py"}
+{"task": "L7_191_Conv3d_GroupNorm_Subtract", "tid": "L7_191", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_191__s0.py", "speedup_compile": 0.6523943413028724}
+{"task": "L7_191_Conv3d_GroupNorm_Subtract", "tid": "L7_191", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_191__s1.py"}
+{"task": "L7_191_Conv3d_GroupNorm_Subtract", "tid": "L7_191", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_191__s2.py"}
+{"task": "L7_191_Conv3d_GroupNorm_Subtract", "tid": "L7_191", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_191__s3.py", "speedup_compile": 0.6233841186882992}
+{"task": "L0_5_Exp_v0", "tid": "L0_5", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_5__s0.py", "speedup_compile": 1.0}
+{"task": "L0_5_Exp_v0", "tid": "L0_5", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_5__s1.py", "speedup_compile": 1.0033822128938303}
+{"task": "L0_5_Exp_v0", "tid": "L0_5", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_5__s2.py", "speedup_compile": 1.0045147070919531}
+{"task": "L0_5_Exp_v0", "tid": "L0_5", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_5__s3.py", "speedup_compile": 1.0033822128938303}
+{"task": "L7_109_Conv3d_HardSwish_BatchNorm_BiasAdd", "tid": "L7_109", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_109__s0.py"}
+{"task": "L7_109_Conv3d_HardSwish_BatchNorm_BiasAdd", "tid": "L7_109", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_109__s1.py"}
+{"task": "L7_109_Conv3d_HardSwish_BatchNorm_BiasAdd", "tid": "L7_109", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_109__s2.py"}
+{"task": "L7_109_Conv3d_HardSwish_BatchNorm_BiasAdd", "tid": "L7_109", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_109__s3.py"}
+{"task": "L7_24_Gemm_LayerNorm_Mean_Divide_ReLU", "tid": "L7_24", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_24__s0.py"}
+{"task": "L7_24_Gemm_LayerNorm_Mean_Divide_ReLU", "tid": "L7_24", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_24__s1.py"}
+{"task": "L7_24_Gemm_LayerNorm_Mean_Divide_ReLU", "tid": "L7_24", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_24__s2.py"}
+{"task": "L7_24_Gemm_LayerNorm_Mean_Divide_ReLU", "tid": "L7_24", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_24__s3.py"}
+{"task": "L7_130_Conv3d_Subtract_Swish", "tid": "L7_130", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_130__s0.py", "speedup_compile": 0.7385004641619202}
+{"task": "L7_130_Conv3d_Subtract_Swish", "tid": "L7_130", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_130__s1.py"}
+{"task": "L7_130_Conv3d_Subtract_Swish", "tid": "L7_130", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_130__s2.py", "speedup_compile": 0.41874936735163476}
+{"task": "L7_130_Conv3d_Subtract_Swish", "tid": "L7_130", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_130__s3.py", "speedup_compile": 0.7329137927756845}
+{"task": "L7_184_Gemm_HardSwish_Mean_ReLU", "tid": "L7_184", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_184__s0.py"}
+{"task": "L7_184_Gemm_HardSwish_Mean_ReLU", "tid": "L7_184", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_184__s1.py"}
+{"task": "L7_184_Gemm_HardSwish_Mean_ReLU", "tid": "L7_184", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_184__s2.py"}
+{"task": "L7_184_Gemm_HardSwish_Mean_ReLU", "tid": "L7_184", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_184__s3.py"}
+{"task": "L7_27_ConvTranspose2d_Subtract_AvgPool_Sigmoid", "tid": "L7_27", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_27__s0.py"}
+{"task": "L7_27_ConvTranspose2d_Subtract_AvgPool_Sigmoid", "tid": "L7_27", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_27__s1.py"}
+{"task": "L7_27_ConvTranspose2d_Subtract_AvgPool_Sigmoid", "tid": "L7_27", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_27__s2.py"}
+{"task": "L7_27_ConvTranspose2d_Subtract_AvgPool_Sigmoid", "tid": "L7_27", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_27__s3.py"}
+{"task": "L7_138_ConvTranspose2d_Sigmoid_Scaling_InstanceNorm", "tid": "L7_138", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_138__s0.py"}
+{"task": "L7_138_ConvTranspose2d_Sigmoid_Scaling_InstanceNorm", "tid": "L7_138", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_138__s1.py"}
+{"task": "L7_138_ConvTranspose2d_Sigmoid_Scaling_InstanceNorm", "tid": "L7_138", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_138__s2.py"}
+{"task": "L7_138_ConvTranspose2d_Sigmoid_Scaling_InstanceNorm", "tid": "L7_138", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_138__s3.py"}
+{"task": "L7_197_ConvTranspose3d_BatchNorm_Softmax_Divide", "tid": "L7_197", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_197__s0.py"}
+{"task": "L7_197_ConvTranspose3d_BatchNorm_Softmax_Divide", "tid": "L7_197", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_197__s1.py"}
+{"task": "L7_197_ConvTranspose3d_BatchNorm_Softmax_Divide", "tid": "L7_197", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_197__s2.py"}
+{"task": "L7_197_ConvTranspose3d_BatchNorm_Softmax_Divide", "tid": "L7_197", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_197__s3.py"}
+{"task": "L7_33_Conv2d_GELU_Scaling", "tid": "L7_33", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_33__s0.py", "speedup_compile": 0.22597859484612978}
+{"task": "L7_33_Conv2d_GELU_Scaling", "tid": "L7_33", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_33__s1.py", "speedup_compile": 0.22611907285640356}
+{"task": "L7_33_Conv2d_GELU_Scaling", "tid": "L7_33", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_33__s2.py", "speedup_compile": 0.09378712917781976}
+{"task": "L7_33_Conv2d_GELU_Scaling", "tid": "L7_33", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_33__s3.py", "speedup_compile": 0.2260731759325347}
+{"task": "L7_90_Gemm_Swish_Sum_Mish", "tid": "L7_90", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_90__s0.py"}
+{"task": "L7_90_Gemm_Swish_Sum_Mish", "tid": "L7_90", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_90__s1.py"}
+{"task": "L7_90_Gemm_Swish_Sum_Mish", "tid": "L7_90", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_90__s2.py"}
+{"task": "L7_90_Gemm_Swish_Sum_Mish", "tid": "L7_90", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_90__s3.py"}
+{"task": "L7_32_Conv3d_Scaling_InstanceNorm_AvgPool_Subtract", "tid": "L7_32", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_32__s0.py"}
+{"task": "L7_32_Conv3d_Scaling_InstanceNorm_AvgPool_Subtract", "tid": "L7_32", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_32__s1.py"}
+{"task": "L7_32_Conv3d_Scaling_InstanceNorm_AvgPool_Subtract", "tid": "L7_32", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_32__s2.py"}
+{"task": "L7_32_Conv3d_Scaling_InstanceNorm_AvgPool_Subtract", "tid": "L7_32", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_32__s3.py"}
+{"task": "L7_26_ConvTranspose3d_Hardtanh_Max", "tid": "L7_26", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_26__s0.py"}
+{"task": "L7_26_ConvTranspose3d_Hardtanh_Max", "tid": "L7_26", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_26__s1.py"}
+{"task": "L7_26_ConvTranspose3d_Hardtanh_Max", "tid": "L7_26", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_26__s2.py", "speedup_compile": 0.09929170892696584}
+{"task": "L7_26_ConvTranspose3d_Hardtanh_Max", "tid": "L7_26", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_26__s3.py"}
+{"task": "L7_149_Conv2d_InstanceNorm_Mish", "tid": "L7_149", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_149__s0.py", "speedup_compile": 0.21532987585433555}
+{"task": "L7_149_Conv2d_InstanceNorm_Mish", "tid": "L7_149", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_149__s1.py"}
+{"task": "L7_149_Conv2d_InstanceNorm_Mish", "tid": "L7_149", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_149__s2.py"}
+{"task": "L7_149_Conv2d_InstanceNorm_Mish", "tid": "L7_149", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_149__s3.py", "speedup_compile": 0.21474630895957578}
+{"task": "L7_62_ConvTranspose3d_Scaling_BatchNorm_Tanh", "tid": "L7_62", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_62__s0.py"}
+{"task": "L7_62_ConvTranspose3d_Scaling_BatchNorm_Tanh", "tid": "L7_62", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_62__s1.py"}
+{"task": "L7_62_ConvTranspose3d_Scaling_BatchNorm_Tanh", "tid": "L7_62", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_62__s2.py"}
+{"task": "L7_62_ConvTranspose3d_Scaling_BatchNorm_Tanh", "tid": "L7_62", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_62__s3.py"}
+{"task": "L7_127_Gemm_LeakyReLU_Subtract_Sum", "tid": "L7_127", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_127__s0.py"}
+{"task": "L7_127_Gemm_LeakyReLU_Subtract_Sum", "tid": "L7_127", "tag": "s1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_127__s1.py", "speedup_compile": 0.002373856167293974}
+{"task": "L7_127_Gemm_LeakyReLU_Subtract_Sum", "tid": "L7_127", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_127__s2.py"}
+{"task": "L7_127_Gemm_LeakyReLU_Subtract_Sum", "tid": "L7_127", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_127__s3.py"}
+{"task": "L7_198_Gemm_GroupNorm_HardSwish_Max_LeakyReLU", "tid": "L7_198", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_198__s0.py"}
+{"task": "L7_198_Gemm_GroupNorm_HardSwish_Max_LeakyReLU", "tid": "L7_198", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_198__s1.py"}
+{"task": "L7_198_Gemm_GroupNorm_HardSwish_Max_LeakyReLU", "tid": "L7_198", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_198__s2.py"}
+{"task": "L7_198_Gemm_GroupNorm_HardSwish_Max_LeakyReLU", "tid": "L7_198", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_198__s3.py"}
+{"task": "L0_90_LogCumSumExp_dim0_v1", "tid": "L0_90", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_90__s0.py"}
+{"task": "L0_90_LogCumSumExp_dim0_v1", "tid": "L0_90", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_90__s1.py"}
+{"task": "L0_90_LogCumSumExp_dim0_v1", "tid": "L0_90", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_90__s2.py"}
+{"task": "L0_90_LogCumSumExp_dim0_v1", "tid": "L0_90", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_90__s3.py"}
+{"task": "L7_9_ConvTranspose3d_Swish_Mish_BatchNorm", "tid": "L7_9", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_9__s0.py"}
+{"task": "L7_9_ConvTranspose3d_Swish_Mish_BatchNorm", "tid": "L7_9", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_9__s1.py"}
+{"task": "L7_9_ConvTranspose3d_Swish_Mish_BatchNorm", "tid": "L7_9", "tag": "s2", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_9__s2.py"}
+{"task": "L7_9_ConvTranspose3d_Swish_Mish_BatchNorm", "tid": "L7_9", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_9__s3.py"}
+{"task": "L7_236_Conv3d_Swish_AvgPool_Scaling_BiasAdd", "tid": "L7_236", "tag": "s0", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_236__s0.py"}
+{"task": "L7_236_Conv3d_Swish_AvgPool_Scaling_BiasAdd", "tid": "L7_236", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_236__s1.py"}
+{"task": "L7_236_Conv3d_Swish_AvgPool_Scaling_BiasAdd", "tid": "L7_236", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_236__s2.py"}
+{"task": "L7_236_Conv3d_Swish_AvgPool_Scaling_BiasAdd", "tid": "L7_236", "tag": "s3", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_236__s3.py"}
+{"task": "L7_65_Gemm_Sigmoid_Mish_LayerNorm_Mish", "tid": "L7_65", "tag": "s0", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_65__s0.py"}
+{"task": "L7_65_Gemm_Sigmoid_Mish_LayerNorm_Mish", "tid": "L7_65", "tag": "s1", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_65__s1.py"}
+{"task": "L7_65_Gemm_Sigmoid_Mish_LayerNorm_Mish", "tid": "L7_65", "tag": "s2", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_65__s2.py"}
+{"task": "L7_65_Gemm_Sigmoid_Mish_LayerNorm_Mish", "tid": "L7_65", "tag": "s3", "correct": false, "stage": "wrong_output", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_65__s3.py"}
+{"task": "L0_108_CosineSimilarityMean_v1", "tid": "L0_108", "tag": "s0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_108__s0.py", "speedup_compile": 0.7535587461364922}
+{"task": "L0_108_CosineSimilarityMean_v1", "tid": "L0_108", "tag": "s1", "correct": false, "stage": "runtime_error", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_108__s1.py"}
+{"task": "L0_108_CosineSimilarityMean_v1", "tid": "L0_108", "tag": "s2", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_108__s2.py", "speedup_compile": 0.8504015802561488}
+{"task": "L0_108_CosineSimilarityMean_v1", "tid": "L0_108", "tag": "s3", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_108__s3.py", "speedup_compile": 0.04552294982390665}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_119__r0.py", "speedup_compile": 0.9803920995726234}
+{"task": "L0_119_OuterProduct", "tid": "L0_119", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_119__r1.py", "speedup_compile": 0.96974393868155}
+{"task": "L7_205_Conv3d_Divide_Mean", "tid": "L7_205", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_205__r0.py", "speedup_compile": 0.6876909193366907}
+{"task": "L7_205_Conv3d_Divide_Mean", "tid": "L7_205", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_205__r1.py", "speedup_compile": 0.6876024803576882}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_65__r0.py", "speedup_compile": 0.0505034489503368}
+{"task": "L0_65_Std_dim1_v0", "tid": "L0_65", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_65__r1.py", "speedup_compile": 0.050471436379623626}
+{"task": "L7_44_ConvTranspose3d_Hardtanh_ReLU", "tid": "L7_44", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_44__r0.py", "speedup_compile": 0.05126874323469232}
+{"task": "L7_44_ConvTranspose3d_Hardtanh_ReLU", "tid": "L7_44", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_44__r1.py", "speedup_compile": 0.051271366167463396}
+{"task": "L0_107_CosineSimilarityMean_v0", "tid": "L0_107", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_107__r0.py", "speedup_compile": 0.9376971451712843}
+{"task": "L0_107_CosineSimilarityMean_v0", "tid": "L0_107", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_107__r1.py", "speedup_compile": 0.9252918038359256}
+{"task": "L7_144_Gemm_GroupNorm_Hardtanh_Scaling", "tid": "L7_144", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_144__r0.py", "speedup_compile": 0.07078190151771943}
+{"task": "L7_144_Gemm_GroupNorm_Hardtanh_Scaling", "tid": "L7_144", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_144__r1.py", "speedup_compile": 0.07078000913996872}
+{"task": "L7_113_Conv3d_GELU_Hardtanh_Divide_LeakyReLU", "tid": "L7_113", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_113__r0.py", "speedup_compile": 0.8924367631689853}
+{"task": "L7_113_Conv3d_GELU_Hardtanh_Divide_LeakyReLU", "tid": "L7_113", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_113__r1.py", "speedup_compile": 0.8922948681652004}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_2__r0.py", "speedup_compile": 1.0275229308805942}
+{"task": "L0_2_Mish_v1", "tid": "L0_2", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_2__r1.py", "speedup_compile": 1.023766072019161}
+{"task": "L7_76_Gemm_Clamp_Subtract_LayerNorm_Softmax", "tid": "L7_76", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_76__r0.py", "speedup_compile": 0.06810247754558676}
+{"task": "L7_76_Gemm_Clamp_Subtract_LayerNorm_Softmax", "tid": "L7_76", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_76__r1.py", "speedup_compile": 0.06810104569310768}
+{"task": "L0_18_Erf_v1", "tid": "L0_18", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_18__r0.py", "speedup_compile": 1.0259740617375936}
+{"task": "L0_18_Erf_v1", "tid": "L0_18", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_18__r1.py", "speedup_compile": 1.0165441363326113}
+{"task": "L7_191_Conv3d_GroupNorm_Subtract", "tid": "L7_191", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_191__r0.py", "speedup_compile": 0.6539529053123933}
+{"task": "L7_191_Conv3d_GroupNorm_Subtract", "tid": "L7_191", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_191__r1.py", "speedup_compile": 0.6539077276161599}
+{"task": "L0_5_Exp_v0", "tid": "L0_5", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_5__r0.py", "speedup_compile": 0.9933035854944172}
+{"task": "L0_5_Exp_v0", "tid": "L0_5", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_5__r1.py", "speedup_compile": 0.9960828556580942}
+{"task": "L7_130_Conv3d_Subtract_Swish", "tid": "L7_130", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_130__r0.py", "speedup_compile": 0.7386703471899793}
+{"task": "L7_130_Conv3d_Subtract_Swish", "tid": "L7_130", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_130__r1.py", "speedup_compile": 0.7386703471899793}
+{"task": "L7_33_Conv2d_GELU_Scaling", "tid": "L7_33", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_33__r0.py", "speedup_compile": 0.22652683542073995}
+{"task": "L7_33_Conv2d_GELU_Scaling", "tid": "L7_33", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_33__r1.py", "speedup_compile": 0.22651314544704068}
+{"task": "L7_26_ConvTranspose3d_Hardtanh_Max", "tid": "L7_26", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_26__r0.py", "speedup_compile": 0.09933296852651068}
+{"task": "L7_26_ConvTranspose3d_Hardtanh_Max", "tid": "L7_26", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_26__r1.py", "speedup_compile": 0.0993322427598191}
+{"task": "L7_149_Conv2d_InstanceNorm_Mish", "tid": "L7_149", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_149__r0.py", "speedup_compile": 0.21598164671763637}
+{"task": "L7_149_Conv2d_InstanceNorm_Mish", "tid": "L7_149", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_149__r1.py", "speedup_compile": 0.21597920782498187}
+{"task": "L7_127_Gemm_LeakyReLU_Subtract_Sum", "tid": "L7_127", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_127__r0.py", "speedup_compile": 0.002374355869325876}
+{"task": "L7_127_Gemm_LeakyReLU_Subtract_Sum", "tid": "L7_127", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L7_127__r1.py", "speedup_compile": 0.0023744519718704752}
+{"task": "L0_108_CosineSimilarityMean_v1", "tid": "L0_108", "tag": "r0", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_108__r0.py", "speedup_compile": 0.8651685239607465}
+{"task": "L0_108_CosineSimilarityMean_v1", "tid": "L0_108", "tag": "r1", "correct": true, "stage": "correct", "code_file": "kernel_agent/runs/rsi/expit2_search_r1/L0_108__r1.py", "speedup_compile": 0.8634046603627553}

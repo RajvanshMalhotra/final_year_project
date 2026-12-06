@@ -1,0 +1,8 @@
+== fuse_sft: train grpo2_r2 on 234 fused-epilogue solutions Sun Dec  6 20:55:51 UTC 2026
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   1%|▏         | 4/310 [00:00<00:08, 36.36it/s]Loading weights:  26%|██▌       | 81/310 [00:00<00:00, 450.10it/s]Loading weights:  41%|████▏     | 128/310 [00:00<00:00, 453.96it/s]Loading weights:  57%|█████▋    | 177/310 [00:00<00:00, 465.79it/s]Loading weights:  73%|███████▎  | 225/310 [00:00<00:00, 363.00it/s]Loading weights:  85%|████████▌ | 265/310 [00:00<00:00, 366.77it/s]Loading weights:  98%|█████████▊| 304/310 [00:00<00:00, 355.96it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 375.38it/s]
+/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py:3206: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2031.42it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2595.18it/s]
+234 examples fit in 3072 tokens, 0 longer ones skipped
+{'epoch': 0, 'loss': 0.23824982979965723, 'seconds': 56.6}

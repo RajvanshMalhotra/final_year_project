@@ -36,3 +36,43 @@ evaluated expit_expit2_r0_sel
   generated 8/18 prompts
   generated 16/18 prompts
   generated 18/18 prompts
+GPU memory held by the loop after freeing: 0.0 GB
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   5%|▌         | 16/310 [00:00<00:01, 149.58it/s]Loading weights:  18%|█▊        | 55/310 [00:00<00:01, 219.56it/s]Loading weights:  26%|██▌       | 80/310 [00:00<00:00, 230.79it/s]Loading weights:  37%|███▋      | 115/310 [00:00<00:00, 272.58it/s]Loading weights:  47%|████▋     | 145/310 [00:00<00:00, 279.14it/s]Loading weights:  58%|█████▊    | 180/310 [00:00<00:00, 300.71it/s]Loading weights:  69%|██████▉   | 214/310 [00:00<00:00, 309.29it/s]Loading weights:  83%|████████▎ | 258/310 [00:00<00:00, 349.12it/s]Loading weights:  95%|█████████▍| 294/310 [00:00<00:00, 345.62it/s]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 292.06it/s]
+/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py:3206: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2128.32it/s]
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s]Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2729.31it/s]
+18 examples fit in 3072 tokens, 0 longer ones skipped
+{'epoch': 0, 'loss': 0.1782833139101664, 'seconds': 6.1}
+student B: 1720.6M params, kept in memory
+WARNING:kernels._internals._versions:You are using version 1 of 'kernels-community/activation', but version 2 is available.
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2200.25it/s]
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<00:34,  8.89it/s]Loading weights:  18%|█▊        | 56/310 [00:00<00:01, 217.41it/s]Loading weights:  33%|███▎      | 102/310 [00:00<00:00, 301.31it/s]Loading weights:  47%|████▋     | 146/310 [00:00<00:00, 345.11it/s]Loading weights:  61%|██████    | 188/310 [00:00<00:00, 369.10it/s]Loading weights:  73%|███████▎  | 226/310 [00:00<00:00, 359.10it/s]Loading weights:  85%|████████▍ | 263/310 [00:00<00:00, 287.92it/s]Loading weights:  95%|█████████▌| 295/310 [00:00<00:00, 293.06it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 310.27it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.18it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.18it/s]
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<00:36,  8.36it/s]Loading weights:  21%|██        | 64/310 [00:00<00:00, 346.17it/s]Loading weights:  33%|███▎      | 102/310 [00:00<00:00, 263.43it/s]Loading weights:  43%|████▎     | 133/310 [00:00<00:00, 276.81it/s]Loading weights:  54%|█████▎    | 166/310 [00:00<00:00, 290.54it/s]Loading weights:  64%|██████▎   | 197/310 [00:00<00:00, 292.63it/s]Loading weights:  76%|███████▌  | 235/310 [00:00<00:00, 317.92it/s]Loading weights:  87%|████████▋ | 269/310 [00:00<00:00, 324.31it/s]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 305.98it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.26it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.26it/s]
+GPU memory held by the loop after freeing: 0.1 GB
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   9%|▊         | 27/310 [00:00<00:01, 158.75it/s]Loading weights:  21%|██▏       | 66/310 [00:00<00:00, 259.70it/s]Loading weights:  36%|███▌      | 111/310 [00:00<00:00, 333.88it/s]Loading weights:  48%|████▊     | 148/310 [00:00<00:00, 338.91it/s]Loading weights:  59%|█████▉    | 184/310 [00:00<00:00, 342.01it/s]Loading weights:  71%|███████   | 220/310 [00:00<00:00, 345.89it/s]Loading weights:  83%|████████▎ | 256/310 [00:00<00:00, 339.09it/s]Loading weights:  94%|█████████▍| 291/310 [00:00<00:00, 275.00it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 313.53it/s]
+/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py:3206: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/fyp/kernel_agent/expit.py", line 238, in <module>
+    main()
+  File "/workspace/fyp/kernel_agent/expit.py", line 205, in main
+    t_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}_t", seed=a.seed + r,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/fyp/kernel_agent/distill.py", line 226, in train
+    enc = [_encode(tok, d["task"], d["code"], d.get("prev_code"), d.get("feedback"), d.get("plan"), d.get("response")) for d in data]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/fyp/kernel_agent/distill.py", line 114, in _encode
+    msgs = _messages(task)
+           ^^^^^^^^^^^^^^^
+  File "/workspace/fyp/kernel_agent/distill.py", line 108, in _messages
+    t = get_task(task_name)                             # full name works for every level
+        ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/fyp/kernel_agent/tasks.py", line 193, in get_task
+    raise KeyError(task_id)
+KeyError: 'L0_176_SquaredHingeLoss_v1'
+EXPIT_DONE Sun Dec 6 20:55:43 UTC 2026
