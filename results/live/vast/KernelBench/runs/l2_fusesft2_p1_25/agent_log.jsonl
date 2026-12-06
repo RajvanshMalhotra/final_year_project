@@ -54,3 +54,28 @@
 {"pid": 11, "stage": "roofline", "mb": 210.799104, "floor_ms": 0.06292510567164179, "pct": 2.3305594693200664}
 {"pid": 17, "stage": "roofline", "mb": 1577.615872, "floor_ms": 0.4709301110447761, "pct": 9.343851409618573}
 {"pid": 19, "stage": "roofline", "mb": 4328.801024, "floor_ms": 1.2921794101492539, "pct": 10.337435281194029}
+{"pid": 1, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.076244', '3.076244'])"}
+{"pid": 2, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 64, 256, 256]), got torch.Size([64, 1, 1])"}
+{"pid": 3, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.006712', '0.007889'])"}
+{"pid": 4, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.154122', '0.154122'])"}
+{"pid": 5, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 7:12:\ndef fused_sub_tanh_0(x_ptr, n, C, S, b_ptr, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    v = tl.load(x_ptr + offs, ..."}
+{"pid": 6, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.171213', '1.104731'])"}
+{"pid": 7, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 8.52, "err": ""}
+{"pid": 8, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16.319162', '16.315807'])"}
+{"pid": 9, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 10, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 9.94, "err": ""}
+{"pid": 11, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.7, "err": ""}
+{"pid": 12, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.258068', '3.421296'])"}
+{"pid": 13, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 1, 128, 128]), got torch.Size([16, 33554432])"}
+{"pid": 14, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "not enough values to unpack (expected 3, got 2)"}
+{"pid": 15, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['6.464268', '7.012211'])"}
+{"pid": 16, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['2.447010', '2.447009'])"}
+{"pid": 17, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 5.03, "err": ""}
+{"pid": 18, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 18:21:\n    offs_k = tl.arange(0, BLOCK)\n    mask_k = offs_k < in_features\n\n    # Load the row of input features: (BLOCK,)\n    x_row = tl.load(x_ptr + pid_row * in_features + offs_k,\n            ..."}
+{"pid": 19, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 12.5, "err": ""}
+{"pid": 20, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 32, 64, 64]), got torch.Size([64, 1, 1, 1])"}
+{"pid": 21, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['16.407351', '17.216635'])"}
+{"pid": 22, "stage": "refine", "try": 0, "compiled": false, "correct": false, "ms": null, "err": "unmatched ')' (tmp1kddwm2d.py, line 25)"}
+{"pid": 23, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.421326', '0.421347'])"}
+{"pid": 24, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 25, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 254, 254]), got torch.Size([128, 64, 254, 254])"}
