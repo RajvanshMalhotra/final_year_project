@@ -170,14 +170,23 @@ def main():
     for r in range(len(done), a.rounds + 1):
         t0 = time.time()
         tasks = random.Random(a.seed * 1000 + r).sample(pool, min(a.tasks, len(pool)))
-        model, tok = rsi_loop._load(cur)
-        rows, best = search(model, tok, tasks, a.k, a.refine, WORK / f"{a.name}_search_r{r}", a.seed + r)
-        del model; rsi_loop._free()
-        (WORK / f"{a.name}_search_r{r}.jsonl").write_text("\n".join(json.dumps({k: v for k, v in x.items() if k != "response"}) for x in rows) + "\n")
-        data = [{"task": b["task"], "code": (ROOT / b["code_file"]).read_text(), "response": b["response"]}
-                for b in best.values()]
-        dfile = WORK / f"{a.name}_data_r{r}.jsonl"
-        dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
+        sfile, dfile = WORK / f"{a.name}_search_r{r}.jsonl", WORK / f"{a.name}_data_r{r}.jsonl"
+        if sfile.exists() and dfile.exists():           # resume: this round's search finished before a crash
+            rows = [json.loads(l) for l in sfile.read_text().splitlines() if l.strip()]
+            data = [json.loads(l) for l in dfile.read_text().splitlines() if l.strip()]
+            best = {}
+            for x in rows:
+                if x["correct"] and (x["task"] not in best or (x.get("speedup_compile") or 0) > (best[x["task"]].get("speedup_compile") or 0)):
+                    best[x["task"]] = x
+            print(f"resumed round {r} search: {len(rows)} samples, {len(data)} training examples", flush=True)
+        else:
+            model, tok = rsi_loop._load(cur)
+            rows, best = search(model, tok, tasks, a.k, a.refine, WORK / f"{a.name}_search_r{r}", a.seed + r)
+            del model; rsi_loop._free()
+            sfile.write_text("\n".join(json.dumps({k: v for k, v in x.items() if k != "response"}) for x in rows) + "\n")
+            data = [{"task": b["task"], "code": (ROOT / b["code_file"]).read_text(), "response": b["response"]}
+                    for b in best.values()]
+            dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
         sp = [b.get("speedup_compile") for b in best.values() if b.get("speedup_compile")]
         new_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
                                      epochs_override=1, data_file=str(dfile), save=False)
@@ -198,7 +207,15 @@ def main():
                 push_blocks(cur, new_model, good, a.layer_push, cand["layers"]["dir"])
         del new_model; rsi_loop._free()
         if a.teacher:                                   # user's idea (6 Dec): does the GLM teacher data help the loop?
-            trows = [json.loads(l) for l in open(a.teacher) if l.strip()]
+            from kernel_agent.tasks import get_task
+            trows = []
+            for l in open(a.teacher):                   # rows built on the HPC: keep tasks that exist here
+                if l.strip():
+                    x = json.loads(l)
+                    try:
+                        get_task(x["task"]); trows.append(x)
+                    except KeyError:
+                        pass
             trows = random.Random(a.seed * 1000 + r).sample(trows, min(a.teacher_max, len(trows)))
             tfile = WORK / f"{a.name}_data_r{r}_teacher.jsonl"
             tfile.write_text("\n".join(json.dumps(x) for x in data + trows) + "\n")
