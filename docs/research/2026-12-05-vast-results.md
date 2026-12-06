@@ -152,3 +152,13 @@ alone reached 5 problems faster than compile, the refine stage added 2 (refine b
 on only 2 of 82 problems). Fast kernels checked by hand: 82 depthwise conv (1.74x compile) is a real direct
 convolution (cuDNN fp32 depthwise is weak); 88 MinGPTNewGelu 9.0x eager / 1.16x compile is a real fused GELU (eager
 launches ~8 elementwise kernels), so the earlier "9x outlier" is fusion, not a fake.
+
+## 6 Dec 17:25 UTC, pre-registered before the run: TF32 numerics rule (agent_tf32)
+
+Cause found by error grouping (kernel_agent/tf32_check.py): reference conv = cuDNN TF32 (round-to-nearest-even),
+exact fp32 kernels fail 1e-4 by ~5e-4; 22 of the 51 never-correct problems failed only this way.
+Test: L1 problems 50-87 (all conv problems), identical settings to agent_principles (same model, 2 samples + greedy,
+2 refine, principles at refine) plus `--numerics` on every try; official KernelBench eval.
+Primary metric: official correct count on 50-87, agent_tf32 vs agent_principles. Prediction: +8 to +15 problems
+(upper bound 22; the rule must be followed and the rest of the kernel be right). Secondary: faster than compile on
+50-87. Problems outside 50-87 are not re-run.
