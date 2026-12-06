@@ -119,3 +119,10 @@ speed vs torch.compile NOT improved (median falls 0.754 -> 0.676 among correct k
 Ops mistakes (6 Dec): the watcher exited on a network drop at 04:57 UTC, and the agent start script had a wrong
 relative path, so GRPO ran into round 3 (killed at 08:26 UTC, partial, not scored). Agent started 08:26 UTC on the
 round-2 model with 2 sampled + greedy + 2 refine tries per problem.
+
+## 6 Dec 09:02 UTC: prompt test before a full agent run (user's idea: a detailed hardware system prompt)
+The vague-prompt agent run (agent_best, started 08:26) was stopped in its generation stage (no tries scored).
+Test now running: oneshot_expert = the GRPO round-2 model, greedy, one kernel per problem, official prompt PLUS the
+expert system prompt (kernel_agent/expert_prompt.py: H100 principles + 3 verified worked examples, none of them an L1
+problem). Control = rsi_grpo2_r2 official one-shot (same model, greedy, 4096 tokens, thinking off, same extraction):
+all100 fast_0 42%, fast_1 vs compile 3%; held80 36.25% / 1.25%. Only the system prompt differs.
