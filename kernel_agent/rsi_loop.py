@@ -156,7 +156,7 @@ def speed(name: str) -> dict:
 
 
 KB = pathlib.Path(os.environ.get("KA_KB", "/workspace/KernelBench"))
-KB_ENV = dict(os.environ, PYTHONPATH=f"{KB / 'src'}:{ROOT}")
+KB_ENV = dict(os.environ, PYTHONPATH=f"{KB / 'src'}:{ROOT}:{os.environ.get('PYTHONPATH', '')}")
 
 
 def official_score(run: str, sel_ids: list[str]) -> dict:

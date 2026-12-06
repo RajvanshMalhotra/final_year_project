@@ -26,7 +26,7 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KB = pathlib.Path(os.environ.get("KA_KB", "/workspace/KernelBench"))
-ENV = dict(os.environ, PYTHONPATH=f"{KB / 'src'}:{ROOT}")
+ENV = dict(os.environ, PYTHONPATH=f"{KB / 'src'}:{ROOT}:{os.environ.get('PYTHONPATH', '')}")
 
 REFINE = ("\n\nHere is a CORRECT Triton implementation (verified on random inputs):\n```python\n{code}\n```\n"
           "It runs in {ms:.4f} ms. PyTorch eager runs in {eager:.4f} ms and torch.compile in {comp:.4f} ms. Write a "
