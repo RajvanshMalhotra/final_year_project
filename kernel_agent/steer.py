@@ -1,0 +1,188 @@
+"""Outcome-conditioned activation steering (user's idea, 6 Dec: "transpose the vector directions").
+
+Map where the model's internal state sits when it writes a kernel that CRASHES, gives WRONG numbers, is CORRECT but
+slow, or is CORRECT and fast; then push its state along the transition it needs (crash -> correct, wrong -> correct,
+slow -> fast) while it writes. Speed beyond that is left to RSI / GRPO. Related methods: ActAdd (Turner 2023),
+representation engineering (Zou 2023), contrastive activation addition (Rimsky 2024), conditional steering (CAST,
+Lee 2024). New here: transitions chosen by the verified OUTCOME of a kernel-writing loop.
+
+Data (training tasks only, no KernelBench): the speed-DPO search of the round-0 model (96 tasks, 488 kernels) builds
+the directions; its held-out set (40 OTHER tasks, 160 kernels) is the test.
+  map    hidden states (layers 8/14/20) of prompt + kernel, teacher-forced: mean over the kernel tokens, and the last
+         prompt token (the state BEFORE writing)
+  gate1  do the outcome clouds separate on held-out TASKS? logistic probe trained on the search set, scored on the
+         held-out set vs the majority-class baseline (kernel states); and does the state before writing predict
+         whether a task gets solved (task level)?
+  gate2  steer: add alpha * (mean_correct - mean_failed) at one layer to every position while generating, held-out
+         tasks, k samples, alpha in {0, 0.5, 1, 2}; metric = correct share (checker). Directions + alpha picked here
+         only; official tests come after, only if gate 2 passes.
+
+  python -m kernel_agent.steer map  --model <dir>
+  python -m kernel_agent.steer gate1
+  python -m kernel_agent.steer gate2 --model <dir> --layer 14
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+
+import torch
+
+from kernel_agent import distill
+from kernel_agent.loop import ROOT, RUNS
+
+OUT = RUNS / "steer"
+SETS = {"search": RUNS / "sdpo/sdpo1_search.jsonl", "held": RUNS / "sdpo/sdpo1_held_before.jsonl"}
+LAYERS = (8, 14, 20)
+
+
+def label(r) -> str | None:
+    if r.get("correct"):
+        return "correct"
+    return {"runtime_error": "crash", "compile_error": "crash", "wrong_output": "wrong"}.get(r.get("stage"))
+
+
+def _load(model_dir):
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(model_dir)
+    model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16).cuda().eval()
+    return model, tok
+
+
+def map_states(model_dir):
+    OUT.mkdir(parents=True, exist_ok=True)
+    model, tok = _load(model_dir)
+    for name, path in SETS.items():
+        rows, feats = [], {f"ans{L}": [] for L in LAYERS} | {f"pre{L}": [] for L in LAYERS}
+        for l in path.read_text().splitlines():
+            r = json.loads(l)
+            lab = label(r)
+            if lab is None or not r.get("code_file") or not (ROOT / r["code_file"]).exists():
+                continue
+            enc = distill._encode(tok, r["task"], (ROOT / r["code_file"]).read_text())
+            if enc is None:
+                continue
+            ids, labels = enc
+            n_prompt = int((labels == -100).sum())
+            with torch.no_grad():
+                hs = model(input_ids=ids[None].cuda(), output_hidden_states=True).hidden_states
+            for L in LAYERS:
+                h = hs[L][0].float()
+                feats[f"ans{L}"].append(h[n_prompt:].mean(0).cpu())
+                feats[f"pre{L}"].append(h[n_prompt - 1].cpu())
+            rows.append({"task": r["task"], "label": lab, "speedup": r.get("speedup_compile")})
+        torch.save({"rows": rows, **{k: torch.stack(v) for k, v in feats.items()}}, OUT / f"{name}.pt")
+        print(name, len(rows), {lab: sum(x["label"] == lab for x in rows) for lab in ("crash", "wrong", "correct")},
+              flush=True)
+
+
+def _probe(Xtr, ytr, Xte, yte, classes, steps=400):
+    """Multinomial logistic regression (torch, standardised features, L2), trained on train, scored on test."""
+    mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-6
+    Xtr, Xte = (Xtr - mu) / sd, (Xte - mu) / sd
+    W = torch.zeros(Xtr.shape[1], len(classes), requires_grad=True)
+    b = torch.zeros(len(classes), requires_grad=True)
+    opt = torch.optim.Adam([W, b], lr=1e-2)
+    for _ in range(steps):
+        loss = torch.nn.functional.cross_entropy(Xtr @ W + b, ytr) + 1e-2 * (W ** 2).sum()
+        opt.zero_grad(); loss.backward(); opt.step()
+    return float(((Xte @ W + b).argmax(1) == yte).float().mean())
+
+
+def gate1():
+    s, h = torch.load(OUT / "search.pt"), torch.load(OUT / "held.pt")
+    classes = ["crash", "wrong", "correct"]
+    ytr = torch.tensor([classes.index(x["label"]) for x in s["rows"]])
+    yte = torch.tensor([classes.index(x["label"]) for x in h["rows"]])
+    majority = float((yte == torch.bincount(ytr).argmax()).float().mean())
+    res = {"held_kernels": len(yte), "majority_baseline": round(majority, 3)}
+    for L in LAYERS:
+        res[f"kernel_state_L{L}"] = round(_probe(s[f"ans{L}"], ytr, h[f"ans{L}"], yte, classes), 3)
+    # before writing: one state per task; target = task solved by at least one of its samples
+    def per_task(d, L):
+        tasks = {}
+        for i, x in enumerate(d["rows"]):
+            t = tasks.setdefault(x["task"], {"x": d[f"pre{L}"][i], "solved": 0})
+            t["solved"] |= x["label"] == "correct"
+        return torch.stack([v["x"] for v in tasks.values()]), torch.tensor([int(v["solved"]) for v in tasks.values()])
+    for L in LAYERS:
+        Xa, ya = per_task(s, L)
+        Xb, yb = per_task(h, L)
+        res[f"before_writing_task_solved_L{L}"] = round(_probe(Xa, ya, Xb, yb, [0, 1]), 3)
+    Xa, ya = per_task(s, 14)
+    Xb, yb = per_task(h, 14)
+    res["task_majority_baseline"] = round(float((yb == torch.bincount(ya).argmax()).float().mean()), 3)
+    res["held_tasks"] = len(yb)
+    # transition directions (search set only) and how far apart the clouds are, per layer
+    for L in LAYERS:
+        X = s[f"ans{L}"]
+        lab = [x["label"] for x in s["rows"]]
+        m = {c: X[[i for i, v in enumerate(lab) if v == c]].mean(0) for c in classes}
+        sp = [x["speedup"] or 0 for x in s["rows"]]
+        corr = [i for i, v in enumerate(lab) if v == "correct" and sp[i] > 0]
+        med = sorted(sp[i] for i in corr)[len(corr) // 2]
+        fast = X[[i for i in corr if sp[i] >= med]].mean(0); slow = X[[i for i in corr if sp[i] < med]].mean(0)
+        dirs = {"crash_to_correct": m["correct"] - m["crash"], "wrong_to_correct": m["correct"] - m["wrong"],
+                "failed_to_correct": m["correct"] - X[[i for i, v in enumerate(lab) if v != "correct"]].mean(0),
+                "slow_to_fast": fast - slow}
+        torch.save(dirs, OUT / f"dirs_L{L}.pt")
+        res[f"direction_norms_L{L}"] = {k: round(float(v.norm()), 2) for k, v in dirs.items()}
+        res[f"mean_state_norm_L{L}"] = round(float(X.norm(dim=1).mean()), 1)
+    (OUT / "gate1.json").write_text(json.dumps(res, indent=1))
+    print(json.dumps(res, indent=1))
+
+
+def gate2(model_dir, layer, alphas, k, direction):
+    from kernel_agent import expit
+    from kernel_agent.tasks import get_task
+    model, tok = _load(model_dir)
+    tok.padding_side = "left"
+    v = torch.load(OUT / f"dirs_L{layer}.pt")[direction].to("cuda", torch.bfloat16)
+    held_tasks = sorted({json.loads(l)["task"] for l in SETS["held"].read_text().splitlines()})
+    tasks = [get_task(t) for t in held_tasks]
+    state = {"alpha": 0.0}
+
+    def hook(mod, inp, out):
+        if state["alpha"] == 0:
+            return out
+        if isinstance(out, tuple):
+            return (out[0] + state["alpha"] * v,) + tuple(out[1:])
+        return out + state["alpha"] * v
+    handle = model.model.layers[layer - 1].register_forward_hook(hook)   # hidden_states[L] = output of layer L-1
+    res = {"layer": layer, "direction": direction, "tasks": len(tasks), "k": k}
+    log = OUT / f"gate2_L{layer}_{direction}.jsonl"
+    for a in alphas:
+        state["alpha"] = a
+        rows, _ = expit.search(model, tok, tasks, k, 0, OUT / f"gate2_L{layer}_{direction}_a{a}", seed=5)
+        n = len(rows); c = sum(r["correct"] for r in rows)
+        stages = {}
+        for r in rows:
+            stages[r.get("stage")] = stages.get(r.get("stage"), 0) + 1
+        sp = sorted(r["speedup_compile"] for r in rows if r["correct"] and r.get("speedup_compile"))
+        row = {"alpha": a, "samples": n, "correct_share": round(c / n, 4),
+               "tasks_solved": len({r["task"] for r in rows if r["correct"]}), "stages": stages,
+               "median_speedup_compile": sp[len(sp) // 2] if sp else None}
+        with log.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+        print("GATE2", json.dumps(row), flush=True)
+        res[f"alpha_{a}"] = row
+    handle.remove()
+    return res
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["map", "gate1", "gate2"])
+    ap.add_argument("--model")
+    ap.add_argument("--layer", type=int, default=14)
+    ap.add_argument("--alphas", default="0,0.5,1,2")
+    ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--direction", default="failed_to_correct")
+    a = ap.parse_args()
+    if a.cmd == "map":
+        map_states(a.model)
+    elif a.cmd == "gate1":
+        gate1()
+    else:
+        gate2(a.model, a.layer, [float(x) for x in a.alphas.split(",")], a.k, a.direction)
