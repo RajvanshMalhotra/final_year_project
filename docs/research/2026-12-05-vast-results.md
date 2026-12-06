@@ -172,3 +172,12 @@ Fix (`--l2-fuse`, expert_prompt.L2_FUSE): keep conv/GEMM as the PyTorch module c
 numerics), fuse every follow-up op into one Triton kernel. Pre-registered: same 25 problems, same settings + --l2-fuse;
 primary metric official fast_0 vs 1/25; secondary fast_1 vs eager and vs compile. The old L2 chunks 26-100 are dropped
 (1/25 is not worth the credit); remaining chunks run with --l2-fuse.
+
+## 6 Dec 18:30 UTC: contamination found and fixed: L2 tasks were in the training pool
+
+grpo.task_pool() = synthetic tasks + ALL KernelBench L2 tasks (chosen when L1 was the only test set). So the GRPO
+rounds trained (RL, task prompts + rewards, no reference kernels) on L2 problems: the r2 model (used by every agent
+run) saw the L2 problems listed below in rounds 1-2. Consequences: L2 results of grpo2_r2 are reported twice,
+"all 100" and "unseen by our training" (headline). L1 results are unaffected (L1 was never in the pool; 48 synthetic
+near-copies of L1 removed since 6 Dec 00:00). Fix: expit.py and speed_dpo.py now drop L2 from the pool; the HPC
+speed-DPO run was restarted without L2 (the first search, which included L2, is kept in old/ and not used).

@@ -150,7 +150,7 @@ def main():
                          "the selection tasks, and add a candidate that pushes only the blocks that beat the current model")
     a = ap.parse_args()
     _, sel, _, _ = rsi_loop.task_sets(1, 0)
-    pool = grpo.task_pool()
+    pool = [t for t in grpo.task_pool() if not t.name.startswith("L2_")]   # L2 is a TEST set since 6 Dec
     log = RUNS / f"expit_{a.name}.jsonl"
     done = [json.loads(l) for l in log.read_text().splitlines()] if log.exists() else []
     cur = a.init

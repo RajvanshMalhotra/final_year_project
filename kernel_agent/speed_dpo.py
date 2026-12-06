@@ -59,7 +59,7 @@ def main():
     a = ap.parse_args()
     work = RUNS / "sdpo"; work.mkdir(parents=True, exist_ok=True)
     log = RUNS / f"speed_dpo_{a.name}.jsonl"
-    pool = grpo.task_pool()
+    pool = [t for t in grpo.task_pool() if not t.name.startswith("L2_")]   # L2 is a TEST set since 6 Dec
     random.Random(a.seed).shuffle(pool)
     train_t, held_t = pool[:a.tasks], pool[a.tasks:a.tasks + a.held]
 
