@@ -101,3 +101,7 @@ RMSNorm, MinGPTNewGelu), so the drop is mostly ours, not GRPO's. Fix: rsi_loop f
 (`_free`). The round-1 row and logs were moved to runs/invalid_grpo2_r1_oom/ and round 1 restarted.
 Budget: rounds cut to 3 (from 5) and the agent to 2 sampled + 2 refine tries per problem, so both finish before
 the credit runs out (about 14:00 UTC).
+Rerun of round 1 (fix verified: "GPU memory held by the loop after freeing: 0.1 GB"; 0 out-of-memory samples in
+selection): GRPO 6 steps in 48 min, correct rate 0.34/0.47/0.42/0.64/0.48/0.42, median speedup vs compile of the
+correct 0.99/0.90/1.00/0.76/0.22/0.82, OOM samples 8/10/13/0/3/0 of 64. Selection 55/80 = 68.75% vs 66.25% at
+round 0 -> ACCEPTED (+2 samples of 80: within noise; the held-out official score decides).
