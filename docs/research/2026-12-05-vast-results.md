@@ -110,3 +110,12 @@ all100 fast_0 38 -> 40%, fast_1 vs eager 10 -> 11%, vs compile 3 -> 2%, median s
 held80 fast_0 33.75 -> 33.75%, fast_1 vs eager 8.75 -> 10%, vs compile 1.25 -> 1.25%, median vs compile 0.754 -> 0.72.
 Per problem (all 100): gained 34, 42, 46, 49, 89; lost 3, 31, 98 (net +2, McNemar-type noise level).
 Reading: one GRPO round (6 steps x 64 samples) does not measurably change official correctness or speed.
+
+OFFICIAL KernelBench L1 after GRPO round 2 (accepted, selection 68.75% = round 1):
+all100 fast_0 42% (r0 38, r1 40), fast_1 vs eager 10%, vs compile 3%, median vs compile 0.901.
+held80 fast_0 36.25% (r0 33.75, r1 33.75), fast_1 vs eager 8.75%, vs compile 1.25%, median vs compile 0.676.
+Trend after 2 GRPO rounds: correctness +2.5 points on the 80 held-out problems (2 problems; not significant at n=80),
+speed vs torch.compile NOT improved (median falls 0.754 -> 0.676 among correct kernels).
+Ops mistakes (6 Dec): the watcher exited on a network drop at 04:57 UTC, and the agent start script had a wrong
+relative path, so GRPO ran into round 3 (killed at 08:26 UTC, partial, not scored). Agent started 08:26 UTC on the
+round-2 model with 2 sampled + greedy + 2 refine tries per problem.
