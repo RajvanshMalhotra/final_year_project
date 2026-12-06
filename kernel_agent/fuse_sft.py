@@ -42,12 +42,29 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--steps", type=int, default=8)
+    ap.add_argument("--replay", action="store_true",
+                    help="mix in the model's own correct native replies on synthetic single-op tasks (GRPO logs) so it "
+                         "keeps its L1 skill (6 Dec: SFT on fused examples alone took official L1 from 42% to 8%)")
     a = ap.parse_args()
     half_a, half_b = split()
     if a.stage == "sft":
+        data = list(half_a)
+        if a.replay:
+            import glob
+            seen = {}
+            for f in sorted(glob.glob(str(ROOT / "kernel_agent/runs/rsi_grpo2_grpo_r*_texts.jsonl"))):
+                for l in open(f):
+                    r = json.loads(l)
+                    if r.get("stage") == "correct" and r["task"].startswith("L0_") and seen.get(r["task"], 0) < 3:
+                        seen[r["task"]] = seen.get(r["task"], 0) + 1
+                        data.append({"task": r["task"], "code": "", "response": r["text"], "src": "replay_own"})
+        dfile = D / ("sft_half_a_replay.jsonl" if a.replay else "sft_half_a.jsonl")
+        random.Random(1).shuffle(data)
+        dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
         model, _ = distill.train("B", a.init, ROOT / "kernel_agent/runs/rsi/fuse_sft_train", seed=0,
-                                 epochs_override=a.epochs, data_file=str(D / "sft_half_a.jsonl"), save=False)
-        info = {"rows": len(half_a), "epochs": a.epochs}
+                                 epochs_override=a.epochs, data_file=str(dfile), save=False)
+        info = {"rows": len(data), "fused": len(half_a), "replay": len(data) - len(half_a), "epochs": a.epochs,
+                "lora": os.environ.get("KA_LORA", "0")}
     else:
         os.environ["KA_GRPO_TASKS"] = str(D / "grpo_half_b.txt")
         from kernel_agent import grpo

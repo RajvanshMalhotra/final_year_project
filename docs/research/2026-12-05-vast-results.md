@@ -249,3 +249,13 @@ Checked by hand: every correct kernel keeps conv / ConvTranspose / GEMM in PyTor
 Triton (1-9 Triton ops per kernel); some fuse little (8, 17: one op) and leave norms / pools in PyTorch. Best vs
 eager: 2 (1.92x), 16 (1.64x), 21 (1.37x), 7 (1.33x), 1 (1.25x).
 Pending: L1 damage check (r2 = 42%), then GRPO on half B and the same two tests.
+
+## 6 Dec 22:30 UTC: fuse SFT damaged L1 (42% -> 8%); fix pre-registered
+
+Official L1 greedy of fuse_sft: fast_0 8% (r2: 42%). Cause (read the kernels): the model now applies the L2 template
+everywhere: it calls the PyTorch op (torch.relu, torch.matmul, self.ln) AND then a fused Triton kernel, so the op is
+applied twice (50 output mismatches). Full fine-tuning on 117 narrow examples changed 58% of the weights: catastrophic
+forgetting. GRPO stage stopped (it would have built on the damaged model).
+Fix (v2): LoRA r16 (KA_LORA=16) instead of full fine-tuning + replay: the 117 fused examples mixed with the model's own
+correct native replies on synthetic single-op tasks (GRPO logs, <= 3 per task, no KernelBench). Same two official
+tests. Gate: GRPO on half B runs only if L1 fast_0 >= 38% (r2 42%, round 0 38%).
