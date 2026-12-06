@@ -1518,3 +1518,183 @@ Adding Eval Result to file for problem 30 sample 0
 --------------------------------------------------------------------------------------------------------------------------------
 [Curr batch] Evaluation took 26.47 seconds
 Processing batches:  30%|███       | 30/100 [10:35<38:14, 32.78s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 69
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: name 'F' is not defined
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpf7zpolwm.py", line 23, in forward
+    x = F.elu(x, alpha=self.alpha)
+        ^
+NameError: name 'F' is not defined
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 31, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': "name 'F' is not defined", 'runtime_error_name': 'builtins.NameError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/tmpf7zpolwm.py", line 23, in forward\n    x = F.elu(x, alpha=self.alpha)\n        ^\nNameError: name \'F\' is not defined\n'} runtime=-1.0 runtime_stats={} ref_runtime=4.29 ref_runtime_stats={'mean': 4.29, 'std': 0.127, 'min': 4.27, 'max': 5.55, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 31 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 22.22 seconds
+Processing batches:  31%|███       | 31/100 [10:57<34:06, 29.66s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 68
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: ModelNew.forward() missing 1 required positional argument: 'b'
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ModelNew.forward() missing 1 required positional argument: 'b'
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 32, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': "ModelNew.forward() missing 1 required positional argument: 'b'", 'runtime_error_name': 'builtins.TypeError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: ModelNew.forward() missing 1 required positional argument: \'b\'\n'} runtime=-1.0 runtime_stats={} ref_runtime=4.28 ref_runtime_stats={'mean': 4.28, 'std': 0.126, 'min': 4.27, 'max': 5.54, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 32 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 22.38 seconds
+Processing batches:  32%|███▏      | 32/100 [11:19<31:11, 27.52s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 67
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 33, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.732809', '1.732765', '1.732990', '1.732712', '1.732628'], 'avg_difference': ['0.865987', '0.865977', '0.865978', '0.865975', '0.865975'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=9.15 ref_runtime_stats={'mean': 9.15, 'std': 0.334, 'min': 9.01, 'max': 12.3, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 33 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 41.90 seconds
+Processing batches:  33%|███▎      | 33/100 [12:02<35:35, 31.88s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 66
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 783, in run_and_check_correctness
+    torch.cuda.synchronize(device=device)
+  File "/venv/main/lib/python3.12/site-packages/torch/cuda/__init__.py", line 1281, in synchronize
+    return torch._C._cuda_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+
+
+
+[WARNING] Last level catch on 0: Some issue evaluating for kernel: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+The CUDA driver logged these messages, which may provide useful details:
+Sticky error detected
+Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2
+
+ 
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 34, Sample ID: 0
+compiled=False correctness=False metadata={'cuda_error': "CUDA Error: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2\n\n", 'cuda_error_name': 'torch.AcceleratorError', 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'} runtime=-1.0 runtime_stats={} ref_runtime=-1.0 ref_runtime_stats={}
+Adding Eval Result to file for problem 34 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 26.22 seconds
+Processing batches:  34%|███▍      | 34/100 [12:28<33:14, 30.23s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 65
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 35, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['1.734850', '1.735207', '1.735088', '1.734909', '1.734672'], 'avg_difference': ['0.865981', '0.865978', '0.865977', '0.865970', '0.865974'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=10.2 ref_runtime_stats={'mean': 10.2, 'std': 0.406, 'min': 10.1, 'max': 13.5, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 35 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 69.15 seconds
+Processing batches:  35%|███▌      | 35/100 [13:37<45:27, 41.96s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 64
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 36, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'max_difference': ['2.022329', '2.015499', '2.113251', '2.050258', '2.090977'], 'avg_difference': ['0.650183', '0.650185', '0.650187', '0.650193', '0.650185'], 'correctness_issue': 'Output mismatch', 'correctness_trials': '(0 / 5)'} runtime=-1.0 runtime_stats={} ref_runtime=14.5 ref_runtime_stats={'mean': 14.5, 'std': 0.477, 'min': 14.4, 'max': 18.8, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 36 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 70.25 seconds
+Processing batches:  36%|███▌      | 36/100 [14:48<53:51, 50.50s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 63
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: tuple index out of range
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpnkkeu_47.py", line 24, in forward
+    n = x.numel(); C = x.shape[1]; S = n // (x.shape[0] * C)
+                       ~~~~~~~^^^
+IndexError: tuple index out of range
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 37, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': 'tuple index out of range', 'runtime_error_name': 'builtins.IndexError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/tmp/tmpnkkeu_47.py", line 24, in forward\n    n = x.numel(); C = x.shape[1]; S = n // (x.shape[0] * C)\n                       ~~~~~~~^^^\nIndexError: tuple index out of range\n'} runtime=-1.0 runtime_stats={} ref_runtime=8.6 ref_runtime_stats={'mean': 8.6, 'std': 0.0141, 'min': 8.59, 'max': 8.72, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 37 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 26.80 seconds
+Processing batches:  37%|███▋      | 37/100 [15:15<45:37, 43.45s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 62
+[Error] Exception happens during correctness check
+Error in launching kernel for ModelNew: ModelNew.forward() missing 1 required positional argument: 'b'
+
+[Full Traceback]:
+Traceback (most recent call last):
+  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness
+    output_new = model_new(*inputs)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ModelNew.forward() missing 1 required positional argument: 'b'
+
+
+[Profiling] Using timing method: cuda_event
+[Profiling] Using device: cuda:0 NVIDIA H100 80GB HBM3, warm up 3, trials 100
+--------------------------------------------------------------------------------------------------------------------------------
+[Eval Result] Problem ID: 38, Sample ID: 0
+compiled=True correctness=False metadata={'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0', 'runtime_error': "ModelNew.forward() missing 1 required positional argument: 'b'", 'runtime_error_name': 'builtins.TypeError', 'runtime_error_traceback': 'Traceback (most recent call last):\n  File "/workspace/KernelBench/src/kernelbench/eval.py", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: ModelNew.forward() missing 1 required positional argument: \'b\'\n'} runtime=-1.0 runtime_stats={} ref_runtime=15.8 ref_runtime_stats={'mean': 15.8, 'std': 0.279, 'min': 15.8, 'max': 18.6, 'num_trials': 100, 'hardware': 'NVIDIA H100 80GB HBM3', 'device': 'cuda:0'}
+Adding Eval Result to file for problem 38 sample 0
+--------------------------------------------------------------------------------------------------------------------------------
+[Curr batch] Evaluation took 29.41 seconds
+Processing batches:  38%|███▊      | 38/100 [15:44<40:35, 39.28s/it][Curr Batch] 1 tasks over 1 GPUs; [Total Work left] 61
