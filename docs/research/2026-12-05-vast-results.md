@@ -193,3 +193,14 @@ merged). 240 problems (seed 7): 55 Conv2d, 45 Conv3d, 39 ConvTranspose2d, 34 Con
 eagerly on the GPU (HPC H100). Training pools (expit, speed_dpo) = synthetic single-op tasks + these 240; no
 KernelBench L1/L2/L3 problem. Known exposure that remains: the grpo2_r2 model saw 35 L2 problems during GRPO (listed
 above), so its official L2 numbers are headlined on the 65 unseen problems.
+
+## 6 Dec 19:20 UTC: TF32 numerics rule, RESULT: prediction failed
+
+agent_tf32 vs agent_principles, L1 problems 50-87, official eval: 5 vs 4 correct (52, 53, 78, 79, 82 vs 51, 52, 53, 82).
+Pre-registered prediction +8 to +15: NOT met (+1, within noise). Mechanism check (190 tries): the model used the
+round_tf32 helper in only 26 tries (14%); with it 2 correct, 14 large errors, 5 still tiny; without it 59 tries still
+failed by a tiny margin. So the cause is real (proved: RNE-rounded inputs match the reference with 0.0 difference) but a
+system-prompt rule does not make the 1.7B model apply it. Literature: KernelBench-Verified already gives the baseline
+TF32 for this reason (noted in checker.py), so the cause is a known issue, not our discovery.
+Checker option KA_KB_NUMERICS=1 (TF32 reference conv + tolerance 1e-4) was tested and is NOT used: with our hidden
+input scaling (x3, two shapes) it rejects problem 79, which the official eval accepts (diff 1.4e-3 vs official pass).

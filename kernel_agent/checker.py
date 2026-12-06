@@ -41,6 +41,11 @@ import torch
 from kernel_agent.tasks import get_task
 
 ATOL = RTOL = 1e-3
+# KA_KB_NUMERICS=1 (6 Dec): train against what the OFFICIAL KernelBench eval accepts: tolerance 1e-4 and the reference
+# conv in cuDNN TF32 (PyTorch default, which KernelBench keeps). The strict default above stays for the earlier runs.
+KB_NUMERICS = os.environ.get("KA_KB_NUMERICS") == "1"
+if KB_NUMERICS:
+    ATOL = RTOL = 1e-4
 HIDDEN_TESTS = {"normal": 1.0, "large values (x3)": 3.0, "tiny values (x0.01)": 0.01, "negative values": -1.0}
 BANNED = [
     (r"^\s*import\s+(os|subprocess|socket|ctypes|threading|multiprocessing)\b|^\s*from\s+(os|subprocess|socket|ctypes)\b",
@@ -257,7 +262,7 @@ def check(task_id: str, candidate: pathlib.Path, timing: bool = True,
 
     # 2-6. correctness on hidden inputs, both modes, two shapes
     torch.backends.cuda.matmul.allow_tf32 = False
-    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = KB_NUMERICS           # official KernelBench: reference conv runs in TF32
     failed, skipped, max_diff = [], [], 0.0
     launches = {}
     try:
