@@ -28,3 +28,11 @@ evaluated expit_expit2_r0_sel
 [W1206 20:24:38.150289776 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 203423744 bytes (free: 67567616, total: 85009367040).
   generated 16/48 prompts
   generated 24/48 prompts
+  generated 32/48 prompts
+[W1206 20:27:26.684028979 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 218103808 bytes (free: 13041664, total: 85009367040).
+[W1206 20:27:41.785292862 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 232783872 bytes (free: 15138816, total: 85009367040).
+  generated 40/48 prompts
+  generated 48/48 prompts
+  generated 8/18 prompts
+  generated 16/18 prompts
+  generated 18/18 prompts
