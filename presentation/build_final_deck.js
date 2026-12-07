@@ -19,6 +19,11 @@ const THEME = {
 const HEX = { ink: "141414", dark: "FFFFFF", light: "FFFFFF", blue: "0B6E4F", orange: "0B6E4F", green: "0B6E4F", muted: "6B6B67", grid: "E6E6E2", white: "FFFFFF", grey: "B8B8B4" };
 const SECTION_NO = { "Problem and Objectives": "01", "Literature Review": "02", "Research Gaps": "03", "Methodology": "04", "Implementation and Results": "05", "Conclusion and Future Work": "06" };
 
+// charts are images (make_deck_charts.py): Keynote and PDF converters drop native PowerPoint charts
+function addChartImage(slide, file, x, y, w, h) {
+  slide.addImage({ path: path.join(__dirname, "deck_charts", file), x, y, w, h, sizing: { type: "contain", w, h }, objectName: file });
+}
+
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
@@ -200,23 +205,13 @@ s.addNotes("The rules are fixed and external. Speed is only reported from a dedi
 
 s = contentSlide("Implementation and Results");
 s.addText("Cluster agent: better under heavy faults", { placeholder: "title" });
-s.addChart(pres.charts.BAR, [
-  { name: "Best simple rule", labels: ["easy", "realistic", "hard", "chaos"], values: [97.9, 95.3, 92.9, 83.3] },
-  { name: "RL agent", labels: ["easy", "realistic", "hard", "chaos"], values: [97.1, 94.7, 96.1, 95.5] },
-], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 7.6, h: 5.2, barDir: "col", barGapWidthPct: 60, chartColors: [HEX.grey, HEX.blue],
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 110, showLegend: true, legendPos: "b",
-  showTitle: true, title: "Goodput, % of Oracle (30 unseen scenarios per level, 3 seeds)", objectName: "cluster chart" }));
+addChartImage(s, "cluster.png", 0.6, 1.4, 7.6, 5.2);
 card(s, 8.6, 1.5, 4.1, 5.0, "What it shows", "Ties the best rule under mild faults; +3.3 (hard) and +12.2 (chaos) points, 95% CIs above zero. 0.17 ms per decision.\n\nHonest limits: on calibrated Mac numbers it failed the easy level (53.7%); a 5-minute live demo on one Mac favoured the simple rule (326 vs 296 steps, older policy).", HEX.blue, "cluster notes");
 s.addNotes("Mid-semester result with three seeds and confidence intervals, plus the honest limits found afterwards.");
 
 s = contentSlide("Implementation and Results");
 s.addText("Official KernelBench Level 1", { placeholder: "title" });
-s.addChart(pres.charts.BAR, [
-  { name: "Correct", labels: ["Base model (1 try)", "After GRPO (1 try)", "v3b (1 try)", "Agent (5 tries)"], values: [38, 42, 41, 49] },
-  { name: "Faster than torch.compile", labels: ["Base model (1 try)", "After GRPO (1 try)", "v3b (1 try)", "Agent (5 tries)"], values: [3, 3, 6, 9] },
-], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 8.0, h: 5.3, barDir: "col", barGapWidthPct: 50, chartColors: [HEX.grey, HEX.blue],
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0\"%\"", valAxisMinVal: 0, valAxisMaxVal: 60, showLegend: true, legendPos: "b",
-  showTitle: true, title: "% of 100 problems (H100 SXM, fp32, tolerance 1e-4)", objectName: "l1 chart" }));
+addChartImage(s, "l1.png", 0.6, 1.4, 8.0, 5.3);
 stat(s, 9.0, 1.6, 3.7, "49%", "correct kernels with the agent (model alone: 42%)", HEX.blue, "l1 correct");
 stat(s, 9.0, 3.6, 3.7, "9%", "faster than torch.compile (model alone: 3%)", HEX.orange, "l1 fast");
 s.addText("Fastest kernels read by hand and genuine: depthwise conv 1.74x compile, fused GELU 9.0x eager", { isTextBox: true, x: 9.0, y: 5.6, w: 3.7, h: 1.0, fontSize: 13, color: HEX.muted, margin: 0, objectName: "l1 note" });
@@ -224,22 +219,14 @@ s.addNotes("Official numbers. Most of the gain comes from sampling and verifying
 
 s = contentSlide("Implementation and Results");
 s.addText("Level 2: teaching by example works, then forgets", { placeholder: "title" });
-s.addChart(pres.charts.BAR, [
-  { name: "Correct of 25", labels: ["Round 2", "+ prompt rule", "v1 full fine-tune", "v2 LoRA + replay", "v3a", "v3b", "v3b + GRPO"], values: [1, 1, 16, 6, 6, 7, 7] },
-], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 8.0, h: 5.3, barDir: "col", barGapWidthPct: 50, chartColors: [HEX.blue],
-  showValue: true, dataLabelPosition: "outEnd", valAxisMinVal: 0, valAxisMaxVal: 20, showLegend: false,
-  showTitle: true, title: "Official KernelBench L2, problems 1-25, correct kernels", objectName: "l2 chart" }));
+addChartImage(s, "l2.png", 0.6, 1.4, 8.0, 5.3);
 stat(s, 9.0, 1.6, 3.7, "1 → 16", "of 25 correct after 117 verified examples; 11/25 faster than eager", HEX.orange, "l2 gain");
 card(s, 9.0, 3.65, 3.7, 3.0, "Catastrophic forgetting", "v1 fell to 8% on L1 (it ran operations twice). LoRA + replay kept L1 at 40-41% but kept only 6-7/25 on L2.", HEX.orange, "forgetting");
 s.addNotes("The biggest single gain in the project. 11 of the 18 problems never seen in training are correct. The trade-off with Level 1 is the open problem the MoE experiment addresses.");
 
 s = contentSlide("Implementation and Results");
 s.addText("Self-improvement round 1: the gate works", { placeholder: "title" });
-s.addChart(pres.charts.BAR, [
-  { name: "Correct, decision test", labels: ["Current", "Full", "Pruned", "Grown", "Layers", "Teacher"], values: [42.8, 42.2, 40.9, 40.6, 44.4, 33.1] },
-], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 7.6, h: 5.3, barDir: "col", barGapWidthPct: 45, chartColors: [HEX.green],
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 50, showLegend: false,
-  showTitle: true, title: "% correct of 320 kernels (80 tasks x 4)", objectName: "rsi chart" }));
+addChartImage(s, "rsi.png", 0.6, 1.4, 7.6, 5.3);
 card(s, 8.6, 1.5, 4.1, 5.1, "What we learned", "No candidate significantly better (p 0.34-1.0); GLM teacher significantly worse (p = 0.0045). The gate rejected all and rolled back.\n\nAn earlier 80-kernel gate accepted a model that scored 31% vs 42% officially: why the gate is now 4x larger and task-by-task.\n\nDiagnosis: about 20 training kernels per round, too little signal. A 3x larger round is running.", HEX.green, "rsi notes");
 s.addNotes("Honest result: one round of self-improvement did not help at this scale, but the safety mechanism works and the diagnosis is clear.");
 
@@ -247,11 +234,7 @@ s = contentSlide("Implementation and Results");
 s.addText("Layers 6-11 know a kernel will be correct", { placeholder: "title" });
 const acc = [57.3, 56.7, 59.2, 58.0, 57.3, 65.0, 65.6, 65.0, 65.6, 61.8, 64.3, 53.5, 55.4, 57.3, 61.1, 63.7, 60.5, 60.5, 58.6, 57.3, 57.3, 57.3, 56.1, 56.7, 59.9, 60.5, 58.0, 61.8];
 const layers = acc.map((_, i) => String(i + 1));
-s.addChart(pres.charts.LINE, [
-  { name: "Probe accuracy", labels: layers, values: acc },
-  { name: "Majority baseline", labels: layers, values: acc.map(() => 43.3) },
-], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 7.6, h: 5.3, chartColors: [HEX.blue, HEX.grey], lineSize: 2, lineDataSymbol: "circle", lineDataSymbolSize: 6,
-  valAxisMinVal: 35, valAxisMaxVal: 70, showLegend: true, legendPos: "b", showTitle: true, title: "Correct vs crash vs wrong, per layer (157 held-out kernels)", objectName: "layer chart" }));
+addChartImage(s, "layers.png", 0.6, 1.4, 7.6, 5.3);
 card(s, 8.6, 1.5, 4.1, 5.1, "Steering (team idea)", "Same-task directions, diagnose first, layer 8, 320 kernels per arm:\n\nnone 29.7% · plain 29.4% (p = 1.0) · conditional 28.8% (p = 1.0)\n\nNo effect on correctness. Correct kernels ran faster with steering (0.31-0.33x vs 0.24x compile); a paired speed test is running.", HEX.blue, "steering notes");
 s.addNotes("The model does carry a modest internal signal about correctness, strongest at layers 6-11. Nudging along it does not fix bugs, which matches the 2025 SAE literature; the speed hint is being tested properly.");
 
