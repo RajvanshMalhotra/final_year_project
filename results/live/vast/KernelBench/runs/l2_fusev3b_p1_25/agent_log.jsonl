@@ -55,3 +55,28 @@
 {"pid": 16, "stage": "roofline", "mb": 2684.502272, "floor_ms": 0.8013439617910447, "pct": 11.801825652298154}
 {"pid": 17, "stage": "roofline", "mb": 1577.615872, "floor_ms": 0.4709301110447761, "pct": 10.65452739920308}
 {"pid": 19, "stage": "roofline", "mb": 4328.801024, "floor_ms": 1.2921794101492539, "pct": 10.950672967366556}
+{"pid": 1, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 25:24:\n\n    offs = pid_sp * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n_spatial\n\n    acc = tl.zeros((BLOCK,), dtype=tl.float32)\n    for ci in range(0, C_in):\n        for kh in range(0, KH):\n..."}
+{"pid": 2, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 3, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 10.8, "err": ""}
+{"pid": 4, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 6:29:\ndef fused_mish_0(x_ptr, y_ptr, n, C, S, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    v = tl.load(x_ptr + offs, mask..."}
+{"pid": 5, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.800689', '1.996912'])"}
+{"pid": 6, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "cannot unpack non-iterable int object"}
+{"pid": 7, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 30:25:\n    for start in range(0, r, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < r\n        c = g * CPG + offs // s\n        v = tl.load(x_ptr + base + offs, mask=m, other..."}
+{"pid": 8, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 13:4:\n    b = tl.program_id(0)\n    s = tl.program_id(1) * BLOCK + tl.arange(0, BLOCK)\n    m = s < S\n    base = b.to(tl.int64) * C * S\n    acc = tl.zeros([BLOCK], tl.float32)\n    for ch in range(..."}
+{"pid": 9, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 10, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 64, 1, 1]), got torch.Size([128, 64, 256, 256])"}
+{"pid": 11, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "TypeError: GroupNorm.__init__() missing 1 required positional argument: 'num_channels'"}
+{"pid": 12, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.629034', '1.710648'])"}
+{"pid": 13, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Unsupported function referenced: <built-in method tanh of type object at 0x7edccb358640>"}
+{"pid": 14, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1305.935547', '3938533.750000'])"}
+{"pid": 15, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 6:19:\ndef fused_pre_0(x_ptr, n, C, S, BLOCK: tl.constexpr):\n    offs = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)\n    m = offs < n\n    c = (offs // S) % C\n    v = tl.load(x_ptr + offs, mask=..."}
+{"pid": 16, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 6.78, "err": ""}
+{"pid": 17, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.41, "err": ""}
+{"pid": 18, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['60.484291', '51.259167'])"}
+{"pid": 19, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 11.8, "err": ""}
+{"pid": 20, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.025511', '2.553064'])"}
+{"pid": 21, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['4.431603', '4.459241'])"}
+{"pid": 22, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 18:4:\n        offs = start + tl.arange(0, BLOCK)\n        mask = offs < n_elements\n        c = (offs // S) % C\n        v = tl.load(x_ptr + base + offs, mask=mask, other=0.0)\n        v = v * clamp..."}
+{"pid": 23, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 1, 22, 30, 30])"}
+{"pid": 24, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 18:4:\n    sm = tl.zeros([BLOCK], tl.float32)\n    for ch in range(0, C):\n        v = tl.load(x_ptr + base + ch * S + g)\n        v = tl.minimum(v, tl.load(x_ptr + base + ch * S + g))\n        nm = ..."}
+{"pid": 25, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 254, 254]), got torch.Size([128, 64, 254, 254])"}

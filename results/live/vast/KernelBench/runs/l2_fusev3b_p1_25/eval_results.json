@@ -1,0 +1,46 @@
+{
+    "1": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 3.6,
+            "runtime_stats": {
+                "mean": 3.6,
+                "std": 0.0711,
+                "min": 3.57,
+                "max": 4.3,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "2": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 6.73,
+            "runtime_stats": {
+                "mean": 6.73,
+                "std": 0.255,
+                "min": 6.69,
+                "max": 9.26,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ]
+}
