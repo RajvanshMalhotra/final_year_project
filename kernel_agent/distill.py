@@ -44,9 +44,13 @@ NEFT = float(__import__("os").environ.get("KA_NEFT", "0"))  # NEFTune noise alph
 
 
 def _lora_config():
+    import os
     import peft
+    pat = json.loads(open(os.environ["KA_LORA_PATTERN"]).read()) if os.environ.get("KA_LORA_PATTERN") else {}
+    # KA_LORA_PATTERN (7 Dec, prune-and-grow): per-module ranks {"layers.5.mlp.up_proj": 64, ...}, alpha = 2 x rank
     return peft.LoraConfig(r=LORA_R, lora_alpha=2 * LORA_R, lora_dropout=0.05, task_type="CAUSAL_LM", use_dora=DORA,
-                           target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
+                           target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+                           rank_pattern=pat, alpha_pattern={k: 2 * v for k, v in pat.items()})
 
 
 def build_data(sources: list[str] | None = None) -> list[dict]:

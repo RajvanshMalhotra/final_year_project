@@ -151,6 +151,10 @@ def main():
     ap.add_argument("--sel-extra", type=int, default=0,
                     help="7 Dec: add this many held-out TRAINING-style tasks to the 20 selection tasks (never searched "
                          "or trained on in any round), so candidate decisions rest on a test big enough to trust")
+    ap.add_argument("--prune-grow", action="store_true",
+                    help="user's idea 16, faithful (contrib.py): candidates 'pruned_c' (keep only update units whose "
+                         "removal measurably hurts on held-out kernels) and 'grown' (retrain with more LoRA rank in the "
+                         "top-contribution units); replaces the magnitude-pruning proxy")
     ap.add_argument("--layers-from", default=None,
                     help="layerscan.json (steer.py): choose the blocks for the layer candidate by where the model's "
                          "hidden states best separate correct from failed kernels, instead of scoring every block")
@@ -216,11 +220,27 @@ def main():
                     for b in best.values()]
             dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
         sp = [b.get("speedup_compile") for b in best.values() if b.get("speedup_compile")]
-        new_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
-                                     epochs_override=1, data_file=str(dfile), save=False)
-        cand = {"full": {"dir": WORK / f"{a.name}_r{r}_full"}, "pruned": {"dir": WORK / f"{a.name}_r{r}_pruned"}}
+        new_model, new_tok = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
+                                           epochs_override=1, data_file=str(dfile), save=False)
+        cand = {"full": {"dir": WORK / f"{a.name}_r{r}_full"}}
         cand["full"]["changed"] = rsi_loop.push(cur, new_model, 1.0, cand["full"]["dir"])
-        cand["pruned"]["changed"] = push_pruned(cur, new_model, a.keep, cand["pruned"]["dir"])
+        contrib_info = None
+        if a.prune_grow:                                # user's idea 16, faithful version (contrib.py)
+            import os
+            from kernel_agent import contrib as C
+            good, bad = C.val_kernels({t.name for t in tasks})
+            full_m, cvals = C.contributions(cur, new_model, new_tok, good, bad)
+            cand["pruned_c"] = {"dir": WORK / f"{a.name}_r{r}_pruned_c"}
+            cand["pruned_c"]["changed"] = C.push_contrib(cur, new_model, cvals, cand["pruned_c"]["dir"])
+            pat, top = C.grow_pattern(cvals)
+            pfile = WORK / f"{a.name}_r{r}_grow_pattern.json"
+            pfile.write_text(json.dumps(pat))
+            contrib_info = {"val_good": len(good), "val_bad": len(bad), "margin_full": round(full_m, 5),
+                            "contributions": cvals, "kept_units": len(cand["pruned_c"]["changed"]), "grown_units": top}
+            (WORK / f"{a.name}_r{r}_contrib.json").write_text(json.dumps(contrib_info, indent=1))
+        else:
+            cand["pruned"] = {"dir": WORK / f"{a.name}_r{r}_pruned"}
+            cand["pruned"]["changed"] = push_pruned(cur, new_model, a.keep, cand["pruned"]["dir"])
         block_sel = {}
         if a.layer_push and a.layers_from:              # user's idea: blocks chosen in representation space
             scan = json.loads(open(a.layers_from).read())
@@ -244,6 +264,14 @@ def main():
                 cand["layers"] = {"dir": WORK / f"{a.name}_r{r}_layers", "changed": good}
                 push_blocks(cur, new_model, good, a.layer_push, cand["layers"]["dir"])
         del new_model; rsi_loop._free()
+        if a.prune_grow:                                # grow: retrain with rank 64 where the update helped most
+            os.environ["KA_LORA_PATTERN"] = str(pfile)
+            g_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}_g", seed=a.seed + r,
+                                       epochs_override=1, data_file=str(dfile), save=False)
+            del os.environ["KA_LORA_PATTERN"]
+            cand["grown"] = {"dir": WORK / f"{a.name}_r{r}_grown"}
+            cand["grown"]["changed"] = rsi_loop.push(cur, g_model, 1.0, cand["grown"]["dir"])
+            del g_model; rsi_loop._free()
         if a.teacher:                                   # user's idea (6 Dec): does the GLM teacher data help the loop?
             from kernel_agent.tasks import get_task
             trows = []
@@ -279,7 +307,8 @@ def main():
                "candidates": {nm: {"sel": c["sel"], "changed": c["changed"], "paired_vs_current": c.get("paired_vs_current")}
                               for nm, c in cand.items()},
                "sel_tasks": len(sel), "sel_samples": len(sel) * a.sel_k,
-               "block_sel": block_sel, "pick": pick, "accepted": accepted, "sel": cand[pick]["sel"] if accepted else prev["sel"]}
+               "block_sel": block_sel, "prune_grow": {k: v for k, v in (contrib_info or {}).items() if k != "contributions"},
+               "pick": pick, "accepted": accepted, "sel": cand[pick]["sel"] if accepted else prev["sel"]}
         if accepted:
             cur = str(cand[pick]["dir"])
             row["dir"] = cur
