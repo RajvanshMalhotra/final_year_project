@@ -1,0 +1,30 @@
+{"pid": 1, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.61, "err": ""}
+{"pid": 1, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 3.61, "err": ""}
+{"pid": 2, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 2, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 3, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['4.568118', '4.735038'])"}
+{"pid": 3, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 10.8, "err": ""}
+{"pid": 4, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.312964', '1.355744'])"}
+{"pid": 4, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 6:29:\ndef fused_mish_0(x_ptr, y_ptr, n, C, S, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    v = tl.load(x_ptr + offs, mask..."}
+{"pid": 5, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.890365', '1.902848'])"}
+{"pid": 5, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.800689', '1.996912'])"}
+{"pid": 6, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "cannot unpack non-iterable int object"}
+{"pid": 6, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "cannot unpack non-iterable int object"}
+{"pid": 7, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'Parameter' object has no attribute 'weight'"}
+{"pid": 7, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 30:25:\n    for start in range(0, r, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < r\n        c = g * CPG + offs // s\n        v = tl.load(x_ptr + base + offs, mask=m, other..."}
+{"pid": 8, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 8, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 9, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 9, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 861.0, "err": ""}
+{"pid": 10, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: operation not supported on global/shared address space\nSearch for `cudaErrorInvalidAddressSpace' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 717 (CUDA_ERROR_INVALID_ADDRESS_SPACE) from cuCtxSynchronize_v2\n\n"}
+{"pid": 10, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 64, 1, 1]), got torch.Size([128, 64, 256, 256])"}
+{"pid": 11, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "TypeError: GroupNorm.__init__() missing 1 required positional argument: 'num_channels'"}
+{"pid": 11, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "TypeError: GroupNorm.__init__() missing 1 required positional argument: 'num_channels'"}
+{"pid": 12, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 25:50:\n    mean = tot / C\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, C, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < C\n        v = tl.load(x_ptr ..."}
+{"pid": 12, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.629034', '1.710648'])"}
+{"pid": 13, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 1, 128, 128]), got torch.Size([16, 1, 32, 128, 128])"}
+{"pid": 13, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 18:8:\n    sm = tl.zeros([BLOCK], tl.float32)\n    for ch in range(0, C):\n        v = tl.load(x_ptr + base + ch * S + s, mask=m, other=0.0)\n        nm = tl.maximum(mx, v)\n        sm = sm * tl.exp(..."}
+{"pid": 14, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 8:47:\ndef fused_sum_dim1_kernel(x_ptr, out_ptr, B, S, C,\n                        BLOCK: tl.constexpr):\n    b = tl.program_id(0)\n    c = tl.program_id(1)\n    base = b.to(tl.int64) * S * C + c\n   ..."}
+{"pid": 14, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.021973', '0.019531'])"}
+{"pid": 15, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['460.010040', '434.798248'])"}
+{"pid": 15, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 6:19:\ndef fused_pre_0(x_ptr, n, C, S, BLOCK: tl.constexpr):\n    offs = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)\n    m = offs < n\n    c = (offs // S) % C\n    v = tl.load(x_ptr + offs, mask=..."}
