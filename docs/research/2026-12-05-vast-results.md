@@ -394,3 +394,17 @@ Diagnosis: each round trains on ~20 best kernels (39% of samples correct on 48 t
 compile: too little and too weak a signal to move a 1.7B model measurably in one round. Next (pre-registered): one
 RSI round with 3x the search (144 tasks), teacher candidate dropped (significantly harmful), everything else equal;
 runs after steering v3 (now running on the HPC). Round 2 of the small design stopped (it would repeat the null).
+
+## 7 Dec ~13:30 UTC: steering v3 (the agreed design) RESULT: no correctness effect
+
+Round-0 model, layer 8, same-task contrastive directions (failed 30 task pairs, crash 10, wrong 28, slow->fast 52),
+80 new tasks x 4 samples, same seed per arm. Probe plan for the conditional arm: crash 7 tasks, wrong 45, correct 28
+(-> slow->fast push).
+| arm | correct | tasks solved | crashes | paired vs none | median speed of correct vs compile |
+| none | 29.69% | 35 | 60 | - | 0.24x |
+| plain (failed->correct) | 29.38% | 36 | 69 | 8 better / 7 worse, p 1.0 | 0.33x |
+| conditional (crash/wrong->correct, slow->fast) | 28.75% | 36 | 61 | 10 / 11, p 1.0 | 0.31x |
+Correctness: no effect (p = 1.0 both arms). The median speed of correct kernels is higher with steering
+(0.33x / 0.31x vs 0.24x) but this is unpaired (different kernels are correct in each arm) and the per-kernel timings
+were not saved, so it is a hint, not a result. Conclusion: activation steering of a 1.7B kernel model does not change
+whether its kernels are correct, in the agreed design either; a paired speed test would be needed for the speed hint.
