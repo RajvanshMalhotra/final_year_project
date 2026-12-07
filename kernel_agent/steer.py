@@ -34,7 +34,7 @@ from kernel_agent.loop import ROOT, RUNS
 
 OUT = RUNS / "steer"
 SETS = {"search": RUNS / "sdpo/sdpo1_search.jsonl", "held": RUNS / "sdpo/sdpo1_held_before.jsonl"}
-LAYERS = (8, 14, 20)
+LAYERS = (8, 14, 20)   # map: 8 is inside the band (6-11) where the layer scan found the correctness signal
 
 
 def label(r) -> str | None:
@@ -245,9 +245,103 @@ def layerscan(model_dir):
     print("LAYERSCAN", json.dumps({"baseline": res["majority_baseline"], "best_layers": [(b["layer"], b["probe_correctness"]) for b in best]}), flush=True)
 
 
+def gate3(model_dir, layer, alpha, k, n_tasks):
+    """Steering v3 (7 Dec, after v2 found no effect): a fairer test of the user's idea.
+    - SAME-TASK directions: for every search task with both correct and failed kernels, mean(correct) - mean(failed)
+      of that task; averaged over tasks. Task identity cancels, leaving "good vs bad code" (contrastive pairs, as in
+      contrastive activation addition). Separate crash->correct and wrong->correct directions the same way.
+    - layer from the layer scan (correctness signal strongest at layers 6-11).
+    - arms on the SAME new tasks and seed: none; plain (failed->correct for every task); conditional (a probe on the
+      state after reading the problem predicts crash / wrong / correct; push crash->correct or wrong->correct, or none).
+    Primary: paired sign test per task vs none. Directions and probe use the 96 search tasks only."""
+    import random
+    from math import comb
+    from kernel_agent import expit, grpo
+    from kernel_agent.tasks import all_tasks, get_task
+    s = torch.load(OUT / "search.pt")
+    X, P = s[f"ans{layer}"], s[f"pre{layer}"]
+    rows = s["rows"]
+    by = {}
+    for i, r in enumerate(rows):
+        by.setdefault(r["task"], {"correct": [], "crash": [], "wrong": []})[r["label"]].append(i)
+    def paired_dir(bad):
+        ds = []
+        for t, g in by.items():
+            fail = sum((g[b] for b in bad), [])
+            if g["correct"] and fail:
+                ds.append(X[g["correct"]].mean(0) - X[fail].mean(0))
+        return torch.stack(ds).mean(0), len(ds)
+    v_fail, n_fail = paired_dir(["crash", "wrong"])
+    v_crash, n_crash = paired_dir(["crash"])
+    v_wrong, n_wrong = paired_dir(["wrong"])
+    classes = ["crash", "wrong", "correct"]
+    y = torch.tensor([classes.index(r["label"]) for r in rows])
+    mu, sd = P.mean(0), P.std(0) + 1e-6
+    W = torch.zeros(P.shape[1], 3, requires_grad=True); b = torch.zeros(3, requires_grad=True)
+    opt = torch.optim.Adam([W, b], lr=1e-2)
+    for _ in range(400):
+        loss = torch.nn.functional.cross_entropy(((P - mu) / sd) @ W + b, y) + 1e-2 * (W ** 2).sum()
+        opt.zero_grad(); loss.backward(); opt.step()
+    model, tok = _load(model_dir)
+    tok.padding_side = "left"
+    used = {json.loads(l)["task"] for f in SETS.values() for l in f.read_text().splitlines()}
+    pool = [t.name for t in grpo.task_pool() if not t.name.startswith("L2_")] + [t.name for t in all_tasks(7)]
+    tasks = [get_task(t) for t in sorted(random.Random(7).sample([t for t in pool if t not in used], n_tasks))]
+    state = {"v": None}
+
+    def hook(mod, inp, out):
+        if state["v"] is None:
+            return out
+        return (out[0] + state["v"],) + tuple(out[1:]) if isinstance(out, tuple) else out + state["v"]
+    handle = model.model.layers[layer - 1].register_forward_hook(hook)
+
+    def predict(t):                                     # state after reading the problem, before writing
+        enc = distill._encode(tok, t.name, "pass")
+        ids, labels = enc
+        n_prompt = int((labels == -100).sum())
+        with torch.no_grad():
+            h = model(input_ids=ids[None, :n_prompt].cuda(), output_hidden_states=True).hidden_states[layer][0, -1].float().cpu()
+        return classes[int((((h - mu) / sd) @ W.detach() + b.detach()).argmax())]
+    log = OUT / f"gate3_L{layer}.jsonl"
+    res, per_task = {}, {}
+    plans = {t.name: predict(t) for t in tasks}
+    for arm in ("none", "plain", "conditional"):
+        jobs = []
+        for t in tasks:
+            if arm == "none":
+                vec = None
+            elif arm == "plain":
+                vec = v_fail
+            else:
+                vec = {"crash": v_crash, "wrong": v_wrong}.get(plans[t.name])
+            state["v"] = None if vec is None else (alpha * vec).to("cuda", torch.bfloat16)
+            texts = expit._gen(model, tok, [distill._messages(t.name)], k, seed=5)
+            jobs += [(t, f"s{i}", x) for i, x in enumerate(texts)]
+        state["v"] = None
+        rws = expit._check_all(jobs, OUT / f"gate3_L{layer}_{arm}", RUNS / "baseline_cache_unshared.json")
+        per_task[arm] = {t.name: sum(r["correct"] for r in rws if r["task"] == t.name) for t in tasks}
+        row = {"arm": arm, "layer": layer, "alpha": alpha, "samples": len(rws),
+               "correct_share": round(sum(r["correct"] for r in rws) / len(rws), 4),
+               "tasks_solved": sum(v > 0 for v in per_task[arm].values()),
+               "crashes": sum(r.get("stage") in ("runtime_error", "compile_error") for r in rws)}
+        if arm != "none":
+            up = sum(per_task[arm][t] > per_task["none"][t] for t in per_task["none"])
+            dn = sum(per_task[arm][t] < per_task["none"][t] for t in per_task["none"])
+            n = up + dn; kk = max(up, dn)
+            row.update(tasks_better=up, tasks_worse=dn,
+                       sign_test_p=round(min(1.0, 2 * sum(comb(n, i) for i in range(kk, n + 1)) / 2 ** n), 4) if n else 1.0)
+        with log.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+        print("GATE3", json.dumps(row), flush=True)
+    handle.remove()
+    print("GATE3_INFO", json.dumps({"task_pairs": {"failed": n_fail, "crash": n_crash, "wrong": n_wrong},
+                                    "plans": {c: sum(v == c for v in plans.values()) for c in classes}}), flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["map", "gate1", "gate2", "layerscan"])
+    ap.add_argument("cmd", choices=["map", "gate1", "gate2", "layerscan", "gate3"])
+    ap.add_argument("--alpha", type=float, default=1.0)
     ap.add_argument("--model")
     ap.add_argument("--layer", type=int, default=14)
     ap.add_argument("--alphas", default="0,0.5,1,2")
@@ -260,6 +354,8 @@ if __name__ == "__main__":
         map_states(a.model)
     elif a.cmd == "gate1":
         gate1()
+    elif a.cmd == "gate3":
+        gate3(a.model, a.layer, a.alpha, a.k, a.tasks or 80)
     elif a.cmd == "layerscan":
         layerscan(a.model)
     else:

@@ -337,3 +337,12 @@ correctness probe peaks at layers 6-11 (0.65-0.656), lower at 1-5 (~0.57-0.59) a
 inherently fast vs torch.compile), not the quality of the code, so it is not evidence of a "speed direction".
 Fix found: KernelBench's eval needs the `modal` package (imported at module top); installed on the HPC before the
 HPC RSI run, whose accepted rounds are scored on official L1.
+
+## 7 Dec 04:15 UTC, pre-registered: steering v3 (fairer test of the user's idea), runs after the HPC RSI
+
+Round-0 model, layer 8 (inside the 6-11 band of the layer scan). Directions from the 96 search tasks only, built from
+SAME-TASK contrasts: per task mean(correct) - mean(failed) states, averaged over tasks (task identity cancels);
+separate crash->correct and wrong->correct directions. Arms on the same 80 new tasks x 4 samples, same seed:
+none / plain (failed->correct push for every task) / conditional (probe on the state after reading the problem
+predicts crash / wrong / correct; matching push or none). alpha 1. Primary: paired sign test per task vs none,
+p < 0.05 = effect. If an arm shows an effect: official L1 with that arm (correctness, HPC).
