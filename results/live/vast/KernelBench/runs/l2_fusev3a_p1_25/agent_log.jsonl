@@ -31,3 +31,26 @@
 {"pid": 16, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 6.88, "err": ""}
 {"pid": 16, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
 {"pid": 17, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['39.118862', '37.031502'])"}
+{"pid": 17, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['39.118862', '37.031502'])"}
+{"pid": 18, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 18, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([1024, 1]), got torch.Size([1024, 8192])"}
+{"pid": 19, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 11.8, "err": ""}
+{"pid": 19, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 11.9, "err": ""}
+{"pid": 20, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 6:8:\ndef fused_sum_resadd_mul_resadd_0(x_ptr, n, C, S, b_ptr, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    v = tl.load(x_..."}
+{"pid": 20, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['20.898241', '20.276621'])"}
+{"pid": 21, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['5.223074', '5.245512'])"}
+{"pid": 21, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.346588', '3.373595'])"}
+{"pid": 22, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([1024, 1]), got torch.Size([1024, 8192])"}
+{"pid": 22, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([1024, 1]), got torch.Size([1024, 8192])"}
+{"pid": 23, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 1])"}
+{"pid": 23, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 24, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 14:8:\n    base = row.to(tl.int64) * C * S\n    mx = tl.full([BLOCK], float('-inf'), tl.float32)\n    sm = tl.zeros([BLOCK], tl.float32)\n    for ch in range(0, C):\n        v = tl.load(x_ptr + base ..."}
+{"pid": 24, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 25, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 254, 254]), got torch.Size([128, 64, 254, 254])"}
+{"pid": 25, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "'CompiledKernel' object has no attribute 'shape'"}
+{"pid": 4, "stage": "roofline", "mb": 3188.097536, "floor_ms": 0.9516709062686568, "pct": 12.521985608798117}
+{"pid": 9, "stage": "roofline", "mb": 335.577088, "floor_ms": 0.10017226507462687, "pct": 3.43055702310366}
+{"pid": 12, "stage": "roofline", "mb": 335.577088, "floor_ms": 0.10017226507462687, "pct": 3.43055702310366}
+{"pid": 15, "stage": "roofline", "mb": 268.816768, "floor_ms": 0.0802438113432836, "pct": 3.614586096544306}
+{"pid": 16, "stage": "roofline", "mb": 2684.502272, "floor_ms": 0.8013439617910447, "pct": 11.801825652298154}
+{"pid": 19, "stage": "roofline", "mb": 4328.801024, "floor_ms": 1.2921794101492539, "pct": 10.950672967366556}
