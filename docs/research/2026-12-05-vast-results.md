@@ -408,3 +408,7 @@ Correctness: no effect (p = 1.0 both arms). The median speed of correct kernels 
 (0.33x / 0.31x vs 0.24x) but this is unpaired (different kernels are correct in each arm) and the per-kernel timings
 were not saved, so it is a hint, not a result. Conclusion: activation steering of a 1.7B kernel model does not change
 whether its kernels are correct, in the agreed design either; a paired speed test would be needed for the speed hint.
+Pre-registered paired speed test for steering v3 (7 Dec 15:10 UTC): re-check and time all 960 saved gate3 kernels on
+the same GPU (checker's interleaved timing); per task, best speed vs compile among correct kernels, plain and
+conditional vs none, on tasks correct in both arms. Primary: sign test on tasks >5% faster vs >5% slower; secondary:
+geometric-mean speed ratio. Shared HPC GPU: relative (same-task, interleaved) comparison only. Runs after the RSI round.

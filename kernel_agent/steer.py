@@ -352,9 +352,47 @@ def gate3(model_dir, layer, alpha, k, n_tasks):
                                     "plans": {c: sum(v == c for v in plans.values()) for c in classes}}), flush=True)
 
 
+def speedtest(layer):
+    """Paired speed test for steering v3 (7 Dec): re-check and time every saved gate3 kernel; per task, best speed vs
+    torch.compile among correct kernels, steered arm vs none, on tasks where both have a correct kernel. Sign test and
+    geometric-mean speed ratio. Timing uses the checker's interleaved rounds under the GPU lock."""
+    import statistics
+    from math import comb, exp, log
+    from concurrent.futures import ThreadPoolExecutor
+    from kernel_agent.loop import run_checker
+    cache = RUNS / "baseline_cache_unshared.json"
+    best, rows = {}, []
+    for arm in ("none", "plain", "conditional"):
+        files = sorted((OUT / f"gate3_L{layer}_{arm}").glob("*.py"))
+
+        def one(f):
+            tid = f.name.split("__")[0]
+            res = run_checker(tid, f, cache, timing=False)
+            sp = run_checker(tid, f, cache, timing=True).get("speedup_compile") if res.get("correct") else None
+            return {"arm": arm, "tid": tid, "file": f.name, "correct": bool(res.get("correct")), "speedup_compile": sp}
+        with ThreadPoolExecutor(8) as ex:
+            rr = list(ex.map(one, files))
+        rows += rr
+        for r in rr:
+            if r["correct"] and r["speedup_compile"]:
+                k = (arm, r["tid"]); best[k] = max(best.get(k, 0), r["speedup_compile"])
+        print("SPEEDTEST_ARM", arm, len(rr), sum(r["correct"] for r in rr), flush=True)
+    (OUT / f"speedtest_L{layer}.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    out = {}
+    for arm in ("plain", "conditional"):
+        tasks = [t for (a, t) in best if a == "none" and (arm, t) in best]
+        ratios = [best[(arm, t)] / best[("none", t)] for t in tasks]
+        up = sum(x > 1.05 for x in ratios); dn = sum(x < 1 / 1.05 for x in ratios); n = up + dn; kk = max(up, dn)
+        p = min(1.0, 2 * sum(comb(n, i) for i in range(kk, n + 1)) / 2 ** n) if n else 1.0
+        out[arm] = {"paired_tasks": len(tasks), "faster_by_5pct": up, "slower_by_5pct": dn, "sign_test_p": round(p, 4),
+                    "geomean_speed_ratio": round(exp(statistics.mean(log(x) for x in ratios)), 3) if ratios else None}
+        print("SPEEDTEST", arm, json.dumps(out[arm]), flush=True)
+    (OUT / f"speedtest_L{layer}.json").write_text(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["map", "gate1", "gate2", "layerscan", "gate3"])
+    ap.add_argument("cmd", choices=["map", "gate1", "gate2", "layerscan", "gate3", "speedtest"])
     ap.add_argument("--alpha", type=float, default=1.0)
     ap.add_argument("--model")
     ap.add_argument("--layer", type=int, default=14)
@@ -368,6 +406,8 @@ if __name__ == "__main__":
         map_states(a.model)
     elif a.cmd == "gate1":
         gate1()
+    elif a.cmd == "speedtest":
+        speedtest(a.layer)
     elif a.cmd == "gate3":
         gate3(a.model, a.layer, a.alpha, a.k, a.tasks or 80)
     elif a.cmd == "layerscan":
