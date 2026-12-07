@@ -313,3 +313,13 @@ whichever of 0.5 / 1 had more tasks better than worse in steering v2's paired te
 L1, all 100 problems, official prompt, greedy, official eval (fp32, 1e-4), run on the HPC: correctness (fast_0) only,
 because the shared HPC GPU makes official timing invalid. Compared with the same model's official L1 without
 steering (grpo10_l1: 38%, Vast). Difference reported with the problems gained / lost.
+
+## 7 Dec 03:50 UTC: RSI round 1 (expit2), OFFICIAL RESULT: worse
+
+Gate (20 selection tasks x 4 samples = 80, noise ~+-5): full 77.5% vs current 67.5% -> accepted. Official KernelBench
+L1 of the accepted model: **31% correct (r2: 42%)**, held80 26.25% (36.25%), faster than eager 9% (10%), faster than
+compile 4% (3%); 6 problems gained, 17 lost. The small decision test picked a worse model (as the user warned).
+Other candidates on the small test (not trustworthy): pruned 65%, layers 70% (all 4 blocks), GLM teacher 35%.
+Likely cause: full fine-tuning on 18 examples (several L2-style fused kernels) moved 22% of the weights: the same
+forgetting as v1. Changes for the HPC RSI run (before it starts): LoRA r16 instead of full fine-tuning, decision test
+4x bigger with a paired task-level sign test (--sel-extra 60), official L1 as the final word for every accepted round.

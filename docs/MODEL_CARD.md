@@ -13,6 +13,7 @@ drop-in `ModelNew` that runs the same computation with Triton kernels. Both fold
 | folder | what it is | official KernelBench L1 (1 try, greedy) | official L2 problems 1-25 | use it for |
 |---|---|---|---|---|
 | `r2_grpo` | base + 2 rounds of GRPO (reward: checker-verified correctness, + speed vs torch.compile) | **42%** correct, 10% faster than eager, 3% faster than torch.compile | 1/25 | **general use (default)** |
+| `rsi_round1_full` | `r2_grpo` + one round of self-improvement (expert iteration, full fine-tuning on its own 18 best kernels) | **31%** (worse than r2: accepted by a too-small decision test) | — | research record only |
 | `v1_fuse_fullft` | `r2_grpo` + full fine-tuning on 117 fused-epilogue solutions of L2-style training problems | 8% (forgot single-op skill) | **16/25** correct, 11/25 faster than eager | **only** problems that chain a conv / GEMM with follow-up ops |
 
 With the agent harness below (several tries + a "make it faster" try), `r2_grpo` reaches **49%** correct, 14% faster
