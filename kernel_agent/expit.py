@@ -298,6 +298,10 @@ def main():
                 c["paired_vs_current"] = paired(f"expit_{a.name}_r{r}_{nm}_sel", prev["sel_run"])
         pick = max(cand, key=lambda nm: cand[nm]["sel"])
         accepted = cand[pick]["sel"] >= prev["sel"]
+        pv = cand[pick].get("paired_vs_current")
+        if pv is not None:                              # 7 Dec: the 80-sample gate accepted a model that was 11 points
+            accepted = accepted and pv["tasks_better"] > pv["tasks_worse"]   # worse officially; also require more
+            # decision tasks improved than worsened (task-level, same seed)
         row = {"round": r, "tasks": len(tasks), "samples": len(rows),
                "correct_share": round(sum(x["correct"] for x in rows) / len(rows), 4),
                "tasks_with_correct": len(best), "train_examples": len(data),
