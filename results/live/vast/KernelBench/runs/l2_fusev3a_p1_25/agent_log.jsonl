@@ -72,3 +72,10 @@
 {"pid": 16, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 6.74, "err": ""}
 {"pid": 17, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['39.118862', '37.031502'])"}
 {"pid": 18, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 9:4:\ndef fused_max_0(x_ptr, n, C, S, BLOCK: tl.constexpr):\n    row = tl.program_id(0)\n    base = row.to(tl.int64) * C\n    m = tl.full([BLOCK], float('-inf'), tl.float32)\n    for ch in range(0, C..."}
+{"pid": 19, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 11.8, "err": ""}
+{"pid": 20, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['20.898241', '20.276621'])"}
+{"pid": 21, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.346588', '3.373595'])"}
+{"pid": 22, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 19:4:\n        mask = offs < C\n        v = tl.load(x_ptr + base + offs, mask=mask, other=0.0)\n        v = v * 2.0\n        v = v + v\n        v = tl.minimum(tl.maximum(v, clamp_min), clamp_max)\n   ..."}
+{"pid": 23, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 24, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 25, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 254, 254]), got torch.Size([128, 64, 254, 254])"}
