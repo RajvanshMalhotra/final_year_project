@@ -65,8 +65,9 @@ class NodeLauncher:
         cmd = [sys.executable, "-m", "demo.node", "--id", nid, "--controller", f"127.0.0.1:{self.port}",
                "--device", dev] + ["--no-emulate"] * (not self.emulate)
         env = dict(os.environ)
-        if dev == "cuda":   # one GPU per node: the i-th cuda node gets GPU i
-            env["CUDA_VISIBLE_DEVICES"] = str([n for n in NODE_IDS if self.devices.get(n) == "cuda"].index(nid))
+        if dev == "cuda":   # one GPU per node: the i-th cuda node gets GPU i (modulo SCOOBY_NUM_GPUS if fewer GPUs)
+            i = [n for n in NODE_IDS if self.devices.get(n) == "cuda"].index(nid)
+            env["CUDA_VISIBLE_DEVICES"] = str(i % int(os.environ.get("SCOOBY_NUM_GPUS", "64")))
         self.procs[nid] = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=env)
 
     def kill(self, nid: str) -> bool:
