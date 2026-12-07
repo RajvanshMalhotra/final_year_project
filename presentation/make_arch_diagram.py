@@ -180,9 +180,9 @@ for k, lab in enumerate(["full update", "pruned by contribution", "grown (more r
     ax.text(xc[2] + W3 / 2, cy + 0.405 - k * 0.07, lab, ha="center", va="center", fontsize=9.5)
 f.box(xc[3], cy, W3, ch, "Gate", "320 kernels, paired test;\nmore tasks must improve\nthan worsen", "C", hi=True)
 a = f.inset(xc[3] + 0.035, cy + 0.2, W3 - 0.07, 0.24)
-a.bar([0, 1], [42.8, 44.4], color=["#BDBDB7", "#9A6A1E"], width=0.6); a.set_ylim(30, 48)
+a.bar([0, 1], [45.0, 50.3], color=["#BDBDB7", "#9A6A1E"], width=0.6); a.set_ylim(30, 55)
 a.set_xticks([0, 1]); a.set_xticklabels(["current", "candidate"], fontsize=8.5); a.tick_params(length=0, pad=3)
-for k, v in enumerate([42.8, 44.4]):
+for k, v in enumerate([45.0, 50.3]):
     a.text(k, v + 0.4, f"{v}%", ha="center", fontsize=9, fontweight="bold")
 f.box(xc[4], cy, W3, ch, "Accept or roll back", "official KernelBench check", "C")
 ax.text(xc[4] + W3 / 2, cy + 0.36, "✓  accept", ha="center", va="center", fontsize=15, color=GREEN, fontweight="bold")

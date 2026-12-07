@@ -47,8 +47,9 @@ bars("l1.png", "% of 100 problems (H100 SXM, fp32, tolerance 1e-4)",
 bars("l2.png", "Official KernelBench L2, problems 1-25, correct kernels",
      ["Round 2", "+ prompt\nrule", "v1 full\nfine-tune", "v2 LoRA\n+ replay", "v3a", "v3b", "v3b\n+ GRPO"],
      [("Correct of 25", [1, 1, 16, 6, 6, 7, 7], GREEN)], 20, lambda v: f"{v:.0f}", (8.0, 5.3))
-bars("rsi.png", "% correct of 320 kernels (80 tasks x 4)", ["Current", "Full", "Pruned", "Grown", "Layers", "Teacher"],
-     [("Correct, decision test", [42.8, 42.2, 40.9, 40.6, 44.4, 33.1], GREEN)], 50, lambda v: f"{v:.1f}", (7.6, 5.3))
+bars("rsi.png", "% correct of 320 kernels (80 tasks x 4), round with 72 training kernels",
+     ["Current", "Full", "Pruned", "Grown", "Layer-\nselected"],
+     [("Correct, decision test", [45.0, 43.1, 46.6, 44.1, 50.3], GREEN)], 60, lambda v: f"{v:.1f}", (7.6, 5.3))
 
 acc = [57.3, 56.7, 59.2, 58.0, 57.3, 65.0, 65.6, 65.0, 65.6, 61.8, 64.3, 53.5, 55.4, 57.3, 61.1, 63.7, 60.5, 60.5, 58.6,
        57.3, 57.3, 57.3, 56.1, 56.7, 59.9, 60.5, 58.0, 61.8]
