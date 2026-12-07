@@ -377,3 +377,20 @@ single model that does both so far. Gate (L1 >= 38%) passed -> GRPO on the unsee
 GRPO on v3b (half B, 8 steps x 8 tasks x 8 samples, 06:32 UTC): per-step correct rate 0.56 / 0.73 / 0.66 / 0.38 /
 0.52 / 0.58 / 0.56 / 0.92, median speed of correct kernels 0.92-1.03x compile (training-time timings). Steps sample
 different tasks, so no trend can be read from this; LoRA changed 3.5% of weights. Official L2 1-25 and L1 running.
+
+## 7 Dec 09:10 UTC: results overnight
+
+**GRPO on v3b (half B, 8 steps), official L2 1-25** (recovered from the GitHub stream; Vast credit ran out ~07:50
+UTC before its official L1 finished): 7/25 correct (unseen 5/18), 5/25 faster than eager, 1/25 faster than compile,
+median 1.14x eager = same as v3b (7/25). GRPO added nothing measurable at this size.
+**HPC RSI round 1** (round-0 model, LoRA r16 3 epochs, 20 training examples from 48 searched tasks; decision test
+80 tasks x 4 = 320 samples, paired vs current 42.81%):
+full 42.19% (12 better / 15 worse, p 0.70); pruned by measured contribution 40.94% (11/17, p 0.34; 55 of 56 units had
+a small positive contribution, so it is nearly the full update); grown 40.62% (9/13, p 0.52); layers from the layer
+scan (blocks 0-1) 44.37% (11/12, p 1.0); GLM teacher 33.12% (13/33, **p 0.0045: significantly worse**).
+Gate: best score = layers, but more tasks worse than better -> rejected, rollback. Verdict: no candidate improves the
+model; the teacher data significantly hurts.
+Diagnosis: each round trains on ~20 best kernels (39% of samples correct on 48 tasks), whose median speed is 0.48x
+compile: too little and too weak a signal to move a 1.7B model measurably in one round. Next (pre-registered): one
+RSI round with 3x the search (144 tasks), teacher candidate dropped (significantly harmful), everything else equal;
+runs after steering v3 (now running on the HPC). Round 2 of the small design stopped (it would repeat the null).
