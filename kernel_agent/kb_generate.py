@@ -32,6 +32,10 @@ def main():
     ap.add_argument("--level", type=int, default=1)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--max-new", type=int, default=4096)
+    ap.add_argument("--steer-dirs", default=None, help="steer.py dirs_L<layer>.pt: add alpha * direction at that layer")
+    ap.add_argument("--steer-layer", type=int, default=14)
+    ap.add_argument("--steer-alpha", type=float, default=0.0)
+    ap.add_argument("--steer-direction", default="failed_to_correct")
     a = ap.parse_args()
     kb = pathlib.Path(a.kb)
     sys.path.insert(0, str(kb / "src"))
@@ -45,6 +49,13 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model); tok.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16).cuda().eval()
     qwen3 = "qwen3" in (model.config.model_type or "")
+    steer = None
+    if a.steer_dirs and a.steer_alpha:                  # user's steering idea, on the official benchmark (7 Dec)
+        v = torch.load(a.steer_dirs)[a.steer_direction].to("cuda", torch.bfloat16) * a.steer_alpha
+
+        def hook(mod, inp, out):
+            return (out[0] + v,) + tuple(out[1:]) if isinstance(out, tuple) else out + v
+        steer = model.model.layers[a.steer_layer - 1].register_forward_hook(hook)
 
     def chat(p):
         msgs = [{"role": "user", "content": get_prompt_for_backend(p.read_text(), backend="triton", option="one_shot",
@@ -54,7 +65,9 @@ def main():
 
     meta = {"model": a.model, "level": a.level, "problems": len(probs), "greedy": True, "max_new_tokens": a.max_new,
             "prompt": "get_prompt_for_backend(triton, one_shot, fp32)", "extract": "extract_first_code(python,cpp)",
-            "thinking_off": qwen3, "no_code": [], "truncated": []}
+            "thinking_off": qwen3, "no_code": [], "truncated": [],
+            "steer": {"dirs": a.steer_dirs, "layer": a.steer_layer, "alpha": a.steer_alpha, "direction": a.steer_direction}
+            if steer else None}
     t0 = time.time()
     for i in range(0, len(probs), a.batch):
         chunk = probs[i:i + a.batch]
