@@ -295,3 +295,10 @@ WiSE-FT sweep on the HPC (round-0 model + full SFT on half A elementwise solutio
 lam 0: L1-style selection pass@1 70%, held-out L2-style 15% (9/30 tasks); lam 0.25: 72.5%, 11% (8/30);
 lam 0.5: 52.5%, 82% (28/30). lam 0.75 / 1 pending. Interpolation trades the two skills smoothly; no free point yet.
 Backups (private HF repo raj0002/scooby-kernel-models): v1_fuse_fullft and r2_grpo uploaded (6 files each).
+
+## 7 Dec 01:10 UTC, pre-registered: steering v2 (bigger, paired)
+
+Same directions (round-0 model, layer 14, failed -> correct, from the 96 search tasks). 80 NEW training-style tasks
+(synthetic + L2-style, never used for directions or gate 1), 4 samples each, alpha 0 / 0.5 / 1, same sampling seed
+for every alpha. Primary: paired sign test per task (correct count at alpha vs alpha 0), p < 0.05 = proven gain.
+Secondary: correct share, crashes. Runs on the HPC after the interpolation sweep, before the HPC RSI loop.

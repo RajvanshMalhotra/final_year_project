@@ -133,13 +133,20 @@ def gate1():
     print(json.dumps(res, indent=1))
 
 
-def gate2(model_dir, layer, alphas, k, direction):
+def gate2(model_dir, layer, alphas, k, direction, n_tasks=0, tag=""):
     from kernel_agent import expit
     from kernel_agent.tasks import get_task
     model, tok = _load(model_dir)
     tok.padding_side = "left"
     v = torch.load(OUT / f"dirs_L{layer}.pt")[direction].to("cuda", torch.bfloat16)
     held_tasks = sorted({json.loads(l)["task"] for l in SETS["held"].read_text().splitlines()})
+    if n_tasks:                                         # v2: more NEW tasks (never used for the directions or gate 1)
+        import random
+        from kernel_agent import grpo
+        from kernel_agent.tasks import all_tasks
+        used = {json.loads(l)["task"] for f in SETS.values() for l in f.read_text().splitlines()}
+        pool = [t.name for t in grpo.task_pool() if not t.name.startswith("L2_")] + [t.name for t in all_tasks(7)]
+        held_tasks = sorted(random.Random(7).sample([t for t in pool if t not in used], n_tasks))
     tasks = [get_task(t) for t in held_tasks]
     state = {"alpha": 0.0}
 
@@ -151,10 +158,12 @@ def gate2(model_dir, layer, alphas, k, direction):
         return out + state["alpha"] * v
     handle = model.model.layers[layer - 1].register_forward_hook(hook)   # hidden_states[L] = output of layer L-1
     res = {"layer": layer, "direction": direction, "tasks": len(tasks), "k": k}
-    log = OUT / f"gate2_L{layer}_{direction}.jsonl"
+    log = OUT / f"gate2{tag}_L{layer}_{direction}.jsonl"
+    per_task = {}
     for a in alphas:
         state["alpha"] = a
-        rows, _ = expit.search(model, tok, tasks, k, 0, OUT / f"gate2_L{layer}_{direction}_a{a}", seed=5)
+        rows, _ = expit.search(model, tok, tasks, k, 0, OUT / f"gate2{tag}_L{layer}_{direction}_a{a}", seed=5)
+        per_task[a] = {t.name: sum(r["correct"] for r in rows if r["task"] == t.name) for t in tasks}
         n = len(rows); c = sum(r["correct"] for r in rows)
         stages = {}
         for r in rows:
@@ -168,6 +177,19 @@ def gate2(model_dir, layer, alphas, k, direction):
         print("GATE2", json.dumps(row), flush=True)
         res[f"alpha_{a}"] = row
     handle.remove()
+    base = per_task.get(0.0)
+    if base is not None:                                # paired by task (same seed): sign test vs alpha 0
+        from math import comb
+        for a in alphas:
+            if a == 0:
+                continue
+            up = sum(per_task[a][t] > base[t] for t in base); dn = sum(per_task[a][t] < base[t] for t in base)
+            n = up + dn; kk = max(up, dn)
+            p = min(1.0, 2 * sum(comb(n, i) for i in range(kk, n + 1)) / 2 ** n) if n else 1.0
+            row = {"paired_vs_alpha0": a, "tasks_better": up, "tasks_worse": dn, "sign_test_p": round(p, 4)}
+            with log.open("a") as f:
+                f.write(json.dumps(row) + "\n")
+            print("GATE2", json.dumps(row), flush=True)
     return res
 
 
@@ -179,10 +201,12 @@ if __name__ == "__main__":
     ap.add_argument("--alphas", default="0,0.5,1,2")
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--direction", default="failed_to_correct")
+    ap.add_argument("--tasks", type=int, default=0, help="v2: this many NEW tasks instead of the 40 held-out ones")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
     if a.cmd == "map":
         map_states(a.model)
     elif a.cmd == "gate1":
         gate1()
     else:
-        gate2(a.model, a.layer, [float(x) for x in a.alphas.split(",")], a.k, a.direction)
+        gate2(a.model, a.layer, [float(x) for x in a.alphas.split(",")], a.k, a.direction, a.tasks, a.tag)
