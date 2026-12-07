@@ -6,16 +6,18 @@ const path = require("path");
 const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js");
 
 const THEME = {
-  name: "SCOOBY",
-  headFontFace: "Cambria",
-  bodyFontFace: "Calibri",
+  name: "SCOOBY Editorial",
+  headFontFace: "Century Schoolbook",
+  bodyFontFace: "Arial",
   colors: {
-    dk1: "14213D", lt1: "FFFFFF", dk2: "0B132B", lt2: "EEF2F7",
-    accent1: "2A78D6", accent2: "EB6834", accent3: "1BAF7A", accent4: "EDA100", accent5: "6250D6", accent6: "52514E",
-    hlink: "2A78D6", folHlink: "6250D6",
+    dk1: "141414", lt1: "FFFFFF", dk2: "2B2B2B", lt2: "F4F4F2",
+    accent1: "0B6E4F", accent2: "8A8A86", accent3: "B8B8B4", accent4: "141414", accent5: "6B6B67", accent6: "D6D6D2",
+    hlink: "0B6E4F", folHlink: "6B6B67",
   },
 };
-const HEX = { ink: "14213D", dark: "0B132B", light: "EEF2F7", blue: "2A78D6", orange: "EB6834", green: "1BAF7A", muted: "52514E", grid: "E4E3DF", white: "FFFFFF" };
+// editorial minimal: ink on white, ONE accent (forest green); every former colour role maps to ink, accent or grey
+const HEX = { ink: "141414", dark: "FFFFFF", light: "FFFFFF", blue: "0B6E4F", orange: "0B6E4F", green: "0B6E4F", muted: "6B6B67", grid: "E6E6E2", white: "FFFFFF", grey: "B8B8B4" };
+const SECTION_NO = { "Problem and Objectives": "01", "Literature Review": "02", "Research Gaps": "03", "Methodology": "04", "Implementation and Results": "05", "Conclusion and Future Work": "06" };
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
@@ -26,47 +28,49 @@ const C = pres.SchemeColor;
 
 pres.defineSlideMaster({
   title: "TITLE_DARK",
-  background: { color: HEX.dark },
+  background: { color: "FFFFFF" },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.0, w: 11.7, h: 1.6, fontSize: 44, bold: true, color: C.background1, fontFace: "Cambria", valign: "bottom", align: "left" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.75, w: 11.7, h: 2.6, fontSize: 18, color: "CADCFC", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.9, y: 1.6, w: 11.5, h: 2.4, fontSize: 54, bold: false, color: C.text1, fontFace: "Century Schoolbook", valign: "bottom", align: "left", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.9, y: 4.3, w: 11.5, h: 2.4, fontSize: 16, color: "6B6B67", valign: "top", align: "left", margin: 0 }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
   title: "SECTION_DARK",
-  background: { color: HEX.dark },
+  background: { color: "FFFFFF" },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.0, w: 11.7, h: 1.3, fontSize: 40, bold: true, color: C.background1, fontFace: "Cambria", valign: "bottom", align: "left" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.45, w: 11.7, h: 2.8, fontSize: 18, color: "CADCFC", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.9, y: 1.4, w: 11.5, h: 1.4, fontSize: 44, bold: false, color: C.text1, fontFace: "Century Schoolbook", valign: "bottom", align: "left", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.9, y: 3.1, w: 11.0, h: 3.4, fontSize: 22, color: C.text1, valign: "top", align: "left", fontFace: "Century Schoolbook", margin: 0 }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
   title: "CONTENT",
-  background: { color: HEX.white },
+  background: { color: "FFFFFF" },
   margin: [0.5, 0.6, 0.6, 0.6],
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.9, fontSize: 32, bold: true, color: C.text1, fontFace: "Cambria", valign: "middle", align: "left" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.62, w: 12.1, h: 0.8, fontSize: 30, bold: false, color: C.text1, fontFace: "Century Schoolbook", valign: "middle", align: "left", margin: 0 }, text: "" } },
   ],
-  slideNumber: { x: 12.4, y: 7.0, w: 0.6, h: 0.3, fontSize: 10, color: HEX.muted },
+  slideNumber: { x: 12.2, y: 6.95, w: 0.7, h: 0.3, fontSize: 10, color: "6B6B67", align: "right" },
 });
-
+function contentSlide(section) {
+  const sl = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
+  sl.addText((SECTION_NO[section] || "") + "   " + section.toUpperCase(), { isTextBox: true, x: 0.6, y: 0.3, w: 8, h: 0.3, fontSize: 11, bold: true, color: HEX.blue, charSpacing: 1.5, margin: 0, objectName: "section marker" });
+  return sl;
+}
 function bullets(slide, items, opt) {
   slide.addText(items.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < items.length - 1 } })),
     Object.assign({ isTextBox: true, fontSize: 16, color: HEX.ink, paraSpaceAfter: 8, valign: "top", margin: 0.05 }, opt));
 }
-function card(slide, x, y, w, h, head, body, color, name) {
-  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: HEX.light }, line: { color: HEX.light }, rectRadius: 0.08, objectName: name + " card" });
-  slide.addText(head, { isTextBox: true, x: x + 0.2, y: y + 0.12, w: w - 0.4, h: 0.5, fontSize: 17, bold: true, color: color || HEX.ink, margin: 0, objectName: name + " head" });
-  slide.addText(body, { isTextBox: true, x: x + 0.2, y: y + 0.62, w: w - 0.4, h: h - 0.75, fontSize: 14, color: HEX.ink, valign: "top", margin: 0, objectName: name + " body" });
+function card(slide, x, y, w, h, head, body, color, name) {   // editorial block: accent lead line + text, no box
+  slide.addText(head, { isTextBox: true, x: x, y: y + 0.05, w: w - 0.2, h: 0.5, fontSize: 16, bold: true, color: HEX.blue, margin: 0, objectName: name + " head" });
+  slide.addText(body, { isTextBox: true, x: x, y: y + 0.6, w: w - 0.2, h: h - 0.65, fontSize: 14, color: HEX.ink, valign: "top", margin: 0, objectName: name + " body" });
 }
 function stat(slide, x, y, w, big, small, color, name) {
-  slide.addText(big, { isTextBox: true, x, y, w, h: 1.0, fontSize: 54, bold: true, color: color, fontFace: "Cambria", margin: 0, objectName: name + " number" });
+  slide.addText(big, { isTextBox: true, x, y, w, h: 1.0, fontSize: 50, bold: false, color: HEX.blue, fontFace: "Century Schoolbook", margin: 0, objectName: name + " number" });
   slide.addText(small, { isTextBox: true, x, y: y + 1.0, w, h: 0.8, fontSize: 14, color: HEX.muted, margin: 0, valign: "top", objectName: name + " label" });
 }
-function circleStep(slide, x, y, n, label, color, name) {
-  slide.addShape(pres.shapes.OVAL, { x, y, w: 0.7, h: 0.7, fill: { color: color }, line: { color: color }, objectName: name + " circle" });
-  slide.addText(String(n), { isTextBox: true, x, y, w: 0.7, h: 0.7, fontSize: 20, bold: true, color: HEX.white, align: "center", valign: "middle", margin: 0, objectName: name + " number" });
-  slide.addText(label, { isTextBox: true, x: x - 0.55, y: y + 0.8, w: 1.8, h: 1.1, fontSize: 13, color: HEX.ink, align: "center", valign: "top", margin: 0, objectName: name + " label" });
+function circleStep(slide, x, y, n, label, color, name) {   // big serif numeral + label, left-aligned
+  slide.addText("0" + n, { isTextBox: true, x: x - 0.5, y: y - 0.1, w: 1.2, h: 0.75, fontSize: 34, color: HEX.blue, fontFace: "Century Schoolbook", margin: 0, objectName: name + " number" });
+  slide.addText(label, { isTextBox: true, x: x - 0.5, y: y + 0.7, w: 2.15, h: 1.3, fontSize: 13, color: HEX.ink, align: "left", valign: "top", margin: 0, objectName: name + " label" });
 }
 const chartBase = { catAxisLabelColor: HEX.muted, valAxisLabelColor: HEX.muted, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
   dataLabelFontFace: "+mn-lt", titleFontFace: "+mn-lt", legendFontFace: "+mn-lt", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" },
@@ -86,7 +90,7 @@ s.addNotes("SCOOBY has two agents: one keeps a mixed GPU cluster busy (goodput),
 
 // ---------------------------------------------------------------- 2 problem
 pres.addSection({ title: "Problem and Objectives" });
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Problem and Objectives" });
+s = contentSlide("Problem and Objectives");
 s.addText("Problem: GPU time is wasted in two ways", { placeholder: "title" });
 card(s, 0.6, 1.5, 5.9, 2.6, "1. Machines stop or slow down (goodput)", "Every synchronous step waits for the slowest machine; a crash freezes the all-reduce. Meta saw 419 interruptions in 54 days training Llama 3. Detectors assume identical machines.", HEX.blue, "goodput");
 card(s, 6.8, 1.5, 5.9, 2.6, "2. Each GPU computes slowly (MFU)", "Most operations are memory-bound and PyTorch reads and writes the whole tensor per operation. Fused kernels fix this, but writing them needs rare expertise; small LLMs mostly fail.", HEX.orange, "mfu");
@@ -95,7 +99,7 @@ stat(s, 4.75, 4.5, 3.8, "1 / 25", "fused KernelBench L2 problems our 1.7B model 
 stat(s, 8.9, 4.5, 3.8, "3%", "of L1 problems where it beat torch.compile at first", HEX.orange, "l1 start");
 s.addNotes("Two kinds of waste. Goodput: machines crash or slow down. MFU: even healthy GPUs waste time on memory traffic. Our starting kernel model solved 1 of 25 fused problems and beat torch.compile on 3% of single-op problems.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Problem and Objectives" });
+s = contentSlide("Problem and Objectives");
 s.addText("Objectives and status", { placeholder: "title" });
 const objs = [
   ["Self-healing cluster agent for a small mixed cluster", "Done: RL beats best rule by 3-12 points under heavy faults (simulation)"],
@@ -106,8 +110,7 @@ const objs = [
 ];
 objs.forEach((o, i) => {
   const y = 1.45 + i * 1.08;
-  s.addShape(pres.shapes.OVAL, { x: 0.6, y: y + 0.08, w: 0.6, h: 0.6, fill: { color: HEX.blue }, line: { color: HEX.blue }, objectName: "objective " + (i + 1) + " circle" });
-  s.addText(String(i + 1), { isTextBox: true, x: 0.6, y: y + 0.08, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: HEX.white, align: "center", valign: "middle", margin: 0, objectName: "objective " + (i + 1) + " number" });
+  s.addText("0" + (i + 1), { isTextBox: true, x: 0.6, y: y, w: 0.8, h: 0.75, fontSize: 26, color: HEX.blue, fontFace: "Century Schoolbook", valign: "middle", margin: 0, objectName: "objective " + (i + 1) + " number" });
   s.addText(o[0], { isTextBox: true, x: 1.45, y: y, w: 6.2, h: 0.75, fontSize: 17, bold: true, color: HEX.ink, valign: "middle", margin: 0, objectName: "objective " + (i + 1) + " text" });
   s.addText(o[1], { isTextBox: true, x: 7.8, y: y, w: 4.9, h: 0.75, fontSize: 15, color: HEX.muted, valign: "middle", margin: 0, objectName: "objective " + (i + 1) + " status" });
 });
@@ -115,7 +118,7 @@ s.addNotes("Five objectives. The first four are done with official or confidence
 
 // ---------------------------------------------------------------- literature
 pres.addSection({ title: "Literature Review" });
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Literature Review" });
+s = contentSlide("Literature Review");
 s.addText("Literature review", { placeholder: "title" });
 const lit = [
   ["Work", "What it does", "Gap for us"],
@@ -127,13 +130,13 @@ const lit = [
   ["LoRA, WiSE-FT, TIES, LoRAMoE / MixLoRA", "Low-rank updates, weight interpolation, trimming, routed experts", "Forgetting controls; not tested for kernels"],
   ["ActAdd, RepE, ITI, ReFT, LoFiT, BiPO; SAE code-correctness (2025)", "Steer or edit hidden states", "Detection of bad code works; steering fixes 4%, breaks 14.7%"],
 ];
-s.addTable(lit.map((r, i) => r.map(c => ({ text: c, options: { bold: i === 0, color: i === 0 ? HEX.white : HEX.ink, fill: { color: i === 0 ? HEX.ink : (i % 2 ? HEX.light : HEX.white) } } }))),
-  { x: 0.6, y: 1.4, w: 12.1, colW: [3.9, 4.4, 3.8], fontSize: 12, fontFace: "Calibri", border: { type: "none" }, valign: "middle", rowH: 0.62, objectName: "literature table" });
+s.addTable(lit.map((r, i) => r.map(c => ({ text: c, options: { bold: i === 0, color: i === 0 ? HEX.blue : HEX.ink, border: [{ type: "none" }, { type: "none" }, { pt: 0.5, color: "D6D6D2" }, { type: "none" }] } }))),
+  { x: 0.6, y: 1.55, w: 12.1, colW: [3.9, 4.4, 3.8], fontSize: 12, fontFace: "Arial", valign: "middle", rowH: 0.6, objectName: "literature table" });
 s.addNotes("Two literatures meet here: fault-tolerant training, and LLM-written kernels with self-improvement and representation methods. The last row matters: a 2025 paper found sparse-autoencoder steering of code fixes 4% of bugs and breaks 14.7%, consistent with our steering result.");
 
 // ---------------------------------------------------------------- gaps
 pres.addSection({ title: "Research Gaps" });
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Research Gaps" });
+s = contentSlide("Research Gaps");
 s.addText("Research gaps", { placeholder: "title" });
 const gaps = [
   ["Mixed hardware", "Detectors compare machines; no wait-vs-act decision for small mixed clusters", HEX.blue],
@@ -148,20 +151,20 @@ s.addNotes("Six gaps. The kernel side is the focus of the second half: small mod
 
 // ---------------------------------------------------------------- methodology
 pres.addSection({ title: "Methodology" });
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Methodology" });
+s = contentSlide("Methodology");
 s.addText("SCOOBY: one system, two agents", { placeholder: "title" });
 card(s, 0.6, 1.5, 5.9, 4.7, "Goodput mode: cluster agent", "Every training step: per-machine speed vs its own normal, heartbeat age, batch share, network speed (33 inputs).\n\nMaskable-PPO chooses 1 of 11 actions: wait, rebalance, compensate, evict or readmit a machine. 0.17 ms per decision.\n\nWork split by speed; gradients weighted by share, so the result equals one big machine.", HEX.blue, "cluster agent");
 card(s, 6.8, 1.5, 5.9, 4.7, "MFU mode: kernel agent", "A 1.7B model (Qwen3-1.7B, further trained by us) writes Triton GPU kernels.\n\nA strict checker verifies every kernel; the fastest correct one is kept.\n\nThe model tries to improve itself from its own verified kernels (RSI).\n\nVerified kernels are meant to replace the simulator's assumed 1.25x 'compensate' speed-up.", HEX.orange, "kernel agent");
 s.addNotes("The cluster agent was the mid-semester work. The kernel agent is the main work since then; the two connect through the compensate action.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Methodology" });
+s = contentSlide("Methodology");
 s.addText("Kernel agent: write, verify, speed up", { placeholder: "title" });
 const steps = ["Write: 1 greedy + 2 sampled kernels", "Verify: strict checker", "Feedback: speed vs compile + % of 3.35 TB/s", "Make it faster: 2 tries", "Keep fastest correct; official eval"];
 steps.forEach((t, i) => circleStep(s, 1.1 + i * 2.45, 1.6, i + 1, t, i === 1 ? HEX.orange : HEX.blue, "step " + (i + 1)));
 card(s, 0.6, 4.0, 12.1, 2.6, "Checker: why our numbers can be trusted", "Separate process · hidden inputs scaled x1, x3, x0.01 and negative · two input shapes · training and evaluation mode · counts Triton launches · flags 'lazy' kernels that leave work to PyTorch · scans for banned code · interleaved timing under a GPU lock. Catches 9/9 planted cheats; a standard one-shape check would have accepted 2.7% fake kernels.", HEX.orange, "checker");
 s.addNotes("The harness is simple and established: sample, verify, feed back measured speed and bandwidth, try to make it faster. The checker is what makes the numbers trustworthy.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Methodology" });
+s = contentSlide("Methodology");
 s.addText("Teach the strategy by example (compiler idea)", { placeholder: "title" });
 const tsteps = ["Read torch.compile: keeps conv on cuDNN, fuses the rest", "Generate 240 new L2-style problems (no KernelBench overlap)", "Write clean fused solutions automatically", "Keep only checker-verified (234 + 173)", "Train in the model's own reply format"];
 tsteps.forEach((t, i) => circleStep(s, 1.1 + i * 2.45, 1.6, i + 1, t, HEX.orange, "teach step " + (i + 1)));
@@ -172,18 +175,18 @@ bullets(s, [
 ], { x: 0.6, y: 4.2, w: 12.1, h: 2.4 });
 s.addNotes("This came from the team's idea to learn from optimised compiler code. Its raw output is unusable as training data, so we copied the strategy into clean, verified examples.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Methodology" });
+s = contentSlide("Methodology");
 s.addText("Self-improvement (RSI) loop with a trustworthy gate", { placeholder: "title" });
 const rsteps = ["Search training tasks (own kernels)", "Learn from fastest correct (LoRA)", "Build candidates", "Gate: 320 kernels, task-by-task test", "Accept or roll back; official L1"];
 rsteps.forEach((t, i) => circleStep(s, 1.1 + i * 2.45, 1.6, i + 1, t, HEX.green, "rsi step " + (i + 1)));
 card(s, 0.6, 3.95, 3.9, 2.7, "Prune and grow (idea 16)", "Remove each of 56 update parts alone; keep only parts whose removal measurably hurts; give more LoRA rank where the update helps.", HEX.green, "prune");
 card(s, 4.7, 3.95, 3.9, 2.7, "Layers via vector space (6)", "A probe finds the layers whose hidden states best separate correct from failed kernels; update only those blocks.", HEX.green, "layers");
-card(s, 8.8, 3.95, 3.9, 2.7, "Steering and experts", "Diagnose, then push crash->correct, wrong->correct, slow->fast. Mixture of LoRA experts with a router that reads the model's state.", HEX.green, "steering");
+card(s, 8.8, 3.95, 3.9, 2.7, "Steering and experts", "Diagnose, then push crash→correct, wrong→correct, slow→fast. Mixture of LoRA experts with a router that reads the model's state.", HEX.green, "steering");
 s.addNotes("AlphaZero-style loop. The gate accepts a candidate only if its score does not drop and more tasks improve than worsen, on 320 kernels. Each team idea is a candidate or an arm, judged by the same rules.");
 
 // ---------------------------------------------------------------- results
 pres.addSection({ title: "Implementation and Results" });
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation and Results" });
+s = contentSlide("Implementation and Results");
 s.addText("Setup: official rules, dedicated GPU for speed", { placeholder: "title" });
 bullets(s, [
   "Benchmark: official KernelBench (commit 423217d), its own prompt, extraction and eval_from_generations",
@@ -195,23 +198,23 @@ bullets(s, [
 ], { x: 0.6, y: 1.5, w: 12.1, h: 5.2, fontSize: 18 });
 s.addNotes("The rules are fixed and external. Speed is only reported from a dedicated GPU, because the department GPU is shared.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation and Results" });
+s = contentSlide("Implementation and Results");
 s.addText("Cluster agent: better under heavy faults", { placeholder: "title" });
 s.addChart(pres.charts.BAR, [
   { name: "Best simple rule", labels: ["easy", "realistic", "hard", "chaos"], values: [97.9, 95.3, 92.9, 83.3] },
   { name: "RL agent", labels: ["easy", "realistic", "hard", "chaos"], values: [97.1, 94.7, 96.1, 95.5] },
-], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 7.6, h: 5.2, barDir: "col", barGapWidthPct: 60, chartColors: [HEX.muted, HEX.blue],
+], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 7.6, h: 5.2, barDir: "col", barGapWidthPct: 60, chartColors: [HEX.grey, HEX.blue],
   showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 110, showLegend: true, legendPos: "b",
   showTitle: true, title: "Goodput, % of Oracle (30 unseen scenarios per level, 3 seeds)", objectName: "cluster chart" }));
 card(s, 8.6, 1.5, 4.1, 5.0, "What it shows", "Ties the best rule under mild faults; +3.3 (hard) and +12.2 (chaos) points, 95% CIs above zero. 0.17 ms per decision.\n\nHonest limits: on calibrated Mac numbers it failed the easy level (53.7%); a 5-minute live demo on one Mac favoured the simple rule (326 vs 296 steps, older policy).", HEX.blue, "cluster notes");
 s.addNotes("Mid-semester result with three seeds and confidence intervals, plus the honest limits found afterwards.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation and Results" });
+s = contentSlide("Implementation and Results");
 s.addText("Official KernelBench Level 1", { placeholder: "title" });
 s.addChart(pres.charts.BAR, [
   { name: "Correct", labels: ["Base model (1 try)", "After GRPO (1 try)", "v3b (1 try)", "Agent (5 tries)"], values: [38, 42, 41, 49] },
   { name: "Faster than torch.compile", labels: ["Base model (1 try)", "After GRPO (1 try)", "v3b (1 try)", "Agent (5 tries)"], values: [3, 3, 6, 9] },
-], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 8.0, h: 5.3, barDir: "col", barGapWidthPct: 50, chartColors: [HEX.blue, HEX.orange],
+], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 8.0, h: 5.3, barDir: "col", barGapWidthPct: 50, chartColors: [HEX.grey, HEX.blue],
   showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0\"%\"", valAxisMinVal: 0, valAxisMaxVal: 60, showLegend: true, legendPos: "b",
   showTitle: true, title: "% of 100 problems (H100 SXM, fp32, tolerance 1e-4)", objectName: "l1 chart" }));
 stat(s, 9.0, 1.6, 3.7, "49%", "correct kernels with the agent (model alone: 42%)", HEX.blue, "l1 correct");
@@ -219,18 +222,18 @@ stat(s, 9.0, 3.6, 3.7, "9%", "faster than torch.compile (model alone: 3%)", HEX.
 s.addText("Fastest kernels read by hand and genuine: depthwise conv 1.74x compile, fused GELU 9.0x eager", { isTextBox: true, x: 9.0, y: 5.6, w: 3.7, h: 1.0, fontSize: 13, color: HEX.muted, margin: 0, objectName: "l1 note" });
 s.addNotes("Official numbers. Most of the gain comes from sampling and verifying several kernels. The two fastest kernels were checked by hand for tricks.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation and Results" });
+s = contentSlide("Implementation and Results");
 s.addText("Level 2: teaching by example works, then forgets", { placeholder: "title" });
 s.addChart(pres.charts.BAR, [
   { name: "Correct of 25", labels: ["Round 2", "+ prompt rule", "v1 full fine-tune", "v2 LoRA + replay", "v3a", "v3b", "v3b + GRPO"], values: [1, 1, 16, 6, 6, 7, 7] },
 ], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 8.0, h: 5.3, barDir: "col", barGapWidthPct: 50, chartColors: [HEX.blue],
   showValue: true, dataLabelPosition: "outEnd", valAxisMinVal: 0, valAxisMaxVal: 20, showLegend: false,
   showTitle: true, title: "Official KernelBench L2, problems 1-25, correct kernels", objectName: "l2 chart" }));
-stat(s, 9.0, 1.6, 3.7, "1 -> 16", "of 25 correct after 117 verified examples; 11/25 faster than eager", HEX.orange, "l2 gain");
+stat(s, 9.0, 1.6, 3.7, "1 → 16", "of 25 correct after 117 verified examples; 11/25 faster than eager", HEX.orange, "l2 gain");
 card(s, 9.0, 3.65, 3.7, 3.0, "Catastrophic forgetting", "v1 fell to 8% on L1 (it ran operations twice). LoRA + replay kept L1 at 40-41% but kept only 6-7/25 on L2.", HEX.orange, "forgetting");
 s.addNotes("The biggest single gain in the project. 11 of the 18 problems never seen in training are correct. The trade-off with Level 1 is the open problem the MoE experiment addresses.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation and Results" });
+s = contentSlide("Implementation and Results");
 s.addText("Self-improvement round 1: the gate works", { placeholder: "title" });
 s.addChart(pres.charts.BAR, [
   { name: "Correct, decision test", labels: ["Current", "Full", "Pruned", "Grown", "Layers", "Teacher"], values: [42.8, 42.2, 40.9, 40.6, 44.4, 33.1] },
@@ -240,21 +243,21 @@ s.addChart(pres.charts.BAR, [
 card(s, 8.6, 1.5, 4.1, 5.1, "What we learned", "No candidate significantly better (p 0.34-1.0); GLM teacher significantly worse (p = 0.0045). The gate rejected all and rolled back.\n\nAn earlier 80-kernel gate accepted a model that scored 31% vs 42% officially: why the gate is now 4x larger and task-by-task.\n\nDiagnosis: about 20 training kernels per round, too little signal. A 3x larger round is running.", HEX.green, "rsi notes");
 s.addNotes("Honest result: one round of self-improvement did not help at this scale, but the safety mechanism works and the diagnosis is clear.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation and Results" });
+s = contentSlide("Implementation and Results");
 s.addText("Layers 6-11 know a kernel will be correct", { placeholder: "title" });
 const acc = [57.3, 56.7, 59.2, 58.0, 57.3, 65.0, 65.6, 65.0, 65.6, 61.8, 64.3, 53.5, 55.4, 57.3, 61.1, 63.7, 60.5, 60.5, 58.6, 57.3, 57.3, 57.3, 56.1, 56.7, 59.9, 60.5, 58.0, 61.8];
 const layers = acc.map((_, i) => String(i + 1));
 s.addChart(pres.charts.LINE, [
   { name: "Probe accuracy", labels: layers, values: acc },
   { name: "Majority baseline", labels: layers, values: acc.map(() => 43.3) },
-], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 7.6, h: 5.3, chartColors: [HEX.blue, HEX.muted], lineSize: 2, lineDataSymbol: "circle", lineDataSymbolSize: 6,
+], Object.assign({}, chartBase, { x: 0.6, y: 1.4, w: 7.6, h: 5.3, chartColors: [HEX.blue, HEX.grey], lineSize: 2, lineDataSymbol: "circle", lineDataSymbolSize: 6,
   valAxisMinVal: 35, valAxisMaxVal: 70, showLegend: true, legendPos: "b", showTitle: true, title: "Correct vs crash vs wrong, per layer (157 held-out kernels)", objectName: "layer chart" }));
 card(s, 8.6, 1.5, 4.1, 5.1, "Steering (team idea)", "Same-task directions, diagnose first, layer 8, 320 kernels per arm:\n\nnone 29.7% · plain 29.4% (p = 1.0) · conditional 28.8% (p = 1.0)\n\nNo effect on correctness. Correct kernels ran faster with steering (0.31-0.33x vs 0.24x compile); a paired speed test is running.", HEX.blue, "steering notes");
 s.addNotes("The model does carry a modest internal signal about correctness, strongest at layers 6-11. Nudging along it does not fix bugs, which matches the 2025 SAE literature; the speed hint is being tested properly.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Implementation and Results" });
+s = contentSlide("Implementation and Results");
 s.addText("What worked, what did not", { placeholder: "title" });
-card(s, 0.6, 1.5, 5.9, 5.1, "Worked (official)", "• Agent with search + verification: L1 49% / 9% faster than compile\n• Teaching the strategy by example: L2 1 -> 16/25\n• LoRA + replay prevents forgetting (L1 40-41%)\n• Strict checker: 9/9 cheats; 2.7% fakes caught\n• Cluster agent: +3.3 / +12.2 points under heavy faults", HEX.green, "worked");
+card(s, 0.6, 1.5, 5.9, 5.1, "Worked (official)", "• Agent with search + verification: L1 49% / 9% faster than compile\n• Teaching the strategy by example: L2 1 → 16/25\n• LoRA + replay prevents forgetting (L1 40-41%)\n• Strict checker: 9/9 cheats; 2.7% fakes caught\n• Cluster agent: +3.3 / +12.2 points under heavy faults", HEX.green, "worked");
 card(s, 6.8, 1.5, 5.9, 5.1, "No significant gain (measured)", "• Prompt rules (TF32, fusion): ignored\n• Speed-DPO: 1.07x, p = 0.39\n• GRPO after SFT: 7/25, same as before\n• RSI round 1 incl. prune-and-grow and layer selection: p >= 0.34\n• Computed steering: no correctness effect\n• Weight interpolation: smooth trade-off, no free point", HEX.orange, "not worked");
 s.addNotes("Both columns are results. The left is what to use; the right tells us where the limits of a 1.7B model and our compute are.");
 
@@ -265,9 +268,9 @@ s.addText("Conclusion", { placeholder: "title" });
 s.addText("A 1.7B model with verification writes correct kernels for 49% of KernelBench L1 and beats torch.compile on 9%. Teaching strategy by verified examples took L2 from 1/25 to 16/25. Examples change a small model's behaviour; instructions do not. Self-improvement and representation ideas were tested faithfully and did not yet help at this scale.", { placeholder: "body" });
 s.addNotes("Main message in one paragraph.");
 
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Conclusion and Future Work" });
+s = contentSlide("Conclusion and Future Work");
 s.addText("Future work", { placeholder: "title" });
-card(s, 0.6, 1.5, 3.9, 2.4, "Running now", "3x larger RSI round · paired speed test of steering · learned bad->correct (LoRA vs BiPO) · mixture of LoRA experts", HEX.blue, "running");
+card(s, 0.6, 1.5, 3.9, 2.4, "Running now", "3x larger RSI round · paired speed test of steering · learned bad→correct (LoRA vs BiPO) · mixture of LoRA experts", HEX.blue, "running");
 card(s, 4.7, 1.5, 3.9, 2.4, "One model, both skills", "Expert mixture with a learned router, or data that teaches when to use each strategy", HEX.blue, "both skills");
 card(s, 8.8, 1.5, 3.9, 2.4, "Beat torch.compile", "Train on 173 full-fusion solutions (0.98x compile), tile-size tuning, official speed", HEX.orange, "beat compile");
 card(s, 0.6, 4.2, 6.0, 2.4, "Live SCOOBY demo", "Profile a training run, find the slow operation, write and verify a kernel, swap it in and show the step time drop; replace the simulator's assumed 1.25x", HEX.green, "demo");
