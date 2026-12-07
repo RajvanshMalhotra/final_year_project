@@ -193,9 +193,61 @@ def gate2(model_dir, layer, alphas, k, direction, n_tasks=0, tag=""):
     return res
 
 
+def layerscan(model_dir):
+    """User's idea (7 Dec): find WHERE in depth the model encodes "this kernel will be correct (and fast)". For every
+    layer: hidden states (mean over the kernel tokens, teacher-forced) of the labelled kernels; a probe trained on the
+    search tasks is scored on the held-out tasks (crash / wrong / correct), plus fast-vs-slow among correct kernels and
+    a class-separation ratio (between-class over within-class spread). Output: one row per layer, runs/steer/layerscan.json."""
+    model, tok = _load(model_dir)
+    n_layers = model.config.num_hidden_layers
+    data = {}
+    for name, path in SETS.items():
+        rows, feats = [], [[] for _ in range(n_layers + 1)]
+        for l in path.read_text().splitlines():
+            r = json.loads(l)
+            lab = label(r)
+            if lab is None or not r.get("code_file") or not (ROOT / r["code_file"]).exists():
+                continue
+            enc = distill._encode(tok, r["task"], (ROOT / r["code_file"]).read_text())
+            if enc is None:
+                continue
+            ids, labels = enc
+            n_prompt = int((labels == -100).sum())
+            with torch.no_grad():
+                hs = model(input_ids=ids[None].cuda(), output_hidden_states=True).hidden_states
+            for L in range(n_layers + 1):
+                feats[L].append(hs[L][0, n_prompt:].float().mean(0).cpu())
+            rows.append({"task": r["task"], "label": lab, "speedup": r.get("speedup_compile")})
+        data[name] = (rows, [torch.stack(f) for f in feats])
+    classes = ["crash", "wrong", "correct"]
+    (rs, Fs), (rh, Fh) = data["search"], data["held"]
+    ys = torch.tensor([classes.index(x["label"]) for x in rs]); yh = torch.tensor([classes.index(x["label"]) for x in rh])
+    majority = float((yh == torch.bincount(ys).argmax()).float().mean())
+    def fast_split(rows):
+        idx = [i for i, x in enumerate(rows) if x["label"] == "correct" and x["speedup"]]
+        med = sorted(rows[i]["speedup"] for i in idx)[len(idx) // 2]
+        return idx, torch.tensor([int(rows[i]["speedup"] >= med) for i in idx])
+    is_, ys_f = fast_split(rs); ih_, yh_f = fast_split(rh)
+    out = []
+    for L in range(1, n_layers + 1):
+        acc = _probe(Fs[L], ys, Fh[L], yh, classes)
+        accf = _probe(Fs[L][is_], ys_f, Fh[L][ih_], yh_f, [0, 1])
+        X = Fs[L]; mu = X.mean(0)
+        between = sum(float(((X[ys == c].mean(0) - mu) ** 2).sum()) * int((ys == c).sum()) for c in range(3)) / len(ys)
+        within = sum(float(((X[ys == c] - X[ys == c].mean(0)) ** 2).sum()) for c in range(3)) / len(ys)
+        out.append({"layer": L, "block_of_7": (L - 1) // 7, "probe_correctness": round(acc, 3),
+                    "probe_fast_vs_slow": round(accf, 3), "separation": round(between / within, 4)})
+        print("LAYER", json.dumps(out[-1]), flush=True)
+    res = {"majority_baseline": round(majority, 3), "fast_slow_baseline": round(float(max(yh_f.float().mean(), 1 - yh_f.float().mean())), 3),
+           "held_kernels": len(yh), "layers": out}
+    (OUT / "layerscan.json").write_text(json.dumps(res, indent=1))
+    best = sorted(out, key=lambda x: -x["probe_correctness"])[:5]
+    print("LAYERSCAN", json.dumps({"baseline": res["majority_baseline"], "best_layers": [(b["layer"], b["probe_correctness"]) for b in best]}), flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["map", "gate1", "gate2"])
+    ap.add_argument("cmd", choices=["map", "gate1", "gate2", "layerscan"])
     ap.add_argument("--model")
     ap.add_argument("--layer", type=int, default=14)
     ap.add_argument("--alphas", default="0,0.5,1,2")
@@ -208,5 +260,7 @@ if __name__ == "__main__":
         map_states(a.model)
     elif a.cmd == "gate1":
         gate1()
+    elif a.cmd == "layerscan":
+        layerscan(a.model)
     else:
         gate2(a.model, a.layer, [float(x) for x in a.alphas.split(",")], a.k, a.direction, a.tasks, a.tag)
