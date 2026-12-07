@@ -169,7 +169,7 @@ s.addNotes("Six gaps. The kernel side is the focus of the second half: small mod
 pres.addSection({ title: "Methodology / Proposed Approach" });
 s = contentSlide("Methodology / Proposed Approach");
 s.addText("System architecture", { placeholder: "title" });
-s.addImage({ path: path.join(__dirname, "deck_charts", "architecture.png"), x: 0.6, y: 1.4, w: 12.1, h: 5.45, objectName: "architecture" });
+s.addImage({ path: path.join(__dirname, "deck_charts", "architecture.png"), x: 0.85, y: 1.38, w: 11.6, h: 5.57, objectName: "architecture" });
 s.addNotes("Three parts. Goodput mode runs every training step: a detector compares each node with its own normal and the RL agent picks an action. When it chooses compensate, MFU mode profiles the job, turns the slow operation into a task, the kernel model writes candidates, the strict checker and benchmark keep the fastest correct one, and it is hot-swapped into training; the measured speed-up goes back to the cluster agent. Between rounds, verified kernels train the generator, and a 320-kernel gate keeps only real gains.");
 
 s = contentSlide("Methodology / Proposed Approach");

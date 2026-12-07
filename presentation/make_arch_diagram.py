@@ -1,104 +1,191 @@
-"""System architecture figure (systems-paper style): SVG drawn here, rendered to a 2x PNG with headless Chrome.
-Three regions: goodput mode (cluster agent, every step), MFU mode (kernel agent, on demand), self-improvement (offline).
+"""System architecture figure, research-poster style (panels A-D, tinted, with small glyph plots inside the boxes).
+Glyph plots in A-C are schematic (no axis numbers); panel D and the layer-probe curve use our measured numbers.
 Everything drawn exists in the code: demo/ (cluster agent), kernel_agent/ (generator, checker, mfu_demo, expit gate)."""
-import html
 import os
-import subprocess
-import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "deck_charts", "architecture.png")
-W, H = 1600, 720
-INK, MUTED, LINE, FILL, GREEN, GREENF = "#141414", "#5E5E5A", "#8A8A86", "#F4F4F2", "#0B6E4F", "#E8F1EE"
-svg = []
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
 
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck_charts", "architecture.png")
+INK, MUTED = "#1B1B1B", "#55554F"
+PAN = {"A": ("#EAF1FA", "#2F5D8C"), "B": ("#E8F3EE", "#0B6E4F"), "C": ("#F6EFE3", "#9A6A1E"), "D": ("#F1EEF6", "#5B4A8A")}
+plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans"], "font.size": 9})
 
-def box(x, y, w, h, title, lines=(), accent=False, fill=None):
-    svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{fill or (GREENF if accent else "#FFFFFF")}" '
-               f'stroke="{GREEN if accent else LINE}" stroke-width="{1.6 if accent else 1.2}"/>')
-    ty = y + 24
-    svg.append(f'<text x="{x + 12}" y="{ty}" font-size="15.5" font-weight="700" fill="{GREEN if accent else INK}">{html.escape(title)}</text>')
-    for i, l in enumerate(lines):
-        svg.append(f'<text x="{x + 12}" y="{ty + 21 + i * 18}" font-size="13" fill="{MUTED}">{html.escape(l)}</text>')
+fig = plt.figure(figsize=(12.5, 6.0), dpi=220)
+ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+AR = 12.5 / 6.0
 
 
-def region(x, y, w, h, label, sub):
-    svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="none" stroke="{LINE}" stroke-dasharray="6 5" stroke-width="1.2"/>')
-    svg.append(f'<text x="{x + 16}" y="{y + 26}" font-size="17" font-weight="700" fill="{INK}" font-family="Georgia, serif">{html.escape(label)}'
-               f'<tspan font-size="13" font-weight="400" fill="{MUTED}" font-family="Arial">   {html.escape(sub)}</tspan></text>')
+def panel(x, y, w, h, key, title, tx=0.008):
+    fill, edge = PAN[key]
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.012", fc=fill, ec=edge, lw=1.3))
+    ax.text(x + tx, y + h - 0.012, f"{key}.  {title}", ha="left", va="top", fontsize=11, fontweight="bold", color=edge)
 
 
-def arrow(pts, label=None, lx=None, ly=None, color=LINE, dashed=False, anchor="middle"):
-    d = "M " + " L ".join(f"{x} {y}" for x, y in pts)
-    mk = "ag" if color == GREEN else "a"
-    svg.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="1.6" {"stroke-dasharray=\"5 4\"" if dashed else ""} marker-end="url(#{mk})"/>')
+def box(x, y, w, h, title, sub=None, key="A", hi=False):
+    edge = PAN[key][1]
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.008",
+                                fc="#FFFFFF" if not hi else "#FFFDF3", ec=edge, lw=1.6 if hi else 1.0))
+    ax.text(x + w / 2, y + h - 0.012, title, ha="center", va="top", fontsize=9.5, fontweight="bold", color=INK)
+    if sub:
+        ax.text(x + w / 2, y + 0.008, sub, ha="center", va="bottom", fontsize=7.8, color=MUTED, linespacing=1.15)
+
+
+def arrow(p, q, color="#4A4A46", label=None, lpos=None, ls="-", rad=0.0, lw=1.6, fs=7.8, ha="center"):
+    ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=13, color=color, lw=lw, linestyle=ls,
+                                 connectionstyle=f"arc3,rad={rad}", shrinkA=2, shrinkB=2))
     if label:
-        for i, l in enumerate(label.split("\n")):
-            svg.append(f'<text x="{lx}" y="{ly + i * 15}" font-size="12" fill="{GREEN if color == GREEN else MUTED}" text-anchor="{anchor}" '
-                       f'font-style="italic">{html.escape(l)}</text>')
+        ax.text(*(lpos or ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 0.015)), label, ha=ha, va="center", fontsize=fs,
+                color=color, style="italic", linespacing=1.1)
 
 
-# ---------------- goodput mode
-region(20, 20, 760, 400, "Goodput mode", "cluster agent, every training step")
-svg.append(f'<rect x="40" y="62" width="230" height="330" rx="6" fill="{FILL}" stroke="{LINE}" stroke-width="1.2"/>')
-svg.append(f'<text x="52" y="86" font-size="15.5" font-weight="700" fill="{INK}">Heterogeneous cluster</text>')
-svg.append(f'<text x="52" y="106" font-size="13" fill="{MUTED}">data parallel, all-reduce (gloo/NCCL)</text>')
-for i, (n, g) in enumerate([("Node 1", "GPU type A"), ("Node 2", "GPU type B"), ("Node 3", "GPU type C")]):
-    y = 122 + i * 86
-    box(58, y, 194, 70, n, [g + " · share of batch"], fill="#FFFFFF")
-box(310, 75, 190, 125, "Detector", ["per node, against its", "own normal: step time,", "heartbeat age, network"])
-box(540, 75, 220, 125, "Cluster agent (RL)", ["Maskable-PPO, 33 inputs", "MPC fallback", "0.17 ms per decision"], accent=True)
-box(540, 245, 220, 150, "Actions", ["wait (fail-slow may pass)", "rebalance batch shares", "compensate (faster kernel)", "evict / readmit a node"])
-arrow([(270, 137), (308, 137)])
-arrow([(500, 137), (538, 137)], "state", 519, 128)
-arrow([(650, 200), (650, 243)])
-arrow([(540, 320), (272, 320)], "applied; training continues", 405, 312)
+def inset(x, y, w, h):
+    a = fig.add_axes([x, y, w, h]); a.set_xticks([]); a.set_yticks([])
+    for s in a.spines.values():
+        s.set_color("#B9B9B3"); s.set_linewidth(0.6)
+    return a
 
-# ---------------- MFU mode
-region(800, 20, 780, 400, "MFU mode", "kernel agent, on demand")
-box(830, 75, 205, 125, "Profiler", ["torch.profiler on the", "running training job:", "slowest operation"])
-box(1070, 75, 205, 125, "Task builder", ["slow op -> PyTorch", "reference + input", "shapes (spec)"])
-box(1310, 75, 245, 125, "Kernel generator", ["Qwen3-1.7B + LoRA", "writes Triton kernels:", "1 greedy + 2 sampled"], accent=True)
-box(1310, 245, 245, 150, "Strict checker", ["hidden inputs x1, x3, x0.01, -x", "two shapes, train + eval", "launch count, banned code", "9/9 planted cheats caught"])
-box(1070, 245, 205, 150, "Benchmark", ["speed vs torch.compile", "% of HBM bandwidth", "interleaved timing"])
-box(830, 245, 205, 150, "Hot-swap", ["fastest verified kernel", "replaces the op in the", "running training", "(autograd.Function)"], accent=True)
-arrow([(1035, 137), (1068, 137)])
-arrow([(1275, 137), (1308, 137)])
-arrow([(1432, 200), (1432, 243)], "k candidates", 1440, 226, anchor="start")
-arrow([(1310, 320), (1277, 320)])
-arrow([(1070, 320), (1037, 320)])
-arrow([(1172, 245), (1172, 222), (1340, 222), (1340, 202)], "refine: measured speed\nfed back, 2 more tries", 1163, 216, dashed=True, anchor="end")
 
-# ---------------- the two agents meet
-arrow([(760, 110), (828, 110)], "trigger", 794, 102, color=GREEN)
-arrow([(830, 360), (762, 360)], "measured\nspeed-up", 796, 338, color=GREEN)
+# ======================= A. goodput mode
+panel(0.008, 0.49, 0.488, 0.495, "A", "GOODPUT MODE: cluster agent (every training step)")
+box(0.02, 0.52, 0.13, 0.405, "Mixed-GPU cluster", "data parallel\nall-reduce (gloo / NCCL)", "A")
+for i, (lab, c) in enumerate([("GPU A", "#2F5D8C"), ("GPU B", "#5B8CC0"), ("GPU C", "#C0504D")]):
+    yy = 0.80 - i * 0.085
+    ax.add_patch(FancyBboxPatch((0.035, yy), 0.10, 0.06, boxstyle="round,pad=0,rounding_size=0.006", fc=c, ec="none", alpha=0.9))
+    for k in range(5):
+        ax.add_patch(Rectangle((0.042 + k * 0.019, yy + 0.008), 0.012, 0.012, fc="white", alpha=0.6, ec="none"))
+    ax.text(0.085, yy + 0.04, lab + (" (slowing)" if i == 2 else ""), ha="center", va="center", fontsize=7.5, color="white", fontweight="bold")
+box(0.17, 0.70, 0.145, 0.225, "Detector", "each node vs its own normal:\nstep time, heartbeat, network", "A")
+a = inset(0.182, 0.765, 0.121, 0.10)
+import numpy as np
+t = np.linspace(0, 1, 60)
+rng = np.random.default_rng(1)
+for c, drift in [("#2F5D8C", 0), ("#5B8CC0", 0), ("#C0504D", 1)]:
+    a.plot(t, 1 + 0.03 * rng.standard_normal(60) + drift * 0.6 * np.clip((t - 0.55) * 3, 0, 1), color=c, lw=1)
+a.axhline(1.12, color="#888", ls="--", lw=0.7); a.set_ylim(0.85, 1.75)
+a.text(0.02, 1.62, "step time", fontsize=6.5, color=MUTED)
+box(0.335, 0.70, 0.15, 0.225, "Cluster agent (RL)", "Maskable-PPO · 33 inputs\nMPC fallback · 0.17 ms", "A", hi=True)
+for li, (xx, n) in enumerate([(0.36, 4), (0.41, 5), (0.46, 3)]):
+    for k in range(n):
+        yy = 0.83 - (n - 1) * 0.014 + k * 0.028
+        if li < 2:
+            nxt = [(0.36, 4), (0.41, 5), (0.46, 3)][li + 1]
+            for m in range(nxt[1]):
+                y2 = 0.83 - (nxt[1] - 1) * 0.014 + m * 0.028
+                ax.plot([xx, nxt[0]], [yy, y2], color="#9DB3CC", lw=0.4, zorder=1)
+        ax.add_patch(Circle((xx, yy), 0.0065, fc=PAN["A"][1] if li != 2 else "#0B6E4F", ec="white", lw=0.5, zorder=2))
+box(0.17, 0.52, 0.315, 0.15, "Actions", None, "A")
+for i, (lab, hi) in enumerate([("wait", 0), ("rebalance", 0), ("compensate", 1), ("evict", 0), ("readmit", 0)]):
+    xx = 0.18 + i * 0.061
+    ax.add_patch(FancyBboxPatch((xx, 0.545), 0.055, 0.05, boxstyle="round,pad=0,rounding_size=0.01",
+                                fc="#0B6E4F" if hi else "#DCE7F3", ec="none"))
+    ax.text(xx + 0.0275, 0.57, lab, ha="center", va="center", fontsize=7.2, color="white" if hi else INK, fontweight="bold" if hi else None)
+arrow((0.15, 0.81), (0.17, 0.81))
+arrow((0.315, 0.81), (0.335, 0.81), label="state", lpos=(0.325, 0.835))
+arrow((0.41, 0.70), (0.41, 0.672))
+arrow((0.17, 0.595), (0.152, 0.595))
 
-# ---------------- self-improvement
-region(20, 450, 1560, 255, "Self-improvement (RSI)", "offline, between rounds")
-box(60, 520, 225, 135, "Verified kernels", ["every run's checked", "kernels and timings"])
-box(330, 520, 240, 135, "Training set", ["fastest correct per task,", "model's own reply format,", "replay of old skills"])
-box(615, 520, 300, 135, "Candidate updates (LoRA)", ["full · pruned by contribution", "grown (more rank where it helps)", "layer-selected (probe: L6-11)", "steering directions"])
-box(960, 520, 265, 135, "Gate", ["320 kernels, paired test", "score must not drop and", "more tasks improve than", "worsen"], accent=True)
-box(1270, 520, 270, 135, "Accept or roll back", ["accepted weights become", "the next generator", "official KernelBench check"])
-for a, b in [(285, 330), (570, 615), (915, 960), (1225, 1270)]:
-    arrow([(a, 587), (b - 2, 587)])
-arrow([(1432, 395), (1432, 435), (172, 435), (172, 518)], "verified kernels from every run", 800, 428, dashed=True)
-arrow([(1540, 587), (1568, 587), (1568, 137), (1557, 137)], None, color=GREEN)
-svg.append(f'<text x="1574" y="360" font-size="12" fill="{GREEN}" font-style="italic" transform="rotate(90 1574 360)" text-anchor="middle">new weights</text>')
+# ======================= B. MFU mode
+panel(0.504, 0.49, 0.488, 0.495, "B", "MFU MODE: kernel agent (on demand)")
+box(0.515, 0.70, 0.145, 0.225, "Profiler", "slowest op in the\nrunning training job", "B")
+a = inset(0.527, 0.765, 0.121, 0.10)
+a.barh(range(4), [0.55, 0.12, 0.2, 0.08], color=["#9BBDB0", "#0B6E4F", "#9BBDB0", "#9BBDB0"], height=0.6)
+for k, (lab, v) in enumerate(zip(["matmul", "bias + GELU", "attention", "norm"], [0.55, 0.12, 0.2, 0.08])):
+    a.text(v + 0.02, k, lab, va="center", fontsize=5.8, color=INK, fontweight="bold" if k == 1 else None)
+a.set_xlim(0, 1)
+a.invert_yaxis()
+box(0.675, 0.70, 0.135, 0.225, "Task builder", "slow op -> PyTorch\nreference + shapes", "B")
+ax.add_patch(Rectangle((0.687, 0.775), 0.111, 0.085, fc="#1E2A26", ec="none"))
+ax.text(0.692, 0.845, "class Model:", fontsize=6.3, color="#9FE0C4", family="monospace", va="top")
+ax.text(0.692, 0.822, "  gelu(x + b)", fontsize=6.3, color="#FFFFFF", family="monospace", va="top")
+ax.text(0.692, 0.799, "  shape [4096, 4096]", fontsize=5.6, color="#B8C7C1", family="monospace", va="top")
+box(0.825, 0.70, 0.155, 0.225, "Kernel generator", "Qwen3-1.7B + LoRA\n1 greedy + 2 sampled", "B", hi=True)
+for k in range(5):
+    ax.add_patch(FancyBboxPatch((0.84 + k * 0.004, 0.775 + k * 0.016), 0.07, 0.012, boxstyle="round,pad=0,rounding_size=0.003",
+                                fc="#0B6E4F", alpha=0.35 + 0.12 * k, ec="none"))
+ax.text(0.955, 0.81, "Triton\nkernels", ha="center", va="center", fontsize=6.8, color=PAN["B"][1], fontweight="bold")
+box(0.825, 0.52, 0.155, 0.15, "Strict checker", None, "B")
+for k, lab in enumerate(["hidden inputs x1, x3, x0.01, -x", "2 shapes · train + eval", "launch count · banned code"]):
+    ax.text(0.833, 0.615 - k * 0.028, "✓ " + lab, fontsize=6.9, color=INK, va="center")
+ax.text(0.9025, 0.53, "9/9 planted cheats caught", ha="center", fontsize=6.9, color=PAN["B"][1], fontweight="bold")
+box(0.675, 0.52, 0.135, 0.15, "Benchmark", None, "B")
+a = inset(0.69, 0.535, 0.105, 0.085)
+a.bar([0, 1, 2], [1.0, 0.7, 0.45], color=["#B9B9B3", "#8FA9A0", "#0B6E4F"], width=0.6)
+for k, lab in enumerate(["eager", "compile", "ours"]):
+    a.text(k, 0.04, lab, ha="center", fontsize=5.6, color="white" if k == 2 else INK, rotation=90, va="bottom")
+a.text(1.0, 1.08, "time", fontsize=5.8, color=MUTED, ha="center"); a.set_ylim(0, 1.25)
+box(0.515, 0.52, 0.145, 0.15, "Hot-swap", None, "B", hi=True)
+a = inset(0.527, 0.535, 0.121, 0.085)
+st = np.r_[np.full(30, 1.0), np.full(30, 0.8)] + 0.02 * rng.standard_normal(60)
+a.plot(st, color="#0B6E4F", lw=1); a.axvline(30, color="#C0504D", ls="--", lw=0.8)
+a.text(31, 1.07, "swap", fontsize=5.8, color="#C0504D"); a.text(1, 0.72, "step time", fontsize=5.8, color=MUTED); a.set_ylim(0.68, 1.15)
+arrow((0.66, 0.81), (0.675, 0.81)); arrow((0.81, 0.81), (0.825, 0.81))
+arrow((0.9025, 0.70), (0.9025, 0.672), label="k candidates", lpos=(0.935, 0.686), fs=7)
+arrow((0.825, 0.595), (0.81, 0.595)); arrow((0.675, 0.595), (0.66, 0.595))
+arrow((0.79, 0.67), (0.835, 0.70), color=PAN["B"][1], ls="--", rad=-0.3, label="refine x2", lpos=(0.762, 0.685), fs=6.8)
 
-doc = f'''<!doctype html><html><head><meta charset="utf-8"><style>body{{margin:0;background:#fff}}</style></head><body>
-<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Arial, Helvetica, sans-serif">
-<defs>
-<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{LINE}"/></marker>
-<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{GREEN}"/></marker>
-</defs>
-<rect width="{W}" height="{H}" fill="#fff"/>
-{"".join(svg)}
-</svg></body></html>'''
-tmp = tempfile.mkdtemp()
-open(os.path.join(tmp, "a.html"), "w").write(doc)
-subprocess.run(["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "--headless=new", "--disable-gpu",
-                f"--user-data-dir={tmp}/c", "--hide-scrollbars", "--force-device-scale-factor=2",
-                f"--window-size={W},{H}", f"--screenshot={OUT}", "file://" + os.path.join(tmp, "a.html")],
-               timeout=90, capture_output=True)
+# the two agents meet
+arrow((0.485, 0.86), (0.515, 0.86), color="#0B6E4F", lw=2.2, label="trigger", lpos=(0.50, 0.878), fs=6.8)
+arrow((0.515, 0.555), (0.485, 0.555), color="#0B6E4F", lw=2.2, label="measured speed-up", lpos=(0.47, 0.532), fs=6.8, ha="right")
+
+# ======================= C. self-improvement
+panel(0.008, 0.015, 0.63, 0.455, "C", "SELF-IMPROVEMENT (RSI): offline, between rounds", tx=0.04)
+cy, ch = 0.06, 0.33
+box(0.02, cy, 0.105, ch, "Verified\nkernels", "every run's\nchecked kernels", "C")
+for r in range(3):
+    for c in range(3):
+        ax.add_patch(Rectangle((0.033 + c * 0.028, 0.2 + r * 0.035), 0.022, 0.026, fc="#E9D8B8", ec="#9A6A1E", lw=0.5))
+        ax.text(0.044 + c * 0.028, 0.213 + r * 0.035, "✓", ha="center", va="center", fontsize=6.5, color="#0B6E4F")
+box(0.14, cy, 0.105, ch, "Training\nset", "fastest correct,\nown format,\n+ replay", "C")
+for k in range(4):
+    ax.add_patch(Rectangle((0.155, 0.19 + k * 0.03), 0.075, 0.02, fc="#E9D8B8" if k % 2 else "#F3E7D1", ec="none"))
+box(0.26, cy, 0.19, ch, "Candidate updates (LoRA)", None, "C")
+for k, lab in enumerate(["full", "pruned by contribution", "grown (more rank)", "layer-selected"]):
+    ax.add_patch(FancyBboxPatch((0.27, 0.29 - k * 0.04), 0.075, 0.03, boxstyle="round,pad=0,rounding_size=0.006", fc="#F3E7D1", ec="#9A6A1E", lw=0.6))
+    ax.text(0.3075, 0.305 - k * 0.04, lab, ha="center", va="center", fontsize=6.0)
+a = inset(0.352, 0.13, 0.09, 0.18)
+acc = [57.3, 56.7, 59.2, 58.0, 57.3, 65.0, 65.6, 65.0, 65.6, 61.8, 64.3, 53.5, 55.4, 57.3, 61.1, 63.7, 60.5, 60.5, 58.6,
+       57.3, 57.3, 57.3, 56.1, 56.7, 59.9, 60.5, 58.0, 61.8]
+a.plot(range(1, 29), acc, color="#9A6A1E", lw=1); a.axvspan(5.5, 11.5, color="#9A6A1E", alpha=0.15)
+a.axhline(43.3, color="#888", lw=0.6, ls="--"); a.set_ylim(40, 70)
+a.set_title("probe accuracy by layer", fontsize=6, color=MUTED, pad=2)
+a.text(8.5, 67, "L6-11", fontsize=5.8, ha="center", color="#9A6A1E")
+ax.text(0.397, 0.075, "steering directions\nfrom the same layers", ha="center", fontsize=6.6, color=MUTED)
+box(0.465, cy, 0.075, ch, "Gate", "320 kernels\npaired test", "C", hi=True)
+a = inset(0.472, 0.16, 0.061, 0.14)
+a.bar([0, 1], [42.8, 44.4], color=["#B9B9B3", "#9A6A1E"], width=0.6); a.set_ylim(30, 48)
+a.text(0, 31, "now", ha="center", fontsize=5.6, rotation=90, va="bottom"); a.text(1, 31, "cand.", ha="center", fontsize=5.6, rotation=90, va="bottom", color="white")
+box(0.555, cy, 0.073, ch, "Accept /\nroll back", "official\ncheck", "C")
+ax.text(0.5915, 0.25, "✓", ha="center", va="center", fontsize=20, color="#0B6E4F")
+ax.text(0.5915, 0.17, "↺", ha="center", va="center", fontsize=18, color="#C0504D")
+for a1, b1 in [(0.125, 0.14), (0.245, 0.26), (0.45, 0.465), (0.54, 0.555)]:
+    arrow((a1, 0.225), (b1, 0.225))
+VK, NW = PAN["C"][1], "#0B6E4F"
+ax.plot([0.95, 0.95, 0.03, 0.03], [0.52, 0.484, 0.484, 0.44], color=VK, lw=1.6, ls="--")
+arrow((0.03, 0.445), (0.03, 0.392), color=VK)
+ax.text(0.52, 0.452, "verified kernels from every run", fontsize=7.2, color=VK, style="italic", ha="center")
+ax.plot([0.628, 0.642, 0.642, 0.997, 0.997], [0.30, 0.30, 0.476, 0.476, 0.81], color=NW, lw=1.8)
+arrow((0.997, 0.81), (0.982, 0.81), color=NW, lw=1.8)
+ax.text(0.94, 0.452, "new weights -> generator", fontsize=7.2, color=NW, style="italic", ha="center")
+
+# ======================= D. results (measured)
+panel(0.646, 0.015, 0.346, 0.455, "D", "RESULTS (official / measured)")
+specs = [("KernelBench L1, % correct", ["base", "agent"], [38, 49], "%"),
+         ("KernelBench L2, of 25", ["start", "taught"], [1, 16], ""),
+         ("Goodput, chaos level", ["rule", "RL"], [83.3, 95.5], "")]
+for k, (tt, labs, vals, suf) in enumerate(specs):
+    a = fig.add_axes([0.668 + k * 0.108, 0.1, 0.085, 0.27])
+    a.bar([0, 1], vals, color=["#B9B9B3", PAN["D"][1]], width=0.6)
+    for i, v in enumerate(vals):
+        a.text(i, v * 1.02, f"{v:g}{suf}", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
+    a.set_ylim(0, max(vals) * 1.25); a.set_xticks([0, 1]); a.set_xticklabels(labs, fontsize=7); a.set_yticks([])
+    for s in ("top", "right", "left"):
+        a.spines[s].set_visible(False)
+    a.set_title(tt, fontsize=7.3, color=INK, pad=4)
+ax.text(0.819, 0.035, "L1/L2: official KernelBench, H100 · goodput: simulator, 30 scenarios x 3 seeds",
+        ha="center", fontsize=6.4, color=MUTED)
+
+fig.savefig(OUT, dpi=220, facecolor="white")
 print("wrote", OUT)
