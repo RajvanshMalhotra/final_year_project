@@ -1,0 +1,417 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\title{SCOOBY: Autonomous GPU Cluster Optimization with a Self-Improving Kernel Agent}
+\author{Rajvansh Malhotra \and Abhisek Kumar Sah \and Sachin Kumar}
+\date{End-semester report, December 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\centering
+{\large DEPARTMENT OF COMPUTER ENGINEERING}\\[2em]
+{\LARGE\bfseries AUTONOMOUS GPU CLUSTER OPTIMIZATION}\\[0.6em]
+{\large SCOOBY: a self-healing cluster agent and a self-improving GPU-kernel agent}\\[2em]
+Bachelor of Technology\\ in\\ Computer Engineering\\[2em]
+Submitted by\\[0.5em]
+RAJVANSH MALHOTRA (123302005)\\
+ABHISEK KUMAR SAH (123102044)\\
+SACHIN KUMAR (123102066)\\[1em]
+Group No.: CO-45\\[2em]
+Project Mentor\\ Dr.\ Shweta Sharma\\[3em]
+NATIONAL INSTITUTE OF TECHNOLOGY KURUKSHETRA\\
+Kurukshetra 136119, India\\[1em]
+End-semester report, December 2026
+\end{titlepage}
+
+% ---------------------------------------------------------------- front matter
+\chapter*{Undertaking}
+We, the undersigned, declare that the project report entitled \emph{Autonomous GPU Cluster Optimization} submitted to the Department of Computer Engineering, National Institute of Technology Kurukshetra, in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Engineering, is our own work carried out under the guidance of Dr.\ Shweta Sharma. The work has not been submitted elsewhere for any other degree or diploma. Wherever the work of others has been used, it has been duly acknowledged and cited.
+
+\vspace{3em}
+\noindent Rajvansh Malhotra (123302005) \hfill Abhisek Kumar Sah (123102044) \hfill Sachin Kumar (123102066)
+
+\chapter*{Certificate}
+This is to certify that the project report entitled ``Autonomous GPU Cluster Optimization'', submitted by the students of Group CO-45, namely Rajvansh Malhotra (123302005), Abhisek Kumar Sah (123102044) and Sachin Kumar (123102066), in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Engineering at the National Institute of Technology, Kurukshetra, during the academic year 2026--27, is an authentic record of bona fide work carried out by them under my supervision and guidance. To the best of my knowledge, the work has not been submitted elsewhere for the award of any other degree or diploma.
+
+\vspace{4em}
+\noindent Dr.\ Shweta Sharma\\ Project Supervisor / Guide\\ Department of Computer Engineering\\ NIT Kurukshetra
+
+\chapter*{Acknowledgements}
+We are thankful to our project mentor, Dr.\ Shweta Sharma, for her constant support, guidance and patience throughout the duration of this work. Her continuous feedback shaped the quality of this project. We also thank the department for access to its shared H100 computing server, on which a large part of the experiments in this report were run.
+
+Lastly, we extend our heartfelt thanks to our families and friends for their constant motivation and unconditional support, which helped us stay focused and complete this project.
+
+\chapter*{Preface}
+This report describes the complete project \emph{Autonomous GPU Cluster Optimization}, built as one system named SCOOBY (Self-Correcting Orchestrator Optimizing Batch Yield). SCOOBY keeps AI training efficient on a few mixed GPUs in two ways. Its first part, presented at the mid-semester evaluation, is a reinforcement-learning agent that maximises \emph{goodput}: it keeps training running when a machine crashes or slows down by waiting, rebalancing, evicting or readmitting machines. Its second part, the main work of the second half of the semester, is a \emph{kernel agent}: a small language model (1.7 billion parameters) that writes GPU programs (Triton kernels) to make each machine's computation faster, checks every program with a strict verifier, and tries to improve itself from its own verified work (recursive self-improvement, RSI).
+
+All kernel results in this report use the official KernelBench benchmark and its own evaluation scripts, run on NVIDIA H100 GPUs. Every experiment was designed and written down before it was run, and negative results are reported alongside positive ones. Experiments still running when this report was written are listed as such in Chapter~8.
+
+\chapter*{Abstract}
+Training AI models efficiently needs two things: keeping every machine busy (goodput) and making every machine compute fast (model FLOPs utilisation, MFU). We present SCOOBY, a system with one agent for each.
+
+The \textbf{cluster agent} is a Maskable-PPO policy that chooses among eleven recovery actions at every training step from 33 per-machine measurements, deciding in 0.17~ms. In a calibrated simulator, over 30 unseen scenarios per difficulty level and three training seeds, it ties the best fixed rule under mild faults and beats it by $+3.3$ (95\% CI $[+1.5,+5.3]$) and $+12.2$ points ($[+8.6,+16.2]$) of the Oracle's goodput under heavy faults.
+
+The \textbf{kernel agent} writes Triton GPU kernels with a 1.7B-parameter model (Qwen3-1.7B, further trained by us with GRPO). On the official KernelBench Level~1 benchmark (100 problems, fp32, tolerance $10^{-4}$, H100), our agent, which samples several kernels, verifies them, and asks the model to make the fastest correct one faster, produces a correct kernel for \textbf{49\%} of problems, faster than eager PyTorch for 14\% and faster than \texttt{torch.compile} for \textbf{9\%} (the model alone: 42\% / 10\% / 3\%). On KernelBench Level~2, where an operator such as a convolution is followed by several cheap operations, the model first solved 1 of 25 problems; teaching it the compiler's strategy (keep the heavy operator on cuDNN/cuBLAS, fuse the rest into one Triton kernel) through 117 automatically written and verified examples raised this to \textbf{16/25}. That model forgot single-operator skills (L1 8\%); low-rank adaptation with replay of its own old kernels kept L1 at 41\% while reaching 7/25 on Level~2.
+
+We also tested, with pre-registered designs and significance tests, several self-improvement and representation-level ideas: an AlphaZero-style RSI loop with an accept-or-roll-back gate, pruning of the update by measured contribution and growing capacity where the update helps, choosing which layers to update from where the model internally separates correct from failed kernels, and outcome-conditioned activation steering. The layer analysis found that the ``will this kernel be correct'' signal is strongest in layers 6--11. The other ideas did not significantly improve the model at the scale we could afford; we report these measured negative results, our diagnosis, and the follow-up experiments.
+
+\medskip
+\noindent\textbf{Keywords:} GPU kernels, Triton, KernelBench, recursive self-improvement, expert iteration, GRPO, LoRA, catastrophic forgetting, activation steering, goodput, reinforcement learning, fault tolerance.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ---------------------------------------------------------------- 1
+\chapter{Introduction}
+
+\section{Statistics and Motivation}
+\begin{itemize}
+\item Training on several computers is only as fast as its slowest member, and failures at scale are routine: Meta reported 419 unexpected interruptions in 54 days while training Llama~3~\cite{llama3}.
+\item Even when every machine is healthy, much of a GPU's time is wasted: many deep-learning operations are limited by memory traffic, not arithmetic, and each separate PyTorch operation reads and writes the whole tensor again. Hand-written fused GPU kernels (for example FlashAttention) remove that traffic, but writing them needs rare expertise.
+\item Large language models can now write GPU kernels: KernelBench~\cite{kernelbench} measures this on 250 PyTorch problems with official correctness and speed rules. The strongest results use very large models; small models that a university lab can train are far weaker.
+\end{itemize}
+
+\section{Problem with Existing Work}
+\begin{itemize}
+\item Fault-tolerance systems~\cite{greyhound,minder,unicron,sailor} target large clusters of identical accelerators and compare machines with each other, which fails on a small mixed cluster.
+\item Kernel-writing models either rely on very large models or on fixed prompting; small models fail most problems, and prompt instructions alone do not change their habits (Chapter~7).
+\item Self-improvement loops for code (expert iteration, STaR, ReST)~\cite{expit,star,restem} are known to plateau, and training a small model on narrow new data makes it forget old skills; how to self-improve without that damage is open.
+\item Kernel benchmarks can be gamed: a ``kernel'' may return a cached value, skip work, or be checked only on one input shape. Results need a strict verifier and an uncontaminated test set.
+\end{itemize}
+
+\section{Our Work}
+\begin{itemize}
+\item \textbf{SCOOBY cluster agent} (mid-semester work, completed): calibrated simulator, per-machine detector, Oracle, Maskable-PPO agent, live demonstration on real processes.
+\item \textbf{A strict kernel checker}: hidden input values at several scales, two input shapes, training and evaluation mode, Triton launch counting, banned-code scanning. It catches all 9 planted cheat types.
+\item \textbf{A kernel agent} (search, verification and ``make it faster'' feedback with measured speed and memory-bandwidth use) evaluated on official KernelBench Levels 1 and 2.
+\item \textbf{Teaching by example from the compiler's strategy}: 240 new, decontaminated Level-2-style problems and automatically written, verified fused solutions.
+\item \textbf{A self-improvement (RSI) research platform}: an expert-iteration loop with a significance-tested gate and roll-back, faithful prune-and-grow of the update, representation-guided layer selection, outcome-conditioned activation steering, forgetting controls (LoRA, replay, weight interpolation), and a mixture of LoRA experts (running).
+\end{itemize}
+
+\section{Objectives}
+\begin{enumerate}
+\item Build and evaluate a self-healing agent for a small mixed cluster. \textbf{Done (simulator; live demo on one Mac).}
+\item Build a strict verifier that rejects fake kernels. \textbf{Done: 9/9 planted cheats caught.}
+\item Build a kernel agent and evaluate it on the official KernelBench rules. \textbf{Done: L1 49\% correct, 9\% faster than torch.compile.}
+\item Improve the model on harder, fused problems (Level~2) without contaminating the test set. \textbf{Done: 1/25 $\rightarrow$ 16/25.}
+\item Test whether the model can improve itself (RSI) and whether the team's ideas (pruning, layer selection, steering, experts) help, with tests large enough to trust. \textbf{Done for RSI round 1, prune-and-grow, layer selection and steering (Chapter~7); further runs in progress.}
+\end{enumerate}
+
+\section{Scope and Limitations}
+Kernel results use KernelBench Levels~1 and~2 in fp32 on NVIDIA H100 GPUs. Official speed numbers come only from a dedicated (rented) H100; the department's H100 is shared with other users, so on it we report official correctness only. The kernel model has 1.7 billion parameters; larger models were outside our compute budget. The cluster agent was evaluated in a calibrated simulator and on one Mac; real multi-laptop runs were not completed because the planned NVIDIA laptops were not available (one turned out to have no NVIDIA GPU).
+
+% ---------------------------------------------------------------- 2
+\chapter{Literature Survey}
+\section{Fault-tolerant and heterogeneous training}
+\begin{longtable}{p{2.6cm}p{2.8cm}p{3.6cm}p{4.6cm}}
+\caption{Related work on cluster fault tolerance and heterogeneous training}\label{tab:survey1}\\
+\toprule
+Paper (venue) & Focus & Approach & Limitation for our setting\\
+\midrule
+GREYHOUND~\cite{greyhound} (ATC 2025) & Fail-slows in hybrid-parallel training & Detects and mitigates slow nodes & No wait-vs-act decision by goodput\\
+Minder~\cite{minder} (NSDI 2025) & Faulty-machine detection & Compares machines with each other & Assumes alike machines\\
+Unicron~\cite{unicron} (2024) & Self-healing LLM training & Chooses recovery plans by cost & Large clusters of identical GPUs\\
+Sailor~\cite{sailor} (SOSP 2025) & Dynamic heterogeneous training & Re-plans when resources change & No fault diagnosis; not for small clusters\\
+Pollux~\cite{pollux} (OSDI 2021) & Goodput-optimised scheduling & Co-adapts resources and settings & Not fault-aware\\
+\bottomrule
+\end{longtable}
+
+\section{LLM-written GPU kernels}
+\begin{longtable}{p{2.6cm}p{2.8cm}p{3.6cm}p{4.6cm}}
+\caption{Related work on kernel generation and evaluation}\label{tab:survey2}\\
+\toprule
+Work & Focus & Approach & Limitation / relevance\\
+\midrule
+KernelBench~\cite{kernelbench} (2025) & Benchmark & 250 PyTorch problems in 3 levels; correctness and speed vs PyTorch (fast$_p$) & Our headline benchmark; a single check shape and TF32 reference convolutions leave loopholes\\
+KernelBook / KernelLLM~\cite{kernelbook} (2025) & Training data & 18k PyTorch-to-Triton pairs produced by torch.compile & Kernels compiled for one shape; our base model was trained on it\\
+TritonBench~\cite{tritonbench} (2025) & Benchmark & Triton operators vs PyTorch & Different hardware (A100) and rules\\
+Kevin-32B~\cite{kevin} (2025) & RL for kernels & Multi-turn RL on KernelBench & 32B parameters, far beyond our budget\\
+PIE~\cite{pie} (ICLR 2024) & Faster code & Training on slow$\rightarrow$fast program edits & Basis of our speed-DPO test\\
+\bottomrule
+\end{longtable}
+
+\section{Self-improvement, training and representations}
+\begin{longtable}{p{2.6cm}p{2.8cm}p{3.6cm}p{4.6cm}}
+\caption{Related work on self-improvement and representation-level methods}\label{tab:survey3}\\
+\toprule
+Work & Focus & Approach & Relevance\\
+\midrule
+Expert iteration~\cite{expit}, AlphaZero~\cite{alphazero} & Self-improvement & Search improves the policy; the policy is trained on search results & Structure of our RSI loop\\
+STaR~\cite{star}, ReST-EM~\cite{restem} & Self-training on own correct outputs & Filter by correctness, fine-tune, repeat & Known to plateau after 2--3 rounds\\
+GRPO~\cite{grpo} & RL without a value model & Group-relative rewards & Our RL method\\
+DPO~\cite{dpo} & Preference training & Prefer chosen over rejected answers & Speed-DPO, BiPO\\
+LoRA~\cite{lora}, WiSE-FT~\cite{wiseft}, TIES~\cite{ties} & Efficient / robust fine-tuning & Low-rank updates; weight interpolation; trimming small updates & Forgetting controls; pruning baseline\\
+LoRAMoE~\cite{loramoe}, MixLoRA~\cite{mixlora} & Mixture of LoRA experts & A router selects adapters & Our MoE experiment\\
+ActAdd~\cite{actadd}, RepE~\cite{repe}, ITI~\cite{iti} & Activation steering & Add a direction to hidden states & Our steering experiments\\
+ReFT~\cite{reft}, LoFiT~\cite{lofit}, BiPO~\cite{bipo} & Learned representation interventions & Train small edits of hidden states or steering vectors & Next step after computed steering\\
+SAE code correctness~\cite{saecode} (2025) & Interpretability & Sparse-autoencoder directions for incorrect code & Detection works (F1 0.82); steering fixed 4\% and broke 14.7\%, matching our result\\
+\bottomrule
+\end{longtable}
+
+% ---------------------------------------------------------------- 3
+\chapter{Research Gaps}
+\begin{itemize}
+\item \textbf{Mixed-hardware recovery:} detectors compare machines with each other; no work weighs waiting against acting for a small mixed cluster (cluster agent, mid-semester).
+\item \textbf{Small kernel models:} published kernel agents rely on large models; it is unclear how far a 1.7B model plus search and verification can go under the official rules.
+\item \textbf{Strategy, not syntax:} small models write Triton but choose the wrong strategy (for example rewriting a cuDNN convolution by hand); how to teach strategy without contaminating the benchmark is open.
+\item \textbf{Self-improvement without damage:} self-training loops plateau and narrow fine-tuning causes forgetting; mechanisms that decide \emph{which part} of an update to keep (pruning, layer selection, experts) have not been tested for kernel generation.
+\item \textbf{Representation-level control of code quality:} whether internal directions can turn failed or slow kernels into correct or fast ones is untested for kernels; for general code, recent work finds detection easier than steering~\cite{saecode}.
+\item \textbf{Trustworthy evaluation:} kernel results need verification beyond one input shape and an honest account of contamination.
+\end{itemize}
+All novelty statements are ``to our knowledge'': they rest on our own literature searches.
+
+% ---------------------------------------------------------------- 4
+\chapter{Dataset}
+\begin{longtable}{p{3cm}p{3.8cm}p{4.4cm}p{3cm}}
+\caption{Benchmarks and data}\label{tab:data}\\
+\toprule
+Data & Source & Contents & Use\\
+\midrule
+KernelBench L1 & Official, commit \texttt{423217d} & 100 single-operator problems & \textbf{Test only}\\
+KernelBench L2 & Official & 100 operator chains (e.g.\ conv + bias + activation) & \textbf{Test only}\\
+KernelBench L3 & Official & 50 full architectures & Never used for training\\
+Synthetic single-op tasks (L0) & Written by us & Variants of common operations; L1 near-copies and validation operations removed & Training\\
+L2-style problems (240) & Generated by \texttt{make\_l2\_test.py} & Heavy operator + 2--4 follow-up operations at L2 sizes; any problem matching an L2/L3 operation sequence removed & Training\\
+Fused solutions & Written by \texttt{fuse\_solutions.py}, \texttt{fuse\_full.py} & 234 elementwise-fusion and 173 full-fusion solutions, all checker-verified & Training (teach by example)\\
+Teacher data & GLM-5.3-Flash via Sarvam AI (Rs.~553) & 1,155 synthetic kernels, 94 usable repairs after filtering & Training arms\\
+Own search data & The model's own verified kernels & Correct / failed / fast / slow kernels with timings & RSI, steering, probes\\
+Cluster scenarios & \texttt{scenarios.py} & Crashes, slowdowns, network faults; 4 levels & Cluster agent\\
+\bottomrule
+\end{longtable}
+
+\textbf{Contamination control.} KernelBench L1, L2 and L3 are official test sets and never training data. One exposure is disclosed: 35 Level-2 problems were seen as prompts with rewards (never solutions) during two GRPO rounds, before Level~2 became a test set; Level-2 results are therefore also reported on the 65 unseen problems where relevant. The base model was trained by its authors on KernelBook, which they did not decontaminate against KernelBench.
+
+% ---------------------------------------------------------------- 5
+\chapter{Proposed Work}
+\section{Overview: SCOOBY}
+SCOOBY has two modes. In \emph{goodput mode} the cluster agent keeps training running through crashes and slowdowns. In \emph{MFU mode} SCOOBY calls the kernel agent to make each machine's computation faster with verified kernels. The two meet in the cluster agent's ``compensate'' action, which in the simulator assumes a fixed 1.25$\times$ speed-up; verified kernels from the kernel agent are meant to replace that assumption.
+
+\section{Part A: cluster agent (mid-semester work)}
+At every training step the agent reads per-machine speed relative to that machine's own normal speed, heartbeat age, share of the batch and network speed, masks actions that would change nothing, and chooses one of eleven actions (wait, rebalance, compensate, evict or readmit a specific machine) with a Maskable-PPO policy. Work is split in proportion to speed and gradients are weighted by share, so the training result equals that of one large machine. Details are in the mid-semester report.
+
+\section{Part B: the kernel agent}
+\subsection{Checker}
+Every kernel is run in a separate process against the PyTorch reference on hidden inputs (scaled by 1, 3, 0.01 and negative), on two input shapes, in training and evaluation mode; the checker counts Triton launches, flags ``lazy'' kernels that leave the work in PyTorch, and scans for banned code. Speed is timed with interleaved rounds under a GPU lock.
+
+\subsection{Agent harness}
+For each problem: one greedy and two sampled kernels; every kernel is checked; then two ``make it faster'' tries that show the model its measured speed against \texttt{torch.compile}, its share of the H100's 3.35~TB/s memory bandwidth, and a short set of hardware principles. The fastest correct kernel is kept and scored with KernelBench's own evaluation.
+
+\subsection{Training the model}
+\begin{itemize}
+\item \textbf{GRPO}~\cite{grpo}: rewards for correct kernels, with a bonus for speed against \texttt{torch.compile}.
+\item \textbf{Teach by example (compiler strategy).} Inspecting \texttt{torch.compile}'s output showed its strategy for an operator chain: keep the convolution or GEMM in cuDNN/cuBLAS and fuse the remaining operations into one Triton kernel. Its raw output (symbolic index algebra, compiler-only runtime) is not usable as training data, so we generate 240 decontaminated L2-style problems and write clean solutions with the same strategy (keep the heavy operator; one in-place fused kernel per run of elementwise operations; later also fused norms, reductions and pools). Only checker-verified solutions are used, in the model's own reply format.
+\item \textbf{Forgetting controls:} LoRA~\cite{lora} instead of full fine-tuning, replay of the model's own correct single-operator kernels, and weight interpolation~\cite{wiseft} $\theta(\lambda)=(1-\lambda)\theta_{\text{old}}+\lambda\theta_{\text{new}}$.
+\item \textbf{SFT then GRPO:} supervised training on half of the L2-style problems, GRPO on the other half, so reinforcement learning only sees problems whose solutions were never shown.
+\end{itemize}
+
+\subsection{Self-improvement (RSI) loop}
+Each round: (1) \emph{search} on training tasks (4 samples + 2 faster tries per task); (2) \emph{learn} from the fastest correct kernel of each task (LoRA); (3) build \emph{candidates}; (4) \emph{gate}: score each candidate on 80 decision tasks $\times$ 4 samples (320 kernels) and compare task by task with the current model; accept only if the score does not drop \emph{and} more tasks improve than worsen; otherwise roll back; (5) official KernelBench Level~1 on the accepted model. Candidates:
+\begin{itemize}
+\item \textbf{Full update.}
+\item \textbf{Pruned by measured contribution} (team idea 16): the update is split into 56 units (28 layers $\times$ attention/MLP); the contribution of unit $u$ is $\text{margin}(\theta+\Delta)-\text{margin}(\theta+\Delta-\Delta_u)$, where margin is the per-token log-likelihood gap between correct and failed kernels on held-out tasks; units that do not help are removed.
+\item \textbf{Grown}: retrained with LoRA rank 64 in the top-quarter units and rank 8 elsewhere.
+\item \textbf{Layers chosen in representation space} (team ideas 6 and ``vector space''): a probe is trained on each layer's hidden states to separate correct from failed kernels; the update is applied only in the blocks where that separation is strongest.
+\item \textbf{GLM teacher}: the same training plus verified teacher kernels.
+\end{itemize}
+
+\subsection{Representation-level methods}
+\begin{itemize}
+\item \textbf{Layer scan:} probe accuracy at all 28 layers on held-out tasks.
+\item \textbf{Outcome-conditioned steering} (team idea): directions from same-task contrasts (correct minus failed, crash $\rightarrow$ correct, wrong $\rightarrow$ correct, fast minus slow), added at layer 8; a conditional arm first predicts from the state after reading the problem whether the kernel will crash, be wrong or be correct, then applies the matching transition.
+\item \textbf{Learned interventions} (running): a BiPO~\cite{bipo} steering vector trained on repair pairs, against LoRA on the same pairs.
+\item \textbf{Mixture of LoRA experts} (running, team idea): rank-32 experts for single-operator code, fusion and repair, chosen by a router that reads the model's own hidden state.
+\end{itemize}
+
+% ---------------------------------------------------------------- 6
+\chapter{Experimental Setup}
+\section{Hardware and software}
+\begin{table}[h]
+\centering
+\caption{Compute used}\label{tab:hw}
+\begin{tabular}{p{4cm}p{5cm}p{5cm}}
+\toprule
+Machine & Use & Note\\
+\midrule
+NVIDIA H100 80GB SXM (Vast.ai, rented, about \$1.76/h) & All official speed results & Dedicated; about \$65 spent\\
+NVIDIA H100 NVL 96GB (department) & Training, checking, official correctness & Shared with other users; correctness only\\
+Apple M2 Mac, 8~GB & Cluster agent, live demo & \\
+\bottomrule
+\end{tabular}
+\end{table}
+Software: PyTorch 2.14.1 (CUDA 13.2), Triton 3.8.0, Transformers 5.25.0, KernelBench at commit \texttt{423217d}. Base model: \texttt{cgpadwick2020/qwen3-1.7b-triton-grpo-run10} (Qwen3-1.7B trained on KernelBook and GRPO; 38\% on official L1).
+
+\section{Official KernelBench protocol}
+KernelBench's own prompt (Triton backend, one-shot, fp32), the model's chat template with thinking off, greedy decoding with 4096 new tokens, KernelBench's own code extraction, and \texttt{eval\_from\_generations}: fp32, tolerance $10^{-4}$, 5 correctness trials and 100 timing trials per problem; eager and \texttt{torch.compile} baselines timed on the same GPU. Metrics: fast$_0$ (correct), fast$_1$ (correct and faster than the baseline). We report all 100 problems and the 80 never used for model selection.
+
+\section{Statistics and design rules}
+Every experiment's primary metric was written into the project log before the run. Decisions inside the RSI loop use 320 kernels and a per-task sign test; repair tests use paired McNemar tests. We report a difference as an effect only when it is significant ($p<0.05$) or confirmed on the official benchmark; at 320 samples, run-to-run noise is about $\pm3$ points (the same model scored 42.8\% and 45.0\% on two runs).
+
+% ---------------------------------------------------------------- 7
+\chapter{Experimental Results}\label{ch:results}
+
+\section{Cluster agent (mid-semester results)}
+\begin{table}[h]
+\centering
+\caption{Goodput as \% of the Oracle, 30 unseen scenarios per level, mean of 3 training runs}\label{tab:cluster}
+\begin{tabular}{lrrrr}
+\toprule
+Policy & easy & realistic & hard & chaos\\
+\midrule
+Restart on crash & 75.5 & 70.2 & 68.5 & 33.1\\
+Reactive rule (best rule) & \textbf{97.9} & \textbf{95.3} & 92.9 & 83.3\\
+\textbf{RL agent} & 97.1 & 94.7 & \textbf{96.1} & \textbf{95.5}\\
+RL $-$ best rule (95\% CI) & $-0.8$ & $-0.5$ & $+3.3$ $[+1.5,+5.3]$ & $+12.2$ $[+8.6,+16.2]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+With the Mac's measured speed (QLoRA on Qwen2.5-1.5B: 108.9 tokens/s) the agent retrained on calibrated numbers failed the easy level (53.7\%, it would not evict a slow machine), and the MPC planner beat it in chaos (111.9 vs 107.0); NVIDIA and Wi-Fi speeds in that run were assumptions. In a five-minute live demonstration on one Mac (real processes, injected faults) the simple rule beat the RL agent (326 vs 296 steps; the demo used an older policy). A GPU-overload test kept 78\% of training speed with the agent versus 54\% without (one run each).
+
+\section{Kernel agent on official KernelBench Level 1}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/f_l1.png}
+\caption{Official KernelBench Level 1 results}\label{fig:l1}
+\end{figure}
+\begin{table}[h]
+\centering
+\caption{Official KernelBench Level 1 (100 problems, H100 SXM)}\label{tab:l1}
+\begin{tabular}{p{6.2cm}rrrr}
+\toprule
+System & Correct & $>$ eager & $>$ compile & held-80 correct\\
+\midrule
+Base model (1 try) & 38\% & 10\% & 3\% & 33.75\%\\
+After 2 GRPO rounds (1 try) & 42\% & 10\% & 3\% & 36.25\%\\
+v3b: LoRA r64 + replay (1 try) & 41\% & 11\% & 6\% & 37.5\%\\
+\textbf{Agent: 5 tries + faster tries} & \textbf{49\%} & \textbf{14\%} & \textbf{9\%} & 41.25\%\\
+Long expert prompt with examples (1 try) & 31\% & -- & 4\% & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+The median speed of the agent's correct kernels on the held-out 80 problems is 0.98$\times$ \texttt{torch.compile} (the model alone: 0.68$\times$). The two fastest kernels were read by hand and are genuine: a depthwise convolution at 1.74$\times$ \texttt{torch.compile} and a fused GELU at 9.0$\times$ eager (1.16$\times$ compile). Most of the gain comes from sampling several kernels; the ``make it faster'' tries beat the first correct kernel by more than 3\% on 2 of 82 problems.
+
+\textbf{Error analysis.} Of 298 failed tries, 213 gave wrong numbers (115 by a large margin, 84 by $\sim5\times10^{-4}$), 24 crashed with illegal memory access and 15 had interface bugs. The tiny differences were all convolutions: PyTorch's reference convolution runs cuDNN in TF32 by default, so an exact fp32 kernel fails the $10^{-4}$ tolerance; rounding inputs to TF32 (round-to-nearest-even) matched the reference exactly in our test. A prompt rule telling the model this did not help (4 $\rightarrow$ 5 of 38 convolution problems; the rule was used in 14\% of tries). This issue is known (KernelBench-Verified gives the baseline TF32), so we do not claim it.
+
+\section{Level 2: teaching the strategy by example}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/f_l2.png}
+\caption{Official KernelBench Level 2, problems 1--25}\label{fig:l2}
+\end{figure}
+\begin{itemize}
+\item The model rewrote the convolution or GEMM by hand in 70 of 75 tries and got the indexing wrong: 1/25. A prompt rule (``keep the heavy operator in PyTorch'') was ignored and gave 1/25 again.
+\item Training on 117 verified fused solutions (v1, full fine-tuning, about one minute on an H100) gave \textbf{16/25 correct, 11/25 faster than eager} (best 1.92$\times$), and 11 of the 18 problems never seen in any training. All 16 kernels were read by hand: each keeps the heavy operator in PyTorch and fuses part of the follow-up work in Triton.
+\item v1 forgot single-operator skill (official L1 8\%): it applied the template everywhere, calling the PyTorch operation and then a fused kernel, so operations ran twice. LoRA with replay kept L1 (v2: 40\%, v3b: 41\%) but reached only 6--7/25 on Level~2. GRPO on the unseen half added nothing measurable (7/25).
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/f_interp.png}
+\caption{Weight interpolation between the old and the fusion-trained model (department H100, our checker)}\label{fig:interp}
+\end{figure}
+Weight interpolation (Figure~\ref{fig:interp}) trades the two skills smoothly; no mixture keeps both.
+
+\section{Self-improvement and the team's ideas}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/f_rsi.png}
+\caption{RSI round 1: candidates on the 320-kernel decision test}\label{fig:rsi}
+\end{figure}
+\begin{table}[h]
+\centering
+\caption{RSI round 1 (round-0 model, 20 training kernels from 48 searched tasks), paired against the current model}\label{tab:rsi}
+\begin{tabular}{lrrr}
+\toprule
+Candidate & Score & Tasks better / worse & Sign test $p$\\
+\midrule
+Current model & 42.8\% & -- & --\\
+Full update & 42.2\% & 12 / 15 & 0.70\\
+Pruned by measured contribution & 40.9\% & 11 / 17 & 0.34\\
+Grown & 40.6\% & 9 / 13 & 0.52\\
+Layers from the layer scan & 44.4\% & 11 / 12 & 1.0\\
+GLM teacher & 33.1\% & 13 / 33 & \textbf{0.0045}\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{itemize}
+\item The gate rejected every candidate and rolled back. No candidate is significantly better; the teacher data is significantly worse. In 55 of 56 update units the measured contribution was small and positive, so the pruned candidate is nearly the full update.
+\item An earlier round on the rented H100 used an 80-kernel gate; it accepted a model whose official Level-1 score was \textbf{31\% versus 42\%}. This is why the gate now uses 320 kernels and a task-level test.
+\item Diagnosis: one round learns from only about 20 kernels whose median speed is 0.48$\times$ \texttt{torch.compile}: too small and too weak a signal to move a 1.7B model. A round with three times the search (144 tasks) is running.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/f_layerscan.png}
+\caption{Layer scan: probe accuracy for correct vs crash vs wrong, per layer}\label{fig:layers}
+\end{figure}
+\textbf{Layer scan.} The signal that a kernel will be correct is strongest at layers 6--11 (0.65--0.66 vs a 0.43 baseline). A fast-vs-slow probe scored about 0.85 at every layer including layer~1, so it identifies the kind of operation rather than the quality of the code; we do not treat it as a speed direction.
+
+\textbf{Steering.} On 80 new tasks with 320 kernels per arm and the same seed, steering at layer 8 did not change correctness: none 29.7\%, plain 29.4\% (8 tasks better, 7 worse, $p=1.0$), conditional 28.8\% (10 / 11, $p=1.0$). An earlier simpler version (cross-task directions at layer 14) lowered official Level~1 correctness from 38\% to 29\%. The correct kernels were faster under steering (median 0.33$\times$ / 0.31$\times$ vs 0.24$\times$ compile), but this comparison is not paired; a paired speed test is running. The literature reports the same pattern for general code: detection works, steering does not fix bugs~\cite{saecode}.
+
+\textbf{Other measured results.} Speed-DPO on 172 fast-vs-slow pairs: 1.07$\times$ speed on 21 paired tasks, 8 faster / 4 slower ($p=0.39$), and fewer solved tasks (26 $\rightarrow$ 22): no gain. Earlier team ideas (weight push along the update, principle-based gates, principle maps) showed no gain or were worse in pre-registered tests.
+
+\section{Verification and integrity}
+\begin{itemize}
+\item The checker catches all 9 planted cheat types; on 5,857 logged checks a standard single-shape check would have accepted 48 confirmed fakes (2.7\%).
+\item Of the repairs proposed by the GLM teacher, 42\% were rejected by the checker as fake or wrong, so only verified teacher data was used.
+\item All models and results are reproducible: model weights are stored in a private Hugging Face repository with a model card, and every result and script is in the project's Git repository.
+\end{itemize}
+
+% ---------------------------------------------------------------- 8
+\chapter{Conclusion and Future Work}
+\section{Conclusion}
+SCOOBY combines a self-healing cluster agent, which beats the best fixed rule by 3--12 points of goodput under heavy faults in simulation, with a kernel agent that writes verified GPU kernels. With a 1.7B model, the kernel agent produces correct kernels for 49\% of the official KernelBench Level~1 problems and beats \texttt{torch.compile} on 9\%. Teaching the compiler's strategy by verified examples raised Level~2 from 1/25 to 16/25. The clearest lesson is that for a small model, examples change behaviour where instructions do not, but narrow training causes forgetting: LoRA with replay prevents it at the cost of most of the Level~2 gain. Our self-improvement and representation-level ideas were each implemented faithfully and tested with adequately sized, pre-registered experiments; none improved the model significantly at this scale, and we identify the size of the training signal per round as the main limit.
+
+\section{Future Work}
+\begin{enumerate}
+\item \textbf{Running at the time of writing:} an RSI round with three times the search; a paired speed test of steering; learned bad$\rightarrow$correct interventions (LoRA vs a BiPO steering vector, McNemar test); and a mixture of LoRA experts with a representation router, tested on official Levels 1 and 2.
+\item \textbf{One model with both skills:} the expert mixture above, or training data that teaches \emph{when} to use each strategy.
+\item \textbf{Beating torch.compile:} train on the 173 full-fusion solutions (median 0.98$\times$ compile), add an automatic tile-size tuning sweep, and measure official speed on a dedicated GPU.
+\item \textbf{Learned representation interventions:} ReFT and LoFiT at the heads selected by the layer scan.
+\item \textbf{Close the loop in SCOOBY:} replace the simulator's assumed 1.25$\times$ compensation with verified kernels, and demonstrate live: profile a training run, find the slow operation, write and verify a kernel, swap it in and show the step time drop.
+\item \textbf{Cluster agent:} real multi-GPU validation, network-time normalisation, and a cost for no-op rebalances.
+\end{enumerate}
+
+% ---------------------------------------------------------------- references
+\begin{thebibliography}{99}
+\bibitem{llama3} A. Grattafiori et al., ``The Llama 3 Herd of Models,'' Meta, arXiv:2407.21783, 2024.
+\bibitem{greyhound} ``GREYHOUND: Hunting Fail-Slows in Hybrid-Parallel Training at Scale,'' in \emph{USENIX ATC}, 2025.
+\bibitem{minder} ``Minder: Faulty Machine Detection for Large-scale Distributed Model Training,'' in \emph{USENIX NSDI}, 2025.
+\bibitem{unicron} ``Unicron: Economizing Self-Healing LLM Training at Scale,'' 2024.
+\bibitem{sailor} ``Sailor: Automating Distributed Training over Dynamic, Heterogeneous, and Geo-distributed Clusters,'' in \emph{ACM SOSP}, 2025.
+\bibitem{pollux} A. Qiao et al., ``Pollux: Co-adaptive Cluster Scheduling for Goodput-Optimized Deep Learning,'' in \emph{USENIX OSDI}, 2021.
+\bibitem{kernelbench} A. Ouyang et al., ``KernelBench: Can LLMs Write Efficient GPU Kernels?,'' arXiv:2502.10517, 2025.
+\bibitem{kernelbook} GPU MODE and Meta, ``KernelBook dataset and KernelLLM,'' Hugging Face, 2025.
+\bibitem{tritonbench} J. Li et al., ``TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators,'' 2025.
+\bibitem{kevin} Cognition AI, ``Kevin-32B: Multi-Turn RL for Writing CUDA Kernels,'' 2025.
+\bibitem{pie} A. Shypula et al., ``Learning Performance-Improving Code Edits,'' in \emph{ICLR}, 2024.
+\bibitem{expit} T. Anthony, Z. Tian and D. Barber, ``Thinking Fast and Slow with Deep Learning and Tree Search,'' in \emph{NeurIPS}, 2017.
+\bibitem{alphazero} D. Silver et al., ``A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play,'' \emph{Science}, 2018.
+\bibitem{star} E. Zelikman, Y. Wu, J. Mu and N. Goodman, ``STaR: Bootstrapping Reasoning With Reasoning,'' in \emph{NeurIPS}, 2022.
+\bibitem{restem} A. Singh et al., ``Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models,'' \emph{TMLR}, 2024.
+\bibitem{grpo} Z. Shao et al., ``DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models,'' arXiv:2402.03300, 2024.
+\bibitem{dpo} R. Rafailov et al., ``Direct Preference Optimization: Your Language Model is Secretly a Reward Model,'' in \emph{NeurIPS}, 2023.
+\bibitem{lora} E. J. Hu et al., ``LoRA: Low-Rank Adaptation of Large Language Models,'' in \emph{ICLR}, 2022.
+\bibitem{wiseft} M. Wortsman et al., ``Robust fine-tuning of zero-shot models,'' in \emph{CVPR}, 2022.
+\bibitem{ties} P. Yadav et al., ``TIES-Merging: Resolving Interference When Merging Models,'' in \emph{NeurIPS}, 2023.
+\bibitem{loramoe} S. Dou et al., ``LoRAMoE: Alleviating World Knowledge Forgetting in Large Language Models via MoE-Style Plugin,'' arXiv:2312.09979, 2023.
+\bibitem{mixlora} D. Li et al., ``MixLoRA: Enhancing Large Language Models Fine-Tuning with LoRA-based Mixture of Experts,'' arXiv:2404.15159, 2024.
+\bibitem{actadd} A. Turner et al., ``Steering Language Models With Activation Engineering,'' arXiv:2308.10248, 2023.
+\bibitem{repe} A. Zou et al., ``Representation Engineering: A Top-Down Approach to AI Transparency,'' arXiv:2310.01405, 2023.
+\bibitem{iti} K. Li et al., ``Inference-Time Intervention: Eliciting Truthful Answers from a Language Model,'' in \emph{NeurIPS}, 2023.
+\bibitem{reft} Z. Wu et al., ``ReFT: Representation Finetuning for Language Models,'' in \emph{NeurIPS}, 2024.
+\bibitem{lofit} F. Yin, X. Ye and G. Durrett, ``LoFiT: Localized Fine-tuning on LLM Representations,'' in \emph{NeurIPS}, 2024.
+\bibitem{bipo} Y. Cao et al., ``Personalized Steering of Large Language Models: Versatile Steering Vectors Through Bi-directional Preference Optimization,'' in \emph{NeurIPS}, 2024.
+\bibitem{saecode} K. Tahimic et al., ``Mechanistic Interpretability of Code Correctness in LLMs via Sparse Autoencoders,'' arXiv:2510.02917, 2025.
+\end{thebibliography}
+
+\end{document}
