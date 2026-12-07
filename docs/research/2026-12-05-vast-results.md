@@ -361,3 +361,13 @@ pruned_c = update kept only in units with contribution > 0. grown = the round re
 top-quarter units and rank 8 elsewhere. Candidates per round: full, pruned_c, grown, layers (layer scan), teacher;
 decision test 80 tasks x 4 samples with paired sign tests; official L1 (correctness) for the accepted model.
 v3b official L2 1-25 (7 Dec 04:31 UTC): 7/25 correct, 6/25 faster than eager, 1/25 faster than compile, median 1.14x eager / 0.55x compile (v2 6/25, v3a 6/25, v1 16/25). L1 pending.
+
+## 7 Dec 04:50 UTC: steering v2 (shortcut, alpha 0.5) on OFFICIAL L1; prune-grow smoke; HPC RSI restarted
+
+Official KernelBench L1 (HPC, correctness only) of round-0 + steering v2 (cross-task direction, layer 14, alpha 0.5):
+29% all100, held80 26.25%. Same model without steering, official (Vast): 38%. The shortcut steering HURTS on the
+official benchmark (-9 points; greedy generation on two machines, so small differences can also come from hardware).
+This is the shortcut, not the agreed design (v3, queued).
+Prune-grow smoke test passed but every unit's contribution was exactly 0: a LoRA update from 1 epoch on 3 examples
+rounds away in the bf16 merge. The real round trains on ~18 examples, so 1 epoch risks the same; HPC RSI restarted
+with --sft-epochs 3 (before its first training step).
