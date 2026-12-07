@@ -1,0 +1,10 @@
+{
+ "problems": 25,
+ "fast_0": 0.24,
+ "fast_1_eager": 0.2,
+ "fast_1.5_eager": 0.04,
+ "median_speedup_eager_of_correct": 1.0508474576271185,
+ "fast_1_comp": 0.08,
+ "fast_1.5_comp": 0.0,
+ "median_speedup_comp_of_correct": 0.6432203389830508
+}
