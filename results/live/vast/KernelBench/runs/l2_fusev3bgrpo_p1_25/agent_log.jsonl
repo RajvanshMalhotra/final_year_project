@@ -61,3 +61,23 @@
 {"pid": 3, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 10.8, "err": ""}
 {"pid": 4, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 6:29:\ndef fused_mish_0(x_ptr, y_ptr, n_elements, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n_elements\n    v = tl.load(x_ptr ..."}
 {"pid": 5, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.995610', '1.995610'])"}
+{"pid": 6, "stage": "refine", "try": 0, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax. Maybe you meant '==' or ':=' instead of '='? (tmprhy852vp.py, line 41)"}
+{"pid": 7, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "dynamic_func() got multiple values for argument 'AFFINE'"}
+{"pid": 8, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 1, 1]), got torch.Size([128, 16, 14, 62, 62])"}
+{"pid": 9, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 10, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'int' object is not subscriptable"}
+{"pid": 11, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 2.75, "err": ""}
+{"pid": 12, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 26:15:\n    mean = tot / n\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, n, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        mask = offs < n\n        c = g * CPG + o..."}
+{"pid": 13, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 1, 128, 128]), got torch.Size([16, 1, 32, 128, 128])"}
+{"pid": 14, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 15, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'CompiledKernel' object has no attribute 'shape'"}
+{"pid": 16, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 17, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 4.42, "err": ""}
+{"pid": 18, "stage": "refine", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 19, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 11.8, "err": ""}
+{"pid": 20, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['30.819763', '30.889620'])"}
+{"pid": 21, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.419828', '3.442304'])"}
+{"pid": 22, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['91.642509', '91.632217'])"}
+{"pid": 23, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 1, 22, 30, 30])"}
+{"pid": 24, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 25, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 254, 254]), got torch.Size([128, 64, 254, 254])"}

@@ -1,0 +1,341 @@
+{
+    "1": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 3.6,
+            "runtime_stats": {
+                "mean": 3.6,
+                "std": 0.0645,
+                "min": 3.57,
+                "max": 4.22,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "2": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 6.76,
+            "runtime_stats": {
+                "mean": 6.76,
+                "std": 0.595,
+                "min": 6.7,
+                "max": 12.7,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "3": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 10.7,
+            "runtime_stats": {
+                "mean": 10.7,
+                "std": 0.0592,
+                "min": 10.7,
+                "max": 11.2,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "4": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "at 6:29:\ndef fused_mish_0(x_ptr, y_ptr, n_elements, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n_elements\n    v = tl.load(x_ptr ...",
+                "runtime_error_name": "triton.compiler.errors.CompilationError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpyadmdjf2.py\", line 27, in forward\n    fused_mish_0[(triton.cdiv(n, 1024),)](x, y, n, BLOCK=1024)\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 757, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 902, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 307, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 6:29:\ndef fused_mish_0(x_ptr, y_ptr, n_elements, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n_elements\n    v = tl.load(x_ptr + offs, mask=mask, other=0.0)\n    v = v * (tl.sigmoid(v) + tl.tanh(v))\n                             ^\nAttributeError(\"module 'triton.language' has no attribute 'tanh'\")\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "5": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "max_difference": [
+                    "1.995610",
+                    "1.995610",
+                    "1.995610",
+                    "1.995610",
+                    "1.995610"
+                ],
+                "avg_difference": [
+                    "1.087415",
+                    "1.087417",
+                    "1.087417",
+                    "1.087414",
+                    "1.087417"
+                ],
+                "correctness_issue": "Output mismatch",
+                "correctness_trials": "(0 / 5)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "6": [
+        {
+            "sample_id": 0,
+            "compiled": false,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "compilation_error_name": "builtins.SyntaxError",
+                "compilation_error": "invalid syntax. Maybe you meant '==' or ':=' instead of '='? (tmpjpewfm9f.py, line 41)"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "7": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "dynamic_func() got multiple values for argument 'AFFINE'",
+                "runtime_error_name": "builtins.TypeError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpyjufi929.py\", line 66, in forward\n    fused_pre_0[(rows,)](x, y, R, S, NG, CPG, self.bias.reshape(-1), self.bias.reshape(-1).std(dim=0) if self.bias.numel() > 1 else 1.0, 1e-5, AFFINE=False, BLOCK=1024)\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 741, in run\n    bound_args, specialization, options = binder(*args, **kwargs)\n                                          ^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: dynamic_func() got multiple values for argument 'AFFINE'\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "8": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([128, 1, 1, 1]), got torch.Size([128, 16, 14, 62, 62])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "9": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 2.92,
+            "runtime_stats": {
+                "mean": 2.92,
+                "std": 0.0009,
+                "min": 2.91,
+                "max": 2.92,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "10": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "'int' object is not subscriptable",
+                "runtime_error_name": "builtins.TypeError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp1_kw735f.py\", line 49, in forward\n    n_elements = x.numel(); C = x.shape[1]; H = x.shape[2]; W = x.shape[3]; KH = KW = self.maxpool.kernel_size[0]; SH = SW = self.maxpool.stride[0]\n                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~^^^\nTypeError: 'int' object is not subscriptable\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "11": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 2.71,
+            "runtime_stats": {
+                "mean": 2.71,
+                "std": 0.0797,
+                "min": 2.67,
+                "max": 3.45,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "12": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "at 26:15:\n    mean = tot / n\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, n, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        mask = offs < n\n        c = g * CPG + o...",
+                "runtime_error_name": "triton.compiler.errors.CompilationError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpkxxm2kom.py\", line 50, in forward\n    fused_pre_0[(rows,)](x, n, C, S, M, NG, CPG, self.multiplier, self.leaky_relu.negative_slope, BLOCK=1024)\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 757, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/runtime/jit.py\", line 902, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 307, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 26:15:\n    mean = tot / n\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, n, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        mask = offs < n\n        c = g * CPG + offs // S\n        v = tl.load(x_ptr + base + offs, mask=mask, other=0.0)\n        v = v * multiplier\n        d = tl.where(mask, v - mean, 0.0)\n        acc2 += d * d\n    rstd = 1.0 / tl.sqrt(tl.sum(acc2, axis=0) / n + 1e-5)\n    v = mean + d * rstd\n               ^\nNameError('d is not defined')\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "13": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_issue": "Output shape mismatch: Expected torch.Size([16, 64, 1, 128, 128]), got torch.Size([16, 1, 32, 128, 128])",
+                "correctness_issue_name": "correctness_issue"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "14": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "tuple index out of range",
+                "runtime_error_name": "builtins.IndexError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 782, in run_and_check_correctness\n    output_new = model_new(*inputs)\n                 ^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/venv/main/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp38yemjgi.py\", line 69, in forward\n    N = x.shape[2]\n        ~~~~~~~^^^\nIndexError: tuple index out of range\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "15": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": false,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "runtime_error": "'CompiledKernel' object has no attribute 'shape'",
+                "runtime_error_name": "builtins.AttributeError",
+                "runtime_error_traceback": "Traceback (most recent call last):\n  File \"/workspace/KernelBench/src/kernelbench/eval.py\", line 784, in run_and_check_correctness\n    if output.shape != output_new.shape:\n                       ^^^^^^^^^^^^^^^^\nAttributeError: 'CompiledKernel' object has no attribute 'shape'\n"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ],
+    "16": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 6.73,
+            "runtime_stats": {
+                "mean": 6.73,
+                "std": 0.229,
+                "min": 6.7,
+                "max": 9.01,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "17": [
+        {
+            "sample_id": 0,
+            "compiled": true,
+            "correctness": true,
+            "metadata": {
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0",
+                "correctness_trials": "(5 / 5)"
+            },
+            "runtime": 4.42,
+            "runtime_stats": {
+                "mean": 4.42,
+                "std": 0.0113,
+                "min": 4.39,
+                "max": 4.45,
+                "num_trials": 100,
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            }
+        }
+    ],
+    "18": [
+        {
+            "sample_id": 0,
+            "compiled": false,
+            "correctness": false,
+            "metadata": {
+                "cuda_error": "CUDA Error: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuCtxSynchronize_v2\n\n",
+                "cuda_error_name": "torch.AcceleratorError",
+                "hardware": "NVIDIA H100 80GB HBM3",
+                "device": "cuda:0"
+            },
+            "runtime": -1.0,
+            "runtime_stats": {}
+        }
+    ]
+}
