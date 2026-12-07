@@ -305,3 +305,11 @@ Secondary: correct share, crashes. Runs on the HPC after the interpolation sweep
 v3a official L1 (7 Dec 01:57 UTC): 40% all100, held80 32.5%, faster than compile 4%. So v3a = v2 on both levels
 (L2 6/25, L1 40%): replay keeps L1 but both replay variants lose most of v1's L2 gain. RSI round 1 now runs on Vast
 (user priority), v3b after it if credit remains.
+
+## 7 Dec 03:05 UTC, pre-registered: steering on the OFFICIAL benchmark
+
+Round-0 model (grpo10) + steering (layer 14, failed -> correct direction from the 96 training search tasks), alpha =
+whichever of 0.5 / 1 had more tasks better than worse in steering v2's paired test (tie: 0.5). Official KernelBench
+L1, all 100 problems, official prompt, greedy, official eval (fp32, 1e-4), run on the HPC: correctness (fast_0) only,
+because the shared HPC GPU makes official timing invalid. Compared with the same model's official L1 without
+steering (grpo10_l1: 38%, Vast). Difference reported with the problems gained / lost.
