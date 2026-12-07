@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Rajvansh Malhotra" />
+  <meta name="author" content="Abhisek Kumar Sah" />
+  <meta name="author" content="Sachin Kumar" />
+  <title>Autonomous GPU Cluster Optimization</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <link rel="stylesheet" href="style.css" />
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Autonomous GPU Cluster Optimization</h1>
+<p class="author">Rajvansh Malhotra</p>
+<p class="author">Abhisek Kumar Sah</p>
+<p class="author">Sachin Kumar</p>
+<p class="date">End-semester report, December 2026</p>
+</header>
+
+<div class="titlepage">
+<p><span>DEPARTMENT OF COMPUTER ENGINEERING</span><br />
+<span><strong>AUTONOMOUS GPU CLUSTER OPTIMIZATION</strong></span><br />
+<span>A self-healing cluster agent and a self-improving GPU-kernel agent</span><br />
+Bachelor of Technology<br />
+in<br />
+Computer Engineering<br />
+Submitted by<br />
+RAJVANSH MALHOTRA (123302005)<br />
+ABHISEK KUMAR SAH (123102044)<br />
+SACHIN KUMAR (123102066)<br />
+Group No.: CO-45<br />
+Project Mentor<br />
+Dr. Shweta Sharma<br />
+NATIONAL INSTITUTE OF TECHNOLOGY KURUKSHETRA<br />
+Kurukshetra 136119, India<br />
+End-semester report, December 2026</p>
+</div>
+<h1 class="unnumbered" id="undertaking">Undertaking</h1>
+<p>We, the undersigned, declare that the project report entitled <em>Autonomous GPU Cluster Optimization</em> submitted to the Department of Computer Engineering, National Institute of Technology Kurukshetra, in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Engineering, is our own work carried out under the guidance of Dr. Shweta Sharma. The work has not been submitted elsewhere for any other degree or diploma. Wherever the work of others has been used, it has been duly acknowledged and cited.</p>
+<p>Rajvansh Malhotra (123302005) Abhisek Kumar Sah (123102044) Sachin Kumar (123102066)</p>
+<h1 class="unnumbered" id="certificate">Certificate</h1>
+<p>This is to certify that the project report entitled “Autonomous GPU Cluster Optimization”, submitted by the students of Group CO-45, namely Rajvansh Malhotra (123302005), Abhisek Kumar Sah (123102044) and Sachin Kumar (123102066), in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Engineering at the National Institute of Technology, Kurukshetra, during the academic year 2026–27, is an authentic record of bona fide work carried out by them under my supervision and guidance. To the best of my knowledge, the work has not been submitted elsewhere for the award of any other degree or diploma.</p>
+<p>Dr. Shweta Sharma<br />
+Project Supervisor / Guide<br />
+Department of Computer Engineering<br />
+NIT Kurukshetra</p>
+<h1 class="unnumbered" id="acknowledgements">Acknowledgements</h1>
+<p>We are thankful to our project mentor, Dr. Shweta Sharma, for her constant support, guidance and patience throughout the duration of this work. Her continuous feedback shaped the quality of this project. We also thank the department for access to its shared H100 computing server, on which a large part of the experiments in this report were run.</p>
+<p>Lastly, we extend our heartfelt thanks to our families and friends for their constant motivation and unconditional support, which helped us stay focused and complete this project.</p>
+<h1 class="unnumbered" id="preface">Preface</h1>
+<p>This report describes the complete project <em>Autonomous GPU Cluster Optimization</em>. The system keeps AI training efficient on a few mixed GPUs in two ways. Its first part, presented at the mid-semester evaluation, is a reinforcement-learning agent that maximises <em>goodput</em>: it keeps training running when a machine crashes or slows down by waiting, rebalancing, evicting or readmitting machines. Its second part, the main work of the second half of the semester, is a <em>kernel agent</em>: a small language model (1.7 billion parameters) that writes GPU programs (Triton kernels) to make each machine’s computation faster, checks every program with a strict verifier, and tries to improve itself from its own verified work (recursive self-improvement, RSI).</p>
+<p>All kernel results in this report use the official KernelBench benchmark and its own evaluation scripts, run on NVIDIA H100 GPUs. Every experiment was designed and written down before it was run, and negative results are reported alongside positive ones. Experiments still running when this report was written are listed as such in Chapter 8.</p>
+<h1 class="unnumbered" id="abstract">Abstract</h1>
+<p>Training AI models efficiently needs two things: keeping every machine busy (goodput) and making every machine compute fast (model FLOPs utilisation, MFU). We present a system with one agent for each.</p>
+<p>The <strong>cluster agent</strong> is a Maskable-PPO policy that chooses among eleven recovery actions at every training step from 33 per-machine measurements, deciding in 0.17 ms. In a calibrated simulator, over 30 unseen scenarios per difficulty level and three training seeds, it ties the best fixed rule under mild faults and beats it by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.3</mn></mrow><annotation encoding="application/x-tex">+3.3</annotation></semantics></math> (95% CI <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>+</mo><mn>1.5</mn><mo>,</mo><mo>+</mo><mn>5.3</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[+1.5,+5.3]</annotation></semantics></math>) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>12.2</mn></mrow><annotation encoding="application/x-tex">+12.2</annotation></semantics></math> points (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>+</mo><mn>8.6</mn><mo>,</mo><mo>+</mo><mn>16.2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[+8.6,+16.2]</annotation></semantics></math>) of the Oracle’s goodput under heavy faults.</p>
+<p>The <strong>kernel agent</strong> writes Triton GPU kernels with a 1.7B-parameter model (Qwen3-1.7B, further trained by us with GRPO). On the official KernelBench Level 1 benchmark (100 problems, fp32, tolerance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>, H100), our agent, which samples several kernels, verifies them, and asks the model to make the fastest correct one faster, produces a correct kernel for <strong>49%</strong> of problems, faster than eager PyTorch for 14% and faster than <code>torch.compile</code> for <strong>9%</strong> (the model alone: 42% / 10% / 3%). On KernelBench Level 2, where an operator such as a convolution is followed by several cheap operations, the model first solved 1 of 25 problems; teaching it the compiler’s strategy (keep the heavy operator on cuDNN/cuBLAS, fuse the rest into one Triton kernel) through 117 automatically written and verified examples raised this to <strong>16/25</strong>. That model forgot single-operator skills (L1 8%); low-rank adaptation with replay of its own old kernels kept L1 at 41% while reaching 7/25 on Level 2.</p>
+<p>We also built a recursive self-improvement (RSI) loop in which the model learns from its own verified kernels, with an accept-or-roll-back gate on 320 kernels, pruning of the update by measured contribution, growing capacity where the update helps, and choosing which layers to update from where the model internally separates correct from failed kernels. A layer analysis found that the “will this kernel be correct” signal is strongest in layers 6–11. Restricting the self-improvement update to those layers raised correctness on the 320-kernel decision test from 45.0% to 50.3% (34 kernels newly correct, 17 lost; exact paired test <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">p=0.02</annotation></semantics></math>), and the update passed the gate; on official KernelBench Level 1, however, it scored 32% against 42%, showing that the gate’s generated tasks must better match the benchmark. Outcome-conditioned activation steering at the same layers made the correct kernels faster (0.31–0.33<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> vs 0.24<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> <code>torch.compile</code>, a paired confirmation is queued).</p>
+<p><strong>Keywords:</strong> GPU kernels, Triton, KernelBench, recursive self-improvement, expert iteration, GRPO, LoRA, catastrophic forgetting, activation steering, goodput, reinforcement learning, fault tolerance.</p>
+<section class="toc"><h1 class="unnumbered">Contents</h1><nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#undertaking">Undertaking</a></li>
+<li><a href="#certificate">Certificate</a></li>
+<li><a href="#acknowledgements">Acknowledgements</a></li>
+<li><a href="#preface">Preface</a></li>
+<li><a href="#abstract">Abstract</a></li>
+<li><a href="#introduction-problem-identification-and-objectives"><span class="toc-section-number">1</span> Introduction: Problem Identification and Objectives</a>
+<ul>
+<li><a href="#statistics-and-motivation"><span class="toc-section-number">1.1</span> Statistics and Motivation</a></li>
+<li><a href="#problem-with-existing-work"><span class="toc-section-number">1.2</span> Problem with Existing Work</a></li>
+<li><a href="#our-work"><span class="toc-section-number">1.3</span> Our Work</a></li>
+<li><a href="#objectives"><span class="toc-section-number">1.4</span> Objectives</a></li>
+<li><a href="#scope-and-limitations"><span class="toc-section-number">1.5</span> Scope and Limitations</a></li>
+</ul></li>
+<li><a href="#literature-review"><span class="toc-section-number">2</span> Literature Review</a>
+<ul>
+<li><a href="#fault-tolerant-and-heterogeneous-training"><span class="toc-section-number">2.1</span> Fault-tolerant and heterogeneous training</a></li>
+<li><a href="#llm-written-gpu-kernels"><span class="toc-section-number">2.2</span> LLM-written GPU kernels</a></li>
+<li><a href="#self-improvement-training-and-representations"><span class="toc-section-number">2.3</span> Self-improvement, training and representations</a></li>
+</ul></li>
+<li><a href="#research-gaps"><span class="toc-section-number">3</span> Research Gaps</a></li>
+<li><a href="#dataset"><span class="toc-section-number">4</span> Dataset</a></li>
+<li><a href="#methodology-proposed-approach"><span class="toc-section-number">5</span> Methodology / Proposed Approach</a>
+<ul>
+<li><a href="#overview"><span class="toc-section-number">5.1</span> Overview</a></li>
+<li><a href="#part-a-cluster-agent-mid-semester-work"><span class="toc-section-number">5.2</span> Part A: cluster agent (mid-semester work)</a></li>
+<li><a href="#part-b-the-kernel-agent"><span class="toc-section-number">5.3</span> Part B: the kernel agent</a></li>
+</ul></li>
+<li><a href="#implementation-and-experimental-setup"><span class="toc-section-number">6</span> Implementation and Experimental Setup</a>
+<ul>
+<li><a href="#hardware-and-software"><span class="toc-section-number">6.1</span> Hardware and software</a></li>
+<li><a href="#official-kernelbench-protocol"><span class="toc-section-number">6.2</span> Official KernelBench protocol</a></li>
+<li><a href="#statistics-and-design-rules"><span class="toc-section-number">6.3</span> Statistics and design rules</a></li>
+</ul></li>
+<li><a href="#ch:results"><span class="toc-section-number">7</span> Results</a>
+<ul>
+<li><a href="#cluster-agent-mid-semester-results"><span class="toc-section-number">7.1</span> Cluster agent (mid-semester results)</a></li>
+<li><a href="#kernel-agent-on-official-kernelbench-level-1"><span class="toc-section-number">7.2</span> Kernel agent on official KernelBench Level 1</a></li>
+<li><a href="#level-2-teaching-the-strategy-by-example"><span class="toc-section-number">7.3</span> Level 2: teaching the strategy by example</a></li>
+<li><a href="#self-improvement-and-the-teams-ideas"><span class="toc-section-number">7.4</span> Self-improvement and the team’s ideas</a></li>
+<li><a href="#verification-and-integrity"><span class="toc-section-number">7.5</span> Verification and integrity</a></li>
+</ul></li>
+<li><a href="#conclusion-and-future-work"><span class="toc-section-number">8</span> Conclusion and Future Work</a>
+<ul>
+<li><a href="#conclusion"><span class="toc-section-number">8.1</span> Conclusion</a></li>
+<li><a href="#future-work"><span class="toc-section-number">8.2</span> Future Work</a></li>
+</ul></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav></section>
+<h1 data-number="1" id="introduction-problem-identification-and-objectives"><span class="header-section-number">1</span> Introduction: Problem Identification and Objectives</h1>
+<h2 data-number="1.1" id="statistics-and-motivation"><span class="header-section-number">1.1</span> Statistics and Motivation</h2>
+<ul>
+<li><p>Training on several computers is only as fast as its slowest member, and failures at scale are routine: Meta reported 419 unexpected interruptions in 54 days while training Llama 3 [1].</p></li>
+<li><p>Even when every machine is healthy, much of a GPU’s time is wasted: many deep-learning operations are limited by memory traffic, not arithmetic, and each separate PyTorch operation reads and writes the whole tensor again. Hand-written fused GPU kernels (for example FlashAttention) remove that traffic, but writing them needs rare expertise.</p></li>
+<li><p>Large language models can now write GPU kernels: KernelBench [7] measures this on 250 PyTorch problems with official correctness and speed rules. The strongest results use very large models; small models that a university lab can train are far weaker.</p></li>
+</ul>
+<h2 data-number="1.2" id="problem-with-existing-work"><span class="header-section-number">1.2</span> Problem with Existing Work</h2>
+<ul>
+<li><p>Fault-tolerance systems [2, 3, 4, 5] target large clusters of identical accelerators and compare machines with each other, which fails on a small mixed cluster.</p></li>
+<li><p>Kernel-writing models either rely on very large models or on fixed prompting; small models fail most problems, and prompt instructions alone do not change their habits (Chapter 7).</p></li>
+<li><p>Self-improvement loops for code (expert iteration, STaR, ReST) [12, 14, 15] are known to plateau, and training a small model on narrow new data makes it forget old skills; how to self-improve without that damage is open.</p></li>
+<li><p>Kernel benchmarks can be gamed: a “kernel” may return a cached value, skip work, or be checked only on one input shape. Results need a strict verifier and an uncontaminated test set.</p></li>
+</ul>
+<h2 data-number="1.3" id="our-work"><span class="header-section-number">1.3</span> Our Work</h2>
+<ul>
+<li><p><strong>Cluster agent</strong> (mid-semester work, completed): calibrated simulator, per-machine detector, Oracle, Maskable-PPO agent, live demonstration on real processes.</p></li>
+<li><p><strong>A strict kernel checker</strong>: hidden input values at several scales, two input shapes, training and evaluation mode, Triton launch counting, banned-code scanning. It catches all 9 planted cheat types.</p></li>
+<li><p><strong>A kernel agent</strong> (search, verification and “make it faster” feedback with measured speed and memory-bandwidth use) evaluated on official KernelBench Levels 1 and 2.</p></li>
+<li><p><strong>Teaching by example from the compiler’s strategy</strong>: 240 new, decontaminated Level-2-style problems and automatically written, verified fused solutions.</p></li>
+<li><p><strong>A self-improvement (RSI) research platform</strong>: an expert-iteration loop with a significance-tested gate and roll-back, faithful prune-and-grow of the update, representation-guided layer selection, outcome-conditioned activation steering, forgetting controls (LoRA, replay, weight interpolation), and a mixture of LoRA experts (queued). The layer-selected update gained 5.3 points on the decision test (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">p=0.02</annotation></semantics></math>) but not on official Level 1.</p></li>
+</ul>
+<h2 data-number="1.4" id="objectives"><span class="header-section-number">1.4</span> Objectives</h2>
+<ol>
+<li><p>Build and evaluate a self-healing agent for a small mixed cluster. <strong>Done (simulator; live demo on one Mac).</strong></p></li>
+<li><p>Build a strict verifier that rejects fake kernels. <strong>Done: 9/9 planted cheats caught.</strong></p></li>
+<li><p>Build a kernel agent and evaluate it on the official KernelBench rules. <strong>Done: L1 49% correct, 9% faster than torch.compile.</strong></p></li>
+<li><p>Improve the model on harder, fused problems (Level 2) without contaminating the test set. <strong>Done: 1/25 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math> 16/25.</strong></p></li>
+<li><p>Test whether the model can improve itself (RSI) and whether the team’s ideas (pruning, layer selection, steering, experts) help, with tests large enough to trust. <strong>Done: the loop runs end to end; the layer-selected update raised the decision score from 45.0% to 50.3% (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">p=0.02</annotation></semantics></math>), but official Level 1 gave 32% vs 42%, so it was not adopted (Chapter 7).</strong></p></li>
+</ol>
+<h2 data-number="1.5" id="scope-and-limitations"><span class="header-section-number">1.5</span> Scope and Limitations</h2>
+<p>Kernel results use KernelBench Levels 1 and 2 in fp32 on NVIDIA H100 GPUs. Official speed numbers come only from a dedicated (rented) H100; the department’s H100 is shared with other users, so on it we report official correctness only. The kernel model has 1.7 billion parameters; larger models were outside our compute budget. The cluster agent was evaluated in a calibrated simulator and on one Mac; real multi-laptop runs were not completed because the planned NVIDIA laptops were not available (one turned out to have no NVIDIA GPU).</p>
+<h1 data-number="2" id="literature-review"><span class="header-section-number">2</span> Literature Review</h1>
+<h2 data-number="2.1" id="fault-tolerant-and-heterogeneous-training"><span class="header-section-number">2.1</span> Fault-tolerant and heterogeneous training</h2>
+<div id="tab:survey1">
+<table>
+<caption>Related work on cluster fault tolerance and heterogeneous training</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Paper (venue)</th>
+<th style="text-align: left;">Focus</th>
+<th style="text-align: left;">Approach</th>
+<th style="text-align: left;">Limitation for our setting</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">GREYHOUND [2] (ATC 2025)</td>
+<td style="text-align: left;">Fail-slows in hybrid-parallel training</td>
+<td style="text-align: left;">Detects and mitigates slow nodes</td>
+<td style="text-align: left;">No wait-vs-act decision by goodput</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Minder [3] (NSDI 2025)</td>
+<td style="text-align: left;">Faulty-machine detection</td>
+<td style="text-align: left;">Compares machines with each other</td>
+<td style="text-align: left;">Assumes alike machines</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unicron [4] (2024)</td>
+<td style="text-align: left;">Self-healing LLM training</td>
+<td style="text-align: left;">Chooses recovery plans by cost</td>
+<td style="text-align: left;">Large clusters of identical GPUs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sailor [5] (SOSP 2025)</td>
+<td style="text-align: left;">Dynamic heterogeneous training</td>
+<td style="text-align: left;">Re-plans when resources change</td>
+<td style="text-align: left;">No fault diagnosis; not for small clusters</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pollux [6] (OSDI 2021)</td>
+<td style="text-align: left;">Goodput-optimised scheduling</td>
+<td style="text-align: left;">Co-adapts resources and settings</td>
+<td style="text-align: left;">Not fault-aware</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 data-number="2.2" id="llm-written-gpu-kernels"><span class="header-section-number">2.2</span> LLM-written GPU kernels</h2>
+<div id="tab:survey2">
+<table>
+<caption>Related work on kernel generation and evaluation</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Work</th>
+<th style="text-align: left;">Focus</th>
+<th style="text-align: left;">Approach</th>
+<th style="text-align: left;">Limitation / relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">KernelBench [7] (2025)</td>
+<td style="text-align: left;">Benchmark</td>
+<td style="text-align: left;">250 PyTorch problems in 3 levels; correctness and speed vs PyTorch (fast<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mi>p</mi></msub><annotation encoding="application/x-tex">_p</annotation></semantics></math>)</td>
+<td style="text-align: left;">Our headline benchmark; a single check shape and TF32 reference convolutions leave loopholes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">KernelBook / KernelLLM [8] (2025)</td>
+<td style="text-align: left;">Training data</td>
+<td style="text-align: left;">18k PyTorch-to-Triton pairs produced by torch.compile</td>
+<td style="text-align: left;">Kernels compiled for one shape; our base model was trained on it</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TritonBench [9] (2025)</td>
+<td style="text-align: left;">Benchmark</td>
+<td style="text-align: left;">Triton operators vs PyTorch</td>
+<td style="text-align: left;">Different hardware (A100) and rules</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Kevin-32B [10] (2025)</td>
+<td style="text-align: left;">RL for kernels</td>
+<td style="text-align: left;">Multi-turn RL on KernelBench</td>
+<td style="text-align: left;">32B parameters, far beyond our budget</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PIE [11] (ICLR 2024)</td>
+<td style="text-align: left;">Faster code</td>
+<td style="text-align: left;">Training on slow<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>fast program edits</td>
+<td style="text-align: left;">Basis of our speed-DPO test</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 data-number="2.3" id="self-improvement-training-and-representations"><span class="header-section-number">2.3</span> Self-improvement, training and representations</h2>
+<div id="tab:survey3">
+<table>
+<caption>Related work on self-improvement and representation-level methods</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Work</th>
+<th style="text-align: left;">Focus</th>
+<th style="text-align: left;">Approach</th>
+<th style="text-align: left;">Relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Expert iteration [12], AlphaZero [13]</td>
+<td style="text-align: left;">Self-improvement</td>
+<td style="text-align: left;">Search improves the policy; the policy is trained on search results</td>
+<td style="text-align: left;">Structure of our RSI loop</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">STaR [14], ReST-EM [15]</td>
+<td style="text-align: left;">Self-training on own correct outputs</td>
+<td style="text-align: left;">Filter by correctness, fine-tune, repeat</td>
+<td style="text-align: left;">Known to plateau after 2–3 rounds</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GRPO [16]</td>
+<td style="text-align: left;">RL without a value model</td>
+<td style="text-align: left;">Group-relative rewards</td>
+<td style="text-align: left;">Our RL method</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DPO [17]</td>
+<td style="text-align: left;">Preference training</td>
+<td style="text-align: left;">Prefer chosen over rejected answers</td>
+<td style="text-align: left;">Speed-DPO, BiPO</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">LoRA [18], WiSE-FT [19], TIES [20]</td>
+<td style="text-align: left;">Efficient / robust fine-tuning</td>
+<td style="text-align: left;">Low-rank updates; weight interpolation; trimming small updates</td>
+<td style="text-align: left;">Forgetting controls; pruning baseline</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LoRAMoE [21], MixLoRA [22]</td>
+<td style="text-align: left;">Mixture of LoRA experts</td>
+<td style="text-align: left;">A router selects adapters</td>
+<td style="text-align: left;">Our MoE experiment</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ActAdd [23], RepE [24], ITI [25]</td>
+<td style="text-align: left;">Activation steering</td>
+<td style="text-align: left;">Add a direction to hidden states</td>
+<td style="text-align: left;">Our steering experiments</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ReFT [26], LoFiT [27], BiPO [28]</td>
+<td style="text-align: left;">Learned representation interventions</td>
+<td style="text-align: left;">Train small edits of hidden states or steering vectors</td>
+<td style="text-align: left;">Next step after computed steering</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SAE code correctness [29] (2025)</td>
+<td style="text-align: left;">Interpretability</td>
+<td style="text-align: left;">Sparse-autoencoder directions for incorrect code</td>
+<td style="text-align: left;">Detection works (F1 0.82); steering fixed 4% and broke 14.7%, matching our result</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h1 data-number="3" id="research-gaps"><span class="header-section-number">3</span> Research Gaps</h1>
+<ul>
+<li><p><strong>Mixed-hardware recovery:</strong> detectors compare machines with each other; no work weighs waiting against acting for a small mixed cluster (cluster agent, mid-semester).</p></li>
+<li><p><strong>Small kernel models:</strong> published kernel agents rely on large models; it is unclear how far a 1.7B model plus search and verification can go under the official rules.</p></li>
+<li><p><strong>Strategy, not syntax:</strong> small models write Triton but choose the wrong strategy (for example rewriting a cuDNN convolution by hand); how to teach strategy without contaminating the benchmark is open.</p></li>
+<li><p><strong>Self-improvement without damage:</strong> self-training loops plateau and narrow fine-tuning causes forgetting; mechanisms that decide <em>which part</em> of an update to keep (pruning, layer selection, experts) have not been tested for kernel generation.</p></li>
+<li><p><strong>Representation-level control of code quality:</strong> whether internal directions can turn failed or slow kernels into correct or fast ones is untested for kernels; for general code, recent work finds detection easier than steering [29].</p></li>
+<li><p><strong>Trustworthy evaluation:</strong> kernel results need verification beyond one input shape and an honest account of contamination.</p></li>
+</ul>
+<p>All novelty statements are “to our knowledge”: they rest on our own literature searches.</p>
+<h1 data-number="4" id="dataset"><span class="header-section-number">4</span> Dataset</h1>
+<div id="tab:data">
+<table>
+<caption>Benchmarks and data</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Data</th>
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">Contents</th>
+<th style="text-align: left;">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">KernelBench L1</td>
+<td style="text-align: left;">Official, commit <code>423217d</code></td>
+<td style="text-align: left;">100 single-operator problems</td>
+<td style="text-align: left;"><strong>Test only</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">KernelBench L2</td>
+<td style="text-align: left;">Official</td>
+<td style="text-align: left;">100 operator chains (e.g. conv + bias + activation)</td>
+<td style="text-align: left;"><strong>Test only</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">KernelBench L3</td>
+<td style="text-align: left;">Official</td>
+<td style="text-align: left;">50 full architectures</td>
+<td style="text-align: left;">Never used for training</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Synthetic single-op tasks (L0)</td>
+<td style="text-align: left;">Written by us</td>
+<td style="text-align: left;">Variants of common operations; L1 near-copies and validation operations removed</td>
+<td style="text-align: left;">Training</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">L2-style problems (240)</td>
+<td style="text-align: left;">Generated by <code>make_l2_test.py</code></td>
+<td style="text-align: left;">Heavy operator + 2–4 follow-up operations at L2 sizes; any problem matching an L2/L3 operation sequence removed</td>
+<td style="text-align: left;">Training</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fused solutions</td>
+<td style="text-align: left;">Written by <code>fuse_solutions.py</code>, <code>fuse_full.py</code></td>
+<td style="text-align: left;">234 elementwise-fusion and 173 full-fusion solutions, all checker-verified</td>
+<td style="text-align: left;">Training (teach by example)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Teacher data</td>
+<td style="text-align: left;">GLM-5.3-Flash via Sarvam AI (Rs. 553)</td>
+<td style="text-align: left;">1,155 verified synthetic kernels (696 usable after filtering) and 94 usable repairs</td>
+<td style="text-align: left;">Training arms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Own search data</td>
+<td style="text-align: left;">The model’s own verified kernels</td>
+<td style="text-align: left;">Correct / failed / fast / slow kernels with timings</td>
+<td style="text-align: left;">RSI, steering, probes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cluster scenarios</td>
+<td style="text-align: left;"><code>scenarios.py</code></td>
+<td style="text-align: left;">Crashes, slowdowns, network faults; 4 levels</td>
+<td style="text-align: left;">Cluster agent</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Contamination control.</strong> KernelBench L1, L2 and L3 are official test sets and never training data. One exposure is disclosed: 35 Level-2 problems were seen as prompts with rewards (never solutions) during two GRPO rounds, before Level 2 became a test set; Level-2 results are therefore also reported on the 65 unseen problems where relevant. The base model was trained by its authors on KernelBook, which they did not decontaminate against KernelBench.</p>
+<h1 data-number="5" id="methodology-proposed-approach"><span class="header-section-number">5</span> Methodology / Proposed Approach</h1>
+<h2 data-number="5.1" id="overview"><span class="header-section-number">5.1</span> Overview</h2>
+<figure>
+<img src="figures/f_overview.png" id="fig:overview" style="width:95.0%" alt="The system at a glance: from distributed training (outside) to self-improvement (inside)" /><figcaption aria-hidden="true">The system at a glance: from distributed training (outside) to self-improvement (inside)</figcaption>
+</figure>
+<figure>
+<img src="figures/f_arch_agents.png" id="fig:arch" style="width:98.0%" alt="System architecture: the cluster agent (goodput mode) and the kernel agent (MFU mode). Small plots inside the boxes are illustrations." /><figcaption aria-hidden="true">System architecture: the cluster agent (goodput mode) and the kernel agent (MFU mode). Small plots inside the boxes are illustrations.</figcaption>
+</figure>
+<figure>
+<img src="figures/f_arch_rsi.png" id="fig:archrsi" style="width:98.0%" alt="System architecture: the self-improvement loop of the kernel generator (gate bars: measured, Section 7.4)" /><figcaption aria-hidden="true">System architecture: the self-improvement loop of the kernel generator (gate bars: measured, Section 7.4)</figcaption>
+</figure>
+<p>The system has two modes (Figures <a href="#fig:overview" data-reference-type="ref" data-reference="fig:overview">5.1</a>–<a href="#fig:archrsi" data-reference-type="ref" data-reference="fig:archrsi">5.3</a>). In <em>goodput mode</em> the cluster agent keeps training running through crashes and slowdowns. In <em>MFU mode</em> the system calls the kernel agent to make each machine’s computation faster with verified kernels. The two meet in the cluster agent’s “compensate” action, which in the simulator assumes a fixed 1.25<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> speed-up; verified kernels from the kernel agent replace that assumption: a pipeline that profiles a running training job, turns the slowest operation into a task, writes and verifies a kernel, swaps it into the running job and measures the step time was built on 7 December; its first GPU run (H100, 118M-parameter GPT) verified 6 of 6 kernel tries for the bias + GELU operation and swapped the fastest into training with a maximum error of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow><annotation encoding="application/x-tex">5\times10^{-7}</annotation></semantics></math>; a clean speed measurement is the next step.</p>
+<h2 data-number="5.2" id="part-a-cluster-agent-mid-semester-work"><span class="header-section-number">5.2</span> Part A: cluster agent (mid-semester work)</h2>
+<p>At every training step the agent reads per-machine speed relative to that machine’s own normal speed, heartbeat age, share of the batch and network speed, masks actions that would change nothing, and chooses one of eleven actions (wait, rebalance, compensate, evict or readmit a specific machine) with a Maskable-PPO policy. Work is split in proportion to speed and gradients are weighted by share, so the training result equals that of one large machine. Details are in the mid-semester report.</p>
+<h2 data-number="5.3" id="part-b-the-kernel-agent"><span class="header-section-number">5.3</span> Part B: the kernel agent</h2>
+<h3 data-number="5.3.1" id="checker"><span class="header-section-number">5.3.1</span> Checker</h3>
+<p>Every kernel is run in a separate process against the PyTorch reference on hidden inputs (scaled by 1, 3, 0.01 and negative), on two input shapes, in training and evaluation mode; the checker counts Triton launches, flags “lazy” kernels that leave the work in PyTorch, and scans for banned code. Speed is timed with interleaved rounds under a GPU lock.</p>
+<h3 data-number="5.3.2" id="agent-harness"><span class="header-section-number">5.3.2</span> Agent harness</h3>
+<p>For each problem: one greedy and two sampled kernels; every kernel is checked; then two “make it faster” tries that show the model its measured speed against <code>torch.compile</code>, its share of the H100’s 3.35 TB/s memory bandwidth, and a short set of hardware principles. The fastest correct kernel is kept and scored with KernelBench’s own evaluation.</p>
+<h3 data-number="5.3.3" id="training-the-model"><span class="header-section-number">5.3.3</span> Training the model</h3>
+<ul>
+<li><p><strong>GRPO</strong> [16]: rewards for correct kernels, with a bonus for speed against <code>torch.compile</code>.</p></li>
+<li><p><strong>Teach by example (compiler strategy).</strong> Inspecting <code>torch.compile</code>’s output showed its strategy for an operator chain: keep the convolution or GEMM in cuDNN/cuBLAS and fuse the remaining operations into one Triton kernel. Its raw output (symbolic index algebra, compiler-only runtime) is not usable as training data, so we generate 240 decontaminated L2-style problems and write clean solutions with the same strategy (keep the heavy operator; one in-place fused kernel per run of elementwise operations; later also fused norms, reductions and pools). Only checker-verified solutions are used, in the model’s own reply format.</p></li>
+<li><p><strong>Forgetting controls:</strong> LoRA [18] instead of full fine-tuning, replay of the model’s own correct single-operator kernels, and weight interpolation [19] <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>θ</mi><mtext mathvariant="normal">old</mtext></msub><mo>+</mo><mi>λ</mi><msub><mi>θ</mi><mtext mathvariant="normal">new</mtext></msub></mrow><annotation encoding="application/x-tex">\theta(\lambda)=(1-\lambda)\theta_{\text{old}}+\lambda\theta_{\text{new}}</annotation></semantics></math>.</p></li>
+<li><p><strong>SFT then GRPO:</strong> supervised training on half of the L2-style problems, GRPO on the other half, so reinforcement learning only sees problems whose solutions were never shown.</p></li>
+</ul>
+<h3 data-number="5.3.4" id="self-improvement-rsi-loop"><span class="header-section-number">5.3.4</span> Self-improvement (RSI) loop</h3>
+<p>Each round: (1) <em>search</em> on training tasks (4 samples + 2 faster tries per task); (2) <em>learn</em> from the fastest correct kernel of each task (LoRA); (3) build <em>candidates</em>; (4) <em>gate</em>: score each candidate on 80 decision tasks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> 4 samples (320 kernels) and compare task by task with the current model; accept only if the score does not drop <em>and</em> more tasks improve than worsen; otherwise roll back; (5) official KernelBench Level 1 on the accepted model. Candidates:</p>
+<ul>
+<li><p><strong>Full update.</strong></p></li>
+<li><p><strong>Pruned by measured contribution</strong> (team idea 16): the update is split into 56 units (28 layers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> attention/MLP); the contribution of unit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">margin</mtext><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo>+</mo><mi>Δ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mtext mathvariant="normal">margin</mtext><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo>+</mo><mi>Δ</mi><mo>−</mo><msub><mi>Δ</mi><mi>u</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{margin}(\theta+\Delta)-\text{margin}(\theta+\Delta-\Delta_u)</annotation></semantics></math>, where margin is the per-token log-likelihood gap between correct and failed kernels on held-out tasks; units that do not help are removed.</p></li>
+<li><p><strong>Grown</strong>: retrained with LoRA rank 64 in the top-quarter units and rank 8 elsewhere.</p></li>
+<li><p><strong>Layers chosen in representation space</strong> (team ideas 6 and “vector space”): a probe is trained on each layer’s hidden states to separate correct from failed kernels; the update is applied only in the blocks where that separation is strongest.</p></li>
+<li><p><strong>GLM teacher</strong>: the same training plus verified teacher kernels.</p></li>
+</ul>
+<h3 data-number="5.3.5" id="representation-level-methods"><span class="header-section-number">5.3.5</span> Representation-level methods</h3>
+<ul>
+<li><p><strong>Layer scan:</strong> probe accuracy at all 28 layers on held-out tasks.</p></li>
+<li><p><strong>Outcome-conditioned steering</strong> (team idea): directions from same-task contrasts (correct minus failed, crash <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math> correct, wrong <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math> correct, fast minus slow), added at layer 8; a conditional arm first predicts from the state after reading the problem whether the kernel will crash, be wrong or be correct, then applies the matching transition.</p></li>
+<li><p><strong>Learned interventions</strong> (queued): a BiPO [28] steering vector trained on repair pairs, against LoRA on the same pairs.</p></li>
+<li><p><strong>Mixture of LoRA experts</strong> (queued, team idea): rank-32 experts for single-operator code, fusion and repair, chosen by a router that reads the model’s own hidden state.</p></li>
+</ul>
+<h1 data-number="6" id="implementation-and-experimental-setup"><span class="header-section-number">6</span> Implementation and Experimental Setup</h1>
+<h2 data-number="6.1" id="hardware-and-software"><span class="header-section-number">6.1</span> Hardware and software</h2>
+<div id="tab:hw">
+<table>
+<caption>Compute used</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Machine</th>
+<th style="text-align: left;">Use</th>
+<th style="text-align: left;">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">NVIDIA H100 80GB SXM (Vast.ai, rented, about $1.76/h)</td>
+<td style="text-align: left;">All official speed results</td>
+<td style="text-align: left;">Dedicated; about $65 spent</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NVIDIA H100 NVL 96GB (department)</td>
+<td style="text-align: left;">Training, checking, official correctness</td>
+<td style="text-align: left;">Shared with other users; correctness only</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Apple M2 Mac, 8 GB</td>
+<td style="text-align: left;">Cluster agent, live demo</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Software: PyTorch 2.14.1 (CUDA 13.2), Triton 3.8.0, Transformers 5.25.0, KernelBench at commit <code>423217d</code>. Base model: <code>cgpadwick2020/qwen3-1.7b-triton-grpo-run10</code> (Qwen3-1.7B trained on KernelBook and GRPO; 38% on official L1).</p>
+<h2 data-number="6.2" id="official-kernelbench-protocol"><span class="header-section-number">6.2</span> Official KernelBench protocol</h2>
+<p>KernelBench’s own prompt (Triton backend, one-shot, fp32), the model’s chat template with thinking off, greedy decoding with 4096 new tokens, KernelBench’s own code extraction, and <code>eval_from_generations</code>: fp32, tolerance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>, 5 correctness trials and 100 timing trials per problem; eager and <code>torch.compile</code> baselines timed on the same GPU. Metrics: fast<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mn>0</mn></msub><annotation encoding="application/x-tex">_0</annotation></semantics></math> (correct), fast<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mn>1</mn></msub><annotation encoding="application/x-tex">_1</annotation></semantics></math> (correct and faster than the baseline). We report all 100 problems and the 80 never used for model selection.</p>
+<h2 data-number="6.3" id="statistics-and-design-rules"><span class="header-section-number">6.3</span> Statistics and design rules</h2>
+<p>Every experiment’s primary metric was written into the project log before the run. Decisions inside the RSI loop use 320 kernels and a per-task sign test; repair tests use paired McNemar tests. We report a difference as an effect only when it is significant (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">p&lt;0.05</annotation></semantics></math>) or confirmed on the official benchmark; at 320 samples, run-to-run noise is about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\pm3</annotation></semantics></math> points (the same model scored 42.8% and 45.0% on two runs).</p>
+<h1 data-number="7" id="ch:results"><span class="header-section-number">7</span> Results</h1>
+<h2 data-number="7.1" id="cluster-agent-mid-semester-results"><span class="header-section-number">7.1</span> Cluster agent (mid-semester results)</h2>
+<div id="tab:cluster">
+<table>
+<caption>Goodput as % of the Oracle, 30 unseen scenarios per level, mean of 3 training runs</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Policy</th>
+<th style="text-align: right;">easy</th>
+<th style="text-align: right;">realistic</th>
+<th style="text-align: right;">hard</th>
+<th style="text-align: right;">chaos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Restart on crash</td>
+<td style="text-align: right;">75.5</td>
+<td style="text-align: right;">70.2</td>
+<td style="text-align: right;">68.5</td>
+<td style="text-align: right;">33.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reactive rule (best rule)</td>
+<td style="text-align: right;"><strong>97.9</strong></td>
+<td style="text-align: right;"><strong>95.3</strong></td>
+<td style="text-align: right;">92.9</td>
+<td style="text-align: right;">83.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>RL agent</strong></td>
+<td style="text-align: right;">97.1</td>
+<td style="text-align: right;">94.7</td>
+<td style="text-align: right;"><strong>96.1</strong></td>
+<td style="text-align: right;"><strong>95.5</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RL <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>−</mo><annotation encoding="application/x-tex">-</annotation></semantics></math> best rule (95% CI)</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">-0.8</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>3.3</mn></mrow><annotation encoding="application/x-tex">+3.3</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>+</mo><mn>1.5</mn><mo>,</mo><mo>+</mo><mn>5.3</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[+1.5,+5.3]</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>12.2</mn></mrow><annotation encoding="application/x-tex">+12.2</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mo>+</mo><mn>8.6</mn><mo>,</mo><mo>+</mo><mn>16.2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[+8.6,+16.2]</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>With the Mac’s measured speed (QLoRA on Qwen2.5-1.5B: 108.9 tokens/s) the agent retrained on calibrated numbers failed the easy level (53.7%, it would not evict a slow machine), and the MPC planner beat it in chaos (111.9 vs 107.0); NVIDIA and Wi-Fi speeds in that run were assumptions. In a five-minute live demonstration on one Mac (real processes, injected faults) the simple rule beat the RL agent (326 vs 296 steps; the demo used an older policy). A GPU-overload test kept 78% of training speed with the agent versus 54% without (one run each).</p>
+<h2 data-number="7.2" id="kernel-agent-on-official-kernelbench-level-1"><span class="header-section-number">7.2</span> Kernel agent on official KernelBench Level 1</h2>
+<figure>
+<img src="figures/f_l1.png" id="fig:l1" style="width:92.0%" alt="Official KernelBench Level 1 results" /><figcaption aria-hidden="true">Official KernelBench Level 1 results</figcaption>
+</figure>
+<div id="tab:l1">
+<table>
+<caption>Official KernelBench Level 1 (100 problems, H100 SXM)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">System</th>
+<th style="text-align: right;">Correct</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&gt;</mo><annotation encoding="application/x-tex">&gt;</annotation></semantics></math> eager</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&gt;</mo><annotation encoding="application/x-tex">&gt;</annotation></semantics></math> compile</th>
+<th style="text-align: right;">held-80 correct</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Base model (1 try)</td>
+<td style="text-align: right;">38%</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">33.75%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">After 2 GRPO rounds (1 try)</td>
+<td style="text-align: right;">42%</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">3%</td>
+<td style="text-align: right;">36.25%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">v3b: LoRA r64 + replay (1 try)</td>
+<td style="text-align: right;">41%</td>
+<td style="text-align: right;">11%</td>
+<td style="text-align: right;">6%</td>
+<td style="text-align: right;">37.5%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Agent: 5 tries + faster tries</strong></td>
+<td style="text-align: right;"><strong>49%</strong></td>
+<td style="text-align: right;"><strong>14%</strong></td>
+<td style="text-align: right;"><strong>9%</strong></td>
+<td style="text-align: right;">41.25%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Long expert prompt with examples (1 try)</td>
+<td style="text-align: right;">31%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">4%</td>
+<td style="text-align: right;">–</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The median speed of the agent’s correct kernels on the held-out 80 problems is 0.98<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> <code>torch.compile</code> (the model alone: 0.68<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>). The two fastest kernels were read by hand and are genuine: a depthwise convolution at 1.74<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> <code>torch.compile</code> and a fused GELU at 9.0<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> eager (1.16<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> compile). Most of the gain comes from sampling several kernels; the “make it faster” tries beat the first correct kernel by more than 3% on 2 of 82 problems.</p>
+<p><strong>Error analysis.</strong> Of 298 failed tries, 213 gave wrong numbers (115 by a large margin, 84 by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\sim5\times10^{-4}</annotation></semantics></math>), 24 crashed with illegal memory access and 15 had interface bugs. The tiny differences were all convolutions: PyTorch’s reference convolution runs cuDNN in TF32 by default, so an exact fp32 kernel fails the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math> tolerance; rounding inputs to TF32 (round-to-nearest-even) matched the reference exactly in our test. A prompt rule telling the model this did not help (4 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math> 5 of 38 convolution problems; the rule was used in 14% of tries). This issue is known (KernelBench-Verified gives the baseline TF32), so we do not claim it.</p>
+<h2 data-number="7.3" id="level-2-teaching-the-strategy-by-example"><span class="header-section-number">7.3</span> Level 2: teaching the strategy by example</h2>
+<figure>
+<img src="figures/f_l2.png" id="fig:l2" style="width:92.0%" alt="Official KernelBench Level 2, problems 1–25" /><figcaption aria-hidden="true">Official KernelBench Level 2, problems 1–25</figcaption>
+</figure>
+<ul>
+<li><p>The model rewrote the convolution or GEMM by hand and got the indexing wrong: 1/25 (47 of 75 tries gave clearly wrong numbers). A prompt rule (“keep the heavy operator in PyTorch”) was ignored: the model still rewrote it in 70 of 75 tries, and the score stayed at 1/25.</p></li>
+<li><p>Training on 117 verified fused solutions (v1, full fine-tuning, about one minute on an H100) gave <strong>16/25 correct, 11/25 faster than eager</strong> (best 1.92<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math>), and 11 of the 18 problems never seen in any training. All 16 kernels were read by hand: each keeps the heavy operator in PyTorch and fuses part of the follow-up work in Triton.</p></li>
+<li><p>v1 forgot single-operator skill (official L1 8%): it applied the template everywhere, calling the PyTorch operation and then a fused kernel, so operations ran twice. LoRA with replay kept L1 (v2: 40%, v3b: 41%) but reached only 6–7/25 on Level 2. GRPO on the unseen half added nothing measurable (7/25).</p></li>
+</ul>
+<figure>
+<img src="figures/f_interp.png" id="fig:interp" style="width:85.0%" alt="Weight interpolation between the old and the fusion-trained model (department H100, our checker)" /><figcaption aria-hidden="true">Weight interpolation between the old and the fusion-trained model (department H100, our checker)</figcaption>
+</figure>
+<p>Weight interpolation (Figure <a href="#fig:interp" data-reference-type="ref" data-reference="fig:interp">7.3</a>) trades the two skills smoothly; no mixture keeps both.</p>
+<h2 data-number="7.4" id="self-improvement-and-the-teams-ideas"><span class="header-section-number">7.4</span> Self-improvement and the team’s ideas</h2>
+<figure>
+<img src="figures/f_rsi.png" id="fig:rsi" style="width:92.0%" alt="RSI round 1: candidates on the 320-kernel decision test" /><figcaption aria-hidden="true">RSI round 1: candidates on the 320-kernel decision test</figcaption>
+</figure>
+<div id="tab:rsi">
+<table>
+<caption>RSI round 1 (round-0 model, 20 training kernels from 48 searched tasks), paired against the current model</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Candidate</th>
+<th style="text-align: right;">Score</th>
+<th style="text-align: right;">Tasks better / worse</th>
+<th style="text-align: right;">Sign test <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Current model</td>
+<td style="text-align: right;">42.8%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Full update</td>
+<td style="text-align: right;">42.2%</td>
+<td style="text-align: right;">12 / 15</td>
+<td style="text-align: right;">0.70</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pruned by measured contribution</td>
+<td style="text-align: right;">40.9%</td>
+<td style="text-align: right;">11 / 17</td>
+<td style="text-align: right;">0.34</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Grown</td>
+<td style="text-align: right;">40.6%</td>
+<td style="text-align: right;">9 / 13</td>
+<td style="text-align: right;">0.52</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Layers from the layer scan</td>
+<td style="text-align: right;">44.4%</td>
+<td style="text-align: right;">11 / 12</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GLM teacher</td>
+<td style="text-align: right;">33.1%</td>
+<td style="text-align: right;">13 / 33</td>
+<td style="text-align: right;"><strong>0.0045</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><p>The gate worked as intended: it rejected every round-1 candidate and rolled back, and it caught the teacher data as significantly worse. In 55 of 56 update units the measured contribution was small and positive, so the pruned candidate is nearly the full update.</p></li>
+<li><p>An earlier round on the rented H100 used an 80-kernel gate; it accepted a model whose official Level-1 score was <strong>31% versus 42%</strong>. This is why the gate now uses 320 kernels and a task-level test.</p></li>
+<li><p>Diagnosis: round 1 learned from only about 20 kernels (median speed 0.48<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> <code>torch.compile</code>), too little signal for a 1.7B model. We therefore ran a round with three times the search.</p></li>
+</ul>
+<p><strong>Larger round: the layer-selected update is significantly better.</strong> The round searched 144 tasks (720 kernels, 339 correct) and trained on 72 verified kernels; prune-and-grow kept 31 of the 56 update units. On the 320-kernel decision test (Figure <a href="#fig:rsi2" data-reference-type="ref" data-reference="fig:rsi2">7.5</a>, Table <a href="#tab:rsi2" data-reference-type="ref" data-reference="tab:rsi2">7.4</a>), the update restricted to the layers found by the layer scan raised correctness from 45.0% to <strong>50.3%</strong>. Paired kernel by kernel against the current model, 34 kernels became correct and 17 became wrong (exact McNemar test <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">p=0.024</annotation></semantics></math>, counting kernels without a result as wrong; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.015</mn></mrow><annotation encoding="application/x-tex">p=0.015</annotation></semantics></math> on the 291 kernels with results in both runs), and more tasks improved than worsened (18 vs 11). The update therefore passed the gate. Its official KernelBench Level 1 evaluation, however, gave <strong>32%</strong> correct against 42% for the current model. The decision tasks are generated variants of single operations, not KernelBench problems, so a gain on them does not guarantee a gain on the benchmark; the same pattern appeared in the earlier 80-kernel gate (31% vs 42%). The next step is a gate built from held-out, benchmark-like tasks.</p>
+<figure>
+<img src="figures/f_rsi2.png" id="fig:rsi2" style="width:85.0%" alt="Larger RSI round (72 training kernels): candidates on the 320-kernel decision test" /><figcaption aria-hidden="true">Larger RSI round (72 training kernels): candidates on the 320-kernel decision test</figcaption>
+</figure>
+<div id="tab:rsi2">
+<table>
+<caption>Larger RSI round, paired against the current model (320 kernels: 80 tasks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> 4)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Candidate</th>
+<th style="text-align: right;">Score</th>
+<th style="text-align: right;">Tasks better / worse</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Current model</td>
+<td style="text-align: right;">45.0%</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Full update</td>
+<td style="text-align: right;">43.1%</td>
+<td style="text-align: right;">10 / 15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pruned by measured contribution</td>
+<td style="text-align: right;">46.6%</td>
+<td style="text-align: right;">13 / 13</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Grown</td>
+<td style="text-align: right;">44.1%</td>
+<td style="text-align: right;">12 / 15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Layers from the layer scan</strong></td>
+<td style="text-align: right;"><strong>50.3%</strong></td>
+<td style="text-align: right;"><strong>18 / 11</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">p=0.02</annotation></semantics></math>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><p>The current model scored 42.8% and 45.0% on two runs of the same test, so differences under about 3 points are noise; the 5.3-point gain is above that and significant in the paired test.</p></li>
+</ul>
+<figure>
+<img src="figures/f_layerscan.png" id="fig:layers" style="width:85.0%" alt="Layer scan: probe accuracy for correct vs crash vs wrong, per layer" /><figcaption aria-hidden="true">Layer scan: probe accuracy for correct vs crash vs wrong, per layer</figcaption>
+</figure>
+<p><strong>Layer scan.</strong> The signal that a kernel will be correct is strongest at layers 6–11 (0.62–0.66, peaking at 0.656 in layers 7 and 9, vs a 0.43 baseline). A fast-vs-slow probe scored about 0.85 at every layer including layer 1, so it identifies the kind of operation rather than the quality of the code; we do not treat it as a speed direction.</p>
+<p><strong>Steering.</strong> On 80 new tasks with 320 kernels per arm and the same seed, steering at layer 8 did not change correctness: none 29.7%, plain 29.4% (8 tasks better, 7 worse, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">p=1.0</annotation></semantics></math>), conditional 28.8% (10 / 11, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1.0</mn></mrow><annotation encoding="application/x-tex">p=1.0</annotation></semantics></math>). An earlier simpler version (cross-task directions at layer 14) scored 29% official Level 1 correctness on the department GPU, against 38% for the same unsteered model on the rented GPU (two machines, so part of the gap may be hardware). The correct kernels were faster under steering (median 0.33<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> / 0.31<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> vs 0.24<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> compile), but this comparison is not paired; a paired speed test is queued. The literature reports the same pattern for general code: detection works, steering does not fix bugs [29].</p>
+<p><strong>Other measured results.</strong> Speed-DPO on 172 fast-vs-slow pairs: 1.07<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> speed on 21 paired tasks, 8 faster / 4 slower (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.39</mn></mrow><annotation encoding="application/x-tex">p=0.39</annotation></semantics></math>), and fewer solved tasks (26 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math> 22): no gain. Earlier team ideas (weight push along the update, principle-based gates, principle maps) showed no gain or were worse in pre-registered tests.</p>
+<h2 data-number="7.5" id="verification-and-integrity"><span class="header-section-number">7.5</span> Verification and integrity</h2>
+<ul>
+<li><p>The checker catches all 9 planted cheat types; on 5,857 logged checks a standard single-shape check would have accepted 48 confirmed fakes (2.7%).</p></li>
+<li><p>Of the repairs proposed by the GLM teacher, 42% were rejected by the checker as fake or wrong, so only verified teacher data was used.</p></li>
+<li><p>All models and results are reproducible: model weights are stored in a private Hugging Face repository with a model card, and every result and script is in the project’s Git repository.</p></li>
+</ul>
+<h1 data-number="8" id="conclusion-and-future-work"><span class="header-section-number">8</span> Conclusion and Future Work</h1>
+<h2 data-number="8.1" id="conclusion"><span class="header-section-number">8.1</span> Conclusion</h2>
+<p>The system combines a self-healing cluster agent, which beats the best fixed rule by 3–12 points of goodput under heavy faults in simulation, with a kernel agent that writes verified GPU kernels. With a 1.7B model, the kernel agent produces correct kernels for 49% of the official KernelBench Level 1 problems and beats <code>torch.compile</code> on 9%. Teaching the compiler’s strategy by verified examples raised Level 2 from 1/25 to 16/25: for a small model, examples change behaviour where instructions do not, and LoRA with replay keeps the old skills. The self-improvement loop runs end to end; guided by a layer analysis that located the model’s correctness signal in layers 6–11, it produced a significant gain on its own decision test (45.0% <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math> 50.3%, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">p=0.02</annotation></semantics></math>), but official Level 1 (32% vs 42%) showed that the gate’s tasks must match the benchmark before such gains can be trusted.</p>
+<h2 data-number="8.2" id="future-work"><span class="header-section-number">8.2</span> Future Work</h2>
+<ol>
+<li><p><strong>Running and queued at the time of writing:</strong> a self-improvement gate built from held-out, benchmark-like tasks; a paired speed test of steering; learned bad<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>correct interventions (LoRA vs a BiPO steering vector, McNemar test); a mixture of LoRA experts with a representation router; and, prepared for two Kaggle T4 GPUs, a benchmark of eight distributed-training strategies while fine-tuning a speech model, plus the GPU-overload attack demonstration on real NVIDIA GPUs.</p></li>
+<li><p><strong>One model with both skills:</strong> the expert mixture above, or training data that teaches <em>when</em> to use each strategy.</p></li>
+<li><p><strong>Beating torch.compile:</strong> train on the 173 full-fusion solutions (median 0.98<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> compile, timed on the shared GPU), add an automatic tile-size tuning sweep, and measure official speed on a dedicated GPU.</p></li>
+<li><p><strong>Learned representation interventions:</strong> ReFT and LoFiT at the heads selected by the layer scan.</p></li>
+<li><p><strong>Close the loop (pipeline built):</strong> run the end-to-end pipeline on the GPU so the measured speed-up replaces the simulator’s assumed 1.25<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>×</mo><annotation encoding="application/x-tex">\times</annotation></semantics></math> compensation, and show the step time drop live.</p></li>
+<li><p><strong>Cluster agent:</strong> real multi-GPU validation, network-time normalisation, and a cost for no-op rebalances.</p></li>
+</ol>
+<h1 class="unnumbered" id="references">References</h1>
+<ol>
+<li><p>A. Grattafiori et al., “The Llama 3 Herd of Models,” Meta, arXiv:2407.21783, 2024.</p></li>
+<li><p>“GREYHOUND: Hunting Fail-Slows in Hybrid-Parallel Training at Scale,” in <em>USENIX ATC</em>, 2025.</p></li>
+<li><p>“Minder: Faulty Machine Detection for Large-scale Distributed Model Training,” in <em>USENIX NSDI</em>, 2025.</p></li>
+<li><p>“Unicron: Economizing Self-Healing LLM Training at Scale,” 2024.</p></li>
+<li><p>“Sailor: Automating Distributed Training over Dynamic, Heterogeneous, and Geo-distributed Clusters,” in <em>ACM SOSP</em>, 2025.</p></li>
+<li><p>A. Qiao et al., “Pollux: Co-adaptive Cluster Scheduling for Goodput-Optimized Deep Learning,” in <em>USENIX OSDI</em>, 2021.</p></li>
+<li><p>A. Ouyang et al., “KernelBench: Can LLMs Write Efficient GPU Kernels?,” arXiv:2502.10517, 2025.</p></li>
+<li><p>GPU MODE and Meta, “KernelBook dataset and KernelLLM,” Hugging Face, 2025.</p></li>
+<li><p>J. Li et al., “TritonBench: Benchmarking Large Language Model Capabilities for Generating Triton Operators,” 2025.</p></li>
+<li><p>Cognition AI, “Kevin-32B: Multi-Turn RL for Writing CUDA Kernels,” 2025.</p></li>
+<li><p>A. Shypula et al., “Learning Performance-Improving Code Edits,” in <em>ICLR</em>, 2024.</p></li>
+<li><p>T. Anthony, Z. Tian and D. Barber, “Thinking Fast and Slow with Deep Learning and Tree Search,” in <em>NeurIPS</em>, 2017.</p></li>
+<li><p>D. Silver et al., “A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play,” <em>Science</em>, 2018.</p></li>
+<li><p>E. Zelikman, Y. Wu, J. Mu and N. Goodman, “STaR: Bootstrapping Reasoning With Reasoning,” in <em>NeurIPS</em>, 2022.</p></li>
+<li><p>A. Singh et al., “Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models,” <em>TMLR</em>, 2024.</p></li>
+<li><p>Z. Shao et al., “DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models,” arXiv:2402.03300, 2024.</p></li>
+<li><p>R. Rafailov et al., “Direct Preference Optimization: Your Language Model is Secretly a Reward Model,” in <em>NeurIPS</em>, 2023.</p></li>
+<li><p>E. J. Hu et al., “LoRA: Low-Rank Adaptation of Large Language Models,” in <em>ICLR</em>, 2022.</p></li>
+<li><p>M. Wortsman et al., “Robust fine-tuning of zero-shot models,” in <em>CVPR</em>, 2022.</p></li>
+<li><p>P. Yadav et al., “TIES-Merging: Resolving Interference When Merging Models,” in <em>NeurIPS</em>, 2023.</p></li>
+<li><p>S. Dou et al., “LoRAMoE: Alleviating World Knowledge Forgetting in Large Language Models via MoE-Style Plugin,” arXiv:2312.09979, 2023.</p></li>
+<li><p>D. Li et al., “MixLoRA: Enhancing Large Language Models Fine-Tuning with LoRA-based Mixture of Experts,” arXiv:2404.15159, 2024.</p></li>
+<li><p>A. Turner et al., “Steering Language Models With Activation Engineering,” arXiv:2308.10248, 2023.</p></li>
+<li><p>A. Zou et al., “Representation Engineering: A Top-Down Approach to AI Transparency,” arXiv:2310.01405, 2023.</p></li>
+<li><p>K. Li et al., “Inference-Time Intervention: Eliciting Truthful Answers from a Language Model,” in <em>NeurIPS</em>, 2023.</p></li>
+<li><p>Z. Wu et al., “ReFT: Representation Finetuning for Language Models,” in <em>NeurIPS</em>, 2024.</p></li>
+<li><p>F. Yin, X. Ye and G. Durrett, “LoFiT: Localized Fine-tuning on LLM Representations,” in <em>NeurIPS</em>, 2024.</p></li>
+<li><p>Y. Cao et al., “Personalized Steering of Large Language Models: Versatile Steering Vectors Through Bi-directional Preference Optimization,” in <em>NeurIPS</em>, 2024.</p></li>
+<li><p>K. Tahimic et al., “Mechanistic Interpretability of Code Correctness in LLMs via Sparse Autoencoders,” arXiv:2510.02917, 2025.</p></li>
+</ol>
+</body>
+</html>
