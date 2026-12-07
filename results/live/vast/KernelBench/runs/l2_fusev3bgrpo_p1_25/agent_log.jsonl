@@ -16,3 +16,43 @@
 {"pid": 8, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 18:4:\n    sm = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, S, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < S\n        v = tl.load(x_ptr + base + offs, mask=m,..."}
 {"pid": 9, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
 {"pid": 9, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.443551', '0.565972'])"}
+{"pid": 10, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: operation not supported on global/shared address space\nSearch for `cudaErrorInvalidAddressSpace' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 717 (CUDA_ERROR_INVALID_ADDRESS_SPACE) from cuCtxSynchronize_v2\n\n"}
+{"pid": 10, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "'int' object is not subscriptable"}
+{"pid": 11, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "TypeError: GroupNorm.__init__() missing 1 required positional argument: 'num_channels'"}
+{"pid": 11, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.72, "err": ""}
+{"pid": 12, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 25:50:\n    mean = tot / C\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, C, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < C\n        v = tl.load(x_ptr ..."}
+{"pid": 12, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 26:15:\n    mean = tot / n\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, n, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        mask = offs < n\n        c = g * CPG + o..."}
+{"pid": 13, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 1, 128, 128]), got torch.Size([16, 1, 32, 128, 128])"}
+{"pid": 13, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 1, 128, 128]), got torch.Size([16, 1, 32, 128, 128])"}
+{"pid": 14, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([1024, 1]), got torch.Size([8192, 1])"}
+{"pid": 14, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "tuple index out of range"}
+{"pid": 15, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['5.818655', '6.361156'])"}
+{"pid": 15, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "'CompiledKernel' object has no attribute 'shape'"}
+{"pid": 16, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 16, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 6.78, "err": ""}
+{"pid": 17, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 4.41, "err": ""}
+{"pid": 17, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 4.41, "err": ""}
+{"pid": 18, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 18:26:\n    sm = tl.zeros([BLOCK], tl.float32)\n    for ch in range(0, R, BLOCK):\n        offs = ch + tl.arange(0, BLOCK)\n        m = offs < R\n        c = g * CPG + offs // S\n        v = tl.load(x..."}
+{"pid": 18, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 15:4:\n    m = tl.full([BLOCK], float('-inf'), tl.float32)\n    s = tl.zeros([BLOCK], tl.float32)\n    for d in range(0, D, BLOCK):\n        offs = d + tl.arange(0, BLOCK)\n        mask = offs < D\n  ..."}
+{"pid": 19, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 11.9, "err": ""}
+{"pid": 19, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 11.8, "err": ""}
+{"pid": 20, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.239297', '1.116214'])"}
+{"pid": 20, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['51.325321', '51.612122'])"}
+{"pid": 21, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['10.744562', '10.597049'])"}
+{"pid": 21, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['3.419828', '3.442304'])"}
+{"pid": 22, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 17:67:\n    sm = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, R, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < R\n        c = g * CPG + offs // S\n        v = tl...."}
+{"pid": 22, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: operation not supported on global/shared address space\nSearch for `cudaErrorInvalidAddressSpace' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 717 (CUDA_ERROR_INVALID_ADDRESS_SPACE) from cuCtxSynchronize_v2\n\n"}
+{"pid": 23, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 1, 22, 30, 30])"}
+{"pid": 23, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128]), got torch.Size([128, 1, 22, 30, 30])"}
+{"pid": 24, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 24, 30, 30]), got torch.Size([128, 24, 22, 30, 30])"}
+{"pid": 24, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 25, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 254, 254]), got torch.Size([128, 64, 254, 254])"}
+{"pid": 25, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 1, 254, 254]), got torch.Size([128, 64, 254, 254])"}
+{"pid": 1, "stage": "roofline", "mb": 1577.616384, "floor_ms": 0.470930263880597, "pct": 13.009123311618701}
+{"pid": 2, "stage": "roofline", "mb": 2684.502528, "floor_ms": 0.8013440382089552, "pct": 11.801826777746026}
+{"pid": 3, "stage": "roofline", "mb": 201.548548, "floor_ms": 0.060163745671641795, "pct": 0.5570717191818685}
+{"pid": 9, "stage": "roofline", "mb": 335.577088, "floor_ms": 0.10017226507462687, "pct": 3.43055702310366}
+{"pid": 11, "stage": "roofline", "mb": 210.799104, "floor_ms": 0.06292510567164179, "pct": 2.3134230026338893}
+{"pid": 16, "stage": "roofline", "mb": 2684.502272, "floor_ms": 0.8013439617910447, "pct": 11.81923247479417}
+{"pid": 17, "stage": "roofline", "mb": 1577.615872, "floor_ms": 0.4709301110447761, "pct": 10.67868732527837}
+{"pid": 19, "stage": "roofline", "mb": 4328.801024, "floor_ms": 1.2921794101492539, "pct": 10.950672967366556}
