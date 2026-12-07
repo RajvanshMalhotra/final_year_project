@@ -285,3 +285,13 @@ Both: official L2 1-25 + official L1 greedy. Pick rule: among variants with L1 f
 Official L1 greedy one-shot: fuse_sft2 40% all100 (r2 42%, v1 8%), held80 32.5% (r2 36.25%); faster than compile 8%
 (r2 greedy 3%), faster than eager 12% (r2 10%). So LoRA + replay keeps L1 within noise but keeps less of the L2 gain
 (6/25 vs v1 16/25). v3a / v3b running to get both.
+
+## 7 Dec 00:50 UTC: v3a L2 and the HPC interpolation sweep (partial)
+
+v3a (full fine-tuning + replay, v3 data: 120 half-A solutions of which most full fusion): official L2 1-25 6/25
+correct, 5/25 faster than eager, 2/25 faster than compile, median 1.05x eager / 0.64x compile. Same correct count as
+v2 and far below v1 (16/25): adding replay and the harder full-fusion solutions did not keep v1's gain. L1 pending.
+WiSE-FT sweep on the HPC (round-0 model + full SFT on half A elementwise solutions; our checker, correctness only):
+lam 0: L1-style selection pass@1 70%, held-out L2-style 15% (9/30 tasks); lam 0.25: 72.5%, 11% (8/30);
+lam 0.5: 52.5%, 82% (28/30). lam 0.75 / 1 pending. Interpolation trades the two skills smoothly; no free point yet.
+Backups (private HF repo raj0002/scooby-kernel-models): v1_fuse_fullft and r2_grpo uploaded (6 files each).
