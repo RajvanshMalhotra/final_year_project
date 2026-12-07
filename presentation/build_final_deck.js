@@ -168,6 +168,11 @@ s.addNotes("Six gaps. The kernel side is the focus of the second half: small mod
 // ---------------------------------------------------------------- methodology
 pres.addSection({ title: "Methodology / Proposed Approach" });
 s = contentSlide("Methodology / Proposed Approach");
+s.addText("System architecture", { placeholder: "title" });
+s.addImage({ path: path.join(__dirname, "deck_charts", "architecture.png"), x: 0.6, y: 1.4, w: 12.1, h: 5.45, objectName: "architecture" });
+s.addNotes("Three parts. Goodput mode runs every training step: a detector compares each node with its own normal and the RL agent picks an action. When it chooses compensate, MFU mode profiles the job, turns the slow operation into a task, the kernel model writes candidates, the strict checker and benchmark keep the fastest correct one, and it is hot-swapped into training; the measured speed-up goes back to the cluster agent. Between rounds, verified kernels train the generator, and a 320-kernel gate keeps only real gains.");
+
+s = contentSlide("Methodology / Proposed Approach");
 s.addText("One system, two agents", { placeholder: "title" });
 card(s, 0.6, 1.5, 5.9, 4.7, "Goodput mode: cluster agent", "Every training step: per-machine speed vs its own normal, heartbeat age, batch share, network speed (33 inputs).\n\nMaskable-PPO chooses 1 of 11 actions: wait, rebalance, compensate, evict or readmit a machine. 0.17 ms per decision.\n\nWork split by speed; gradients weighted by share, so the result equals one big machine.", HEX.blue, "cluster agent");
 card(s, 6.8, 1.5, 5.9, 4.7, "MFU mode: kernel agent", "A 1.7B model (Qwen3-1.7B, further trained by us) writes Triton GPU kernels.\n\nA strict checker verifies every kernel; the fastest correct one is kept.\n\nThe model tries to improve itself from its own verified kernels (RSI).\n\nVerified kernels are meant to replace the simulator's assumed 1.25x 'compensate' speed-up.", HEX.orange, "kernel agent");
