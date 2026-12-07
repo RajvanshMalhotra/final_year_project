@@ -104,6 +104,12 @@ Object.entries(SECTION_NO).forEach(([name, no], i) => {
 });
 s.addNotes("The talk follows the six parts required by the department notice.");
 
+// ---------------------------------------------------------------- the system at a glance (nested view)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Introduction" });
+s.addText("The system at a glance", { placeholder: "title" });
+s.addImage({ path: path.join(__dirname, "deck_charts", "overview.png"), x: 0.85, y: 1.38, w: 11.6, h: 5.57, objectName: "overview" });
+s.addNotes("From the outside in: many GPUs train one model; our system watches that job; its cluster agent keeps every GPU useful; when a GPU is slow it can call the kernel agent to make the GPU compute faster; and the kernel agent improves itself from its own verified kernels.");
+
 // ---------------------------------------------------------------- 2 problem
 pres.addSection({ title: "Problem Identification and Objectives" });
 s = contentSlide("Problem Identification and Objectives");
