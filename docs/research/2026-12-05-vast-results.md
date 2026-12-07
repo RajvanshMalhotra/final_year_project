@@ -412,3 +412,15 @@ Pre-registered paired speed test for steering v3 (7 Dec 15:10 UTC): re-check and
 the same GPU (checker's interleaved timing); per task, best speed vs compile among correct kernels, plain and
 conditional vs none, on tasks correct in both arms. Primary: sign test on tasks >5% faster vs >5% slower; secondary:
 geometric-mean speed ratio. Shared HPC GPU: relative (same-task, interleaved) comparison only. Runs after the RSI round.
+
+## 7 Dec 15:30 UTC, pre-registered: bad -> correct, LEARNED (fixtrain.py)
+
+Literature check: Tahimic et al. 2025 (arXiv 2510.02917) find SAE "incorrect code" directions detect bugs well
+(F1 0.82) but steering along them fixed 4.04% of errors and corrupted 14.66% of code: consistent with our computed-
+direction nulls (v2, v3). Methods that LEARN the intervention do better in the literature: ReFT/LoReFT (Wu et al.
+2024, learned low-rank interventions on hidden states), BiPO (Cao et al. 2024, steering vector trained with a
+DPO-style objective), LoFiT (Yin et al. 2024, learned head offsets at probe-selected heads).
+Test (HPC, after the speed test): round-0 model; test set = every failed kernel of steering v3's "none" arm (80 tasks
+never trained on) with its checker feedback; one fix try per arm, same seed. Arms: base / LoRA r16 trained 3 epochs on
+94 verified repair pairs (synthetic training tasks) / BiPO steering vector at layer 8 trained on the same pairs
+(model frozen). Primary: fixed share, paired per failure (McNemar exact test vs base).
