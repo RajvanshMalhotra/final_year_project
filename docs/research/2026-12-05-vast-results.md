@@ -374,3 +374,6 @@ with --sft-epochs 3 (before its first training step).
 v3b official L1 (7 Dec 05:29 UTC): 41% all100 (r2 42%), held80 37.5% (r2 36.25%), faster than eager 11% (10%),
 faster than compile 6% (3%). So v3b keeps L1 (within noise) AND improves on v2 / v3a for L2 (7/25 vs 6/25): the best
 single model that does both so far. Gate (L1 >= 38%) passed -> GRPO on the unseen half B started 05:29 UTC.
+GRPO on v3b (half B, 8 steps x 8 tasks x 8 samples, 06:32 UTC): per-step correct rate 0.56 / 0.73 / 0.66 / 0.38 /
+0.52 / 0.58 / 0.56 / 0.92, median speed of correct kernels 0.92-1.03x compile (training-time timings). Steps sample
+different tasks, so no trend can be read from this; LoRA changed 3.5% of weights. Official L2 1-25 and L1 running.
