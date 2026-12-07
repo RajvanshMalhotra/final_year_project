@@ -15,7 +15,7 @@ from pptx import Presentation
 from pptx.util import Emu
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-SERIF = '"Century Schoolbook", "New Century Schoolbook", "TeX Gyre Schola", Georgia, serif'
+SERIF = "'Century Schoolbook', 'New Century Schoolbook', 'TeX Gyre Schola', Georgia, serif"
 SANS = 'Arial, Helvetica, sans-serif'
 NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 # placeholder defaults per slide master (from build_final_deck.js defineSlideMaster)
@@ -32,7 +32,7 @@ def font_of(face, default):
         return SERIF
     if face == "+mn-lt" or face == "Arial":
         return SANS
-    return f'"{face}", {default}'
+    return f"'{face}', {default}"
 
 
 def runs_html(p, dsize, dcolor, dfont):
@@ -51,7 +51,8 @@ def runs_html(p, dsize, dcolor, dfont):
             if lat is not None:
                 font = font_of(lat.get("typeface"), dfont)
         t = html.escape(r.text).replace("\n", "<br>").replace("\v", "<br>")
-        out.append(f'<span style="font-size:{size}pt;color:#{color};font-family:{font};'
+        ws = "white-space:pre;" if "Menlo" in font else ""      # keep code indentation
+        out.append(f'<span style="font-size:{size}pt;color:#{color};font-family:{font};{ws}'
                    f'font-weight:{700 if bold else 400}">{t}</span>')
     return "".join(out), dsize
 
@@ -118,6 +119,22 @@ def picture(sh):
             f'top:{inch(sh.top)};width:{inch(sh.width)};height:{inch(sh.height)};object-fit:contain">')
 
 
+def filled_shape(sh):
+    """Plain rectangle panels and horizontal rules (build_story_deck.js); None for anything else."""
+    sp = sh._element.find(f".//{NS}prstGeom")
+    geom = sp.get("prst") if sp is not None else None
+    if geom == "line":
+        ln = sh._element.find(f".//{NS}ln/{NS}solidFill/{NS}srgbClr")
+        col = ln.get("val") if ln is not None else "D6D6D2"
+        return (f'<div style="position:absolute;left:{inch(sh.left)};top:{inch(sh.top)};width:{inch(sh.width)};'
+                f'border-top:0.75pt solid #{col}"></div>')
+    fill = sh._element.find(f".//{{http://schemas.openxmlformats.org/presentationml/2006/main}}spPr/{NS}solidFill/{NS}srgbClr")
+    if geom == "rect" and fill is not None:
+        return (f'<div style="position:absolute;left:{inch(sh.left)};top:{inch(sh.top)};width:{inch(sh.width)};'
+                f'height:{inch(sh.height)};background:#{fill.get("val")}"></div>')
+    return None
+
+
 def convert(src, dst):
     prs = Presentation(src)
     W, H = inch(prs.slide_width), inch(prs.slide_height)
@@ -132,6 +149,8 @@ def convert(src, dst):
                 parts.append(table_shape(sh))
             elif sh.has_text_frame and sh.text_frame.text.strip():
                 parts.append(text_shape(sh, layout))
+            elif sh.shape_type in (1, 9) and filled_shape(sh):
+                parts.append(filled_shape(sh))
         if layout == "CONTENT":
             parts.append(f'<div style="position:absolute;left:12.2in;top:6.95in;width:0.7in;text-align:right;'
                          f'font:10pt {SANS};color:#6B6B67">{n}</div>')
