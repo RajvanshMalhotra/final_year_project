@@ -1,0 +1,18 @@
+{"pid": 1, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 3.62, "err": ""}
+{"pid": 1, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 3.62, "err": ""}
+{"pid": 2, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 2, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 7.11, "err": ""}
+{"pid": 3, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "'int' object is not subscriptable"}
+{"pid": 3, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 10.8, "err": ""}
+{"pid": 4, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.312964', '1.355744'])"}
+{"pid": 4, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 6:29:\ndef fused_mish_0(x_ptr, y_ptr, n_elements, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n_elements\n    v = tl.load(x_ptr ..."}
+{"pid": 5, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.890365', '1.902848'])"}
+{"pid": 5, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.995610', '1.995610'])"}
+{"pid": 6, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "cannot unpack non-iterable int object"}
+{"pid": 6, "stage": "sample", "try": 1, "compiled": false, "correct": false, "ms": null, "err": "invalid syntax. Maybe you meant '==' or ':=' instead of '='? (tmp1c4boqa4.py, line 41)"}
+{"pid": 7, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 30:25:\n    for start in range(0, R, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < R\n        c = g * CPG + offs // S\n        v = tl.load(x_ptr + base + offs, mask=m, other..."}
+{"pid": 7, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "dynamic_func() got multiple values for argument 'AFFINE'"}
+{"pid": 8, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 8, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 18:4:\n    sm = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, S, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < S\n        v = tl.load(x_ptr + base + offs, mask=m,..."}
+{"pid": 9, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 9, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['0.443551', '0.565972'])"}
