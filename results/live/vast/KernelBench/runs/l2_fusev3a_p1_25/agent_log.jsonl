@@ -1,0 +1,33 @@
+{"pid": 1, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 6:8:\ndef fused_relu_add_0(x_ptr, n, C, S, b_ptr, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    v = tl.load(x_ptr + offs, m..."}
+{"pid": 1, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['2.843888', '199693.656250'])"}
+{"pid": 2, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 6:8:\ndef fused_add_clamp_scale_clamp_divide_0(x_ptr, n, C, S, b_ptr, scaling_factor, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs..."}
+{"pid": 2, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 6:8:\ndef fused_add_clamp_scale_clamp_divide_0(x_ptr, n, C, S, b_ptr, scaling_factor, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs..."}
+{"pid": 3, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 22:52:\n        acc += tl.where(m, v, 0.0)\n    tot = tl.sum(acc, axis=0)\n    mean = tot / R\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, R, BLOCK):\n        offs = start + tl..."}
+{"pid": 3, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 22:52:\n        acc += tl.where(m, v, 0.0)\n    tot = tl.sum(acc, axis=0)\n    mean = tot / R\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, R, BLOCK):\n        offs = start + tl..."}
+{"pid": 4, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 7.6, "err": ""}
+{"pid": 4, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 7.71, "err": ""}
+{"pid": 5, "stage": "sample", "try": 0, "compiled": false, "correct": false, "ms": null, "err": "'[' was never closed (tmpwxgg4wsr.py, line 30)"}
+{"pid": 5, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "AcceleratorError: CUDA error: an illegal memory access was encountered\nSearch for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nThe CUDA driver logged these messages, which may provide useful details:\nSticky error detected\nReturning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) f"}
+{"pid": 6, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 16, 3, 7, 7]), got torch.Size([128, 16, 14, 30, 30])"}
+{"pid": 6, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([128, 16, 3, 7, 7]), got torch.Size([128, 16, 14, 30, 30])"}
+{"pid": 7, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['2.120260', '2.120260'])"}
+{"pid": 7, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 6:8:\ndef fused_relu_leakyrelu_gelu_sigmoid_biasadd_0(x_ptr, n, C, S, b_ptr, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n\n    ..."}
+{"pid": 8, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 7:8:\ndef fused_sum_3(x_ptr, y_ptr, n_elements, C, S, dim, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n_elements\n    v = tl.lo..."}
+{"pid": 8, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "at 6:16:\ndef fused_sum_3(x_ptr, y_ptr, n_elements, C, S, d, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n_elements\n    v = tl.loa..."}
+{"pid": 9, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 9, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 10, "stage": "sample", "try": 0, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 10, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "'int' object is not subscriptable"}
+{"pid": 11, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 28:33:\n    mean = M / T\n    acc2 = tl.zeros([BLOCK], tl.float32)\n    for start in range(0, R, BLOCK):\n        offs = start + tl.arange(0, BLOCK)\n        m = offs < R\n        c = g * CPG + offs /..."}
+{"pid": 11, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([512, 128, 17, 17]), got torch.Size([512, 128, 34, 34])"}
+{"pid": 12, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 12, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.92, "err": ""}
+{"pid": 13, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([16, 64, 1, 128, 128]), got torch.Size([16, 64, 32, 128, 128])"}
+{"pid": 13, "stage": "sample", "try": 1, "compiled": false, "correct": false, "err": "no code"}
+{"pid": 14, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output shape mismatch: Expected torch.Size([1024, 1]), got torch.Size([8192, 8192])"}
+{"pid": 14, "stage": "sample", "try": 1, "compiled": true, "correct": false, "ms": null, "err": "not enough values to unpack (expected 5, got 2)"}
+{"pid": 15, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 2.22, "err": ""}
+{"pid": 15, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 2.22, "err": ""}
+{"pid": 16, "stage": "sample", "try": 0, "compiled": true, "correct": true, "ms": 6.88, "err": ""}
+{"pid": 16, "stage": "sample", "try": 1, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 17, "stage": "sample", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['39.118862', '37.031502'])"}
