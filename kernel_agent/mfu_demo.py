@@ -96,7 +96,10 @@ def profile(model, opt, data):
             loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
         torch.cuda.synchronize()
-    groups = {"matmul (cuBLAS)": 0.0, "bias add + GELU (MLP)": 0.0, "attention": 0.0, "layernorm": 0.0, "other": 0.0}
+    # names are matched as written by PyTorch / cuBLAS; "elementwise add" holds the MLP bias adds AND the residual
+    # adds (the profiler cannot tell them apart), so it is reported as its own bucket, not as part of the target
+    groups = {"matmul (cuBLAS)": 0.0, "GELU": 0.0, "elementwise add (bias + residual)": 0.0, "attention": 0.0,
+              "layernorm": 0.0, "other": 0.0}
     for e in p.key_averages():
         t = e.device_time_total if hasattr(e, "device_time_total") else e.cuda_time_total
         n = e.key.lower()
@@ -104,8 +107,10 @@ def profile(model, opt, data):
             continue
         if any(k in n for k in ("gemm", "sgemm", "cutlass", "sm90", "sm80", "matmul")):
             groups["matmul (cuBLAS)"] += t
-        elif "gelu" in n or ("add" in n and "elementwise" in n):
-            groups["bias add + GELU (MLP)"] += t
+        elif "gelu" in n:
+            groups["GELU"] += t
+        elif "add" in n and "elementwise" in n:
+            groups["elementwise add (bias + residual)"] += t
         elif "attention" in n or "softmax" in n or "flash" in n:
             groups["attention"] += t
         elif "layer_norm" in n or "layernorm" in n:
@@ -202,7 +207,7 @@ def main():
         x = torch.randint(0, 8192, (a.batch, a.ctx + 1), device=dev, generator=g)
         return x[:, :-1], x[:, 1:]
     tokens = a.batch * a.ctx
-    event("start", gpu=gpu, params_m=round(n_params / 1e6, 1), tokens_per_step=tokens,
+    event("start", gpu=gpu, params_m=round(n_params / 1e6, 1), tokens_per_step=tokens, kernel_model=a.model,
           note="shared department GPU: timings are relative (same run, same GPU, back to back)")
 
     # 1. baseline training
@@ -212,7 +217,8 @@ def main():
     # 2. profile
     event("phase", name="profile", title="Profiling one training step")
     shares = profile(model, opt, data)
-    event("profile", shares=shares, target="bias add + GELU (MLP)")
+    event("profile", shares=shares, target="GELU",
+          note="target = the MLP's bias add + GELU; its add kernels sit inside the 'elementwise add' bucket")
     # 3. the slow op becomes a task
     rows, feats = a.batch * a.ctx, 4 * a.d
     tid = write_task(rows, feats)
@@ -257,7 +263,8 @@ def main():
     flops = 6 * n_params * tokens
     event("result", ok=True, step_ms_before=round(sb * 1e3, 2), step_ms_after=round(sa * 1e3, 2),
           speedup=round(sb / sa, 3), tokens_s_before=round(tokens / sb), tokens_s_after=round(tokens / sa),
-          tflops_before=round(flops / sb / 1e12, 1), tflops_after=round(flops / sa / 1e12, 1),
+          approx_tflops_before=round(flops / sb / 1e12, 1), approx_tflops_after=round(flops / sa / 1e12, 1),
+          tflops_note="approximate: 6 x parameters x tokens per step, attention FLOPs not counted",
           kernel_speedup_vs_compile=b.get("speedup_compile"))
 
 
