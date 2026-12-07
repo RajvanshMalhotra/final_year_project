@@ -270,10 +270,10 @@ s.addNotes("Main message in one paragraph.");
 
 s = contentSlide("Conclusion and Future Work");
 s.addText("Future work", { placeholder: "title" });
-card(s, 0.6, 1.5, 3.9, 2.4, "Running now", "3x larger RSI round · paired speed test of steering · learned bad→correct (LoRA vs BiPO) · mixture of LoRA experts", HEX.blue, "running");
+card(s, 0.6, 1.5, 3.9, 2.4, "Running now", "3x larger RSI round · paired speed test of steering · learned bad→correct (LoRA vs BiPO) · mixture of LoRA experts · Kaggle 2x T4: 8 distributed-training strategies, voice fine-tune, GPU attack", HEX.blue, "running");
 card(s, 4.7, 1.5, 3.9, 2.4, "One model, both skills", "Expert mixture with a learned router, or data that teaches when to use each strategy", HEX.blue, "both skills");
 card(s, 8.8, 1.5, 3.9, 2.4, "Beat torch.compile", "Train on 173 full-fusion solutions (0.98x compile), tile-size tuning, official speed", HEX.orange, "beat compile");
-card(s, 0.6, 4.2, 6.0, 2.4, "Live SCOOBY demo", "Profile a training run, find the slow operation, write and verify a kernel, swap it in and show the step time drop; replace the simulator's assumed 1.25x", HEX.green, "demo");
+card(s, 0.6, 4.2, 6.0, 2.4, "Live SCOOBY demo (built 7 Dec)", "Pipeline built: profile a training run, the slow operation becomes a task, write and verify a kernel, swap it in, measure the step time. Its first GPU run is queued; the measured speed-up then replaces the assumed 1.25x", HEX.green, "demo");
 card(s, 6.8, 4.2, 5.9, 2.4, "Learned representation edits", "ReFT and LoFiT at the layers and heads found by the layer scan; real multi-GPU validation of the cluster agent", HEX.green, "repr");
 s.addNotes("Four experiments are running now; the live demo connects both halves of SCOOBY.");
 
