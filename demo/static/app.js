@@ -94,8 +94,9 @@ function renderMachines(s) {
     const el = $("m-" + n.id);
     const st = effective(n);
     el.dataset.status = st;
-    el.querySelector(".m-hw").textContent =
-      n.label.replace(" · ", ", ") + (n.speed_factor < 1 ? `; runs at ${n.speed_factor.toFixed(2)}x an NVIDIA laptop` : "");
+    el.querySelector(".m-hw").textContent = s.emulated
+      ? `Emulated ${n.label.replace(" · ", ", ")}: a training process on this computer` + (n.speed_factor < 1 ? `, paced at ${n.speed_factor.toFixed(2)}x an NVIDIA laptop` : "")
+      : n.label.replace(" · ", ", ") + (n.speed_factor < 1 ? `; runs at ${n.speed_factor.toFixed(2)}x an NVIDIA laptop` : "");
     let word = STATUS_WORDS[st] || st;
     const reboot = s.reboot_in && s.reboot_in[n.id];
     if (reboot) word += `, restarts in ${Math.max(0, Math.round(reboot))} s`;
@@ -350,7 +351,7 @@ function renderMfu(s) {
   } else if (r && !r.ok) {
     $("mfu-note").textContent = `This run kept PyTorch: ${r.reason}`;
   }
-  $("mfu-light").textContent = s.kernel_speedup ? `x${s.kernel_speedup} (measured)` : "x1.25 (assumed)";
+  $("mfu-light").textContent = s.kernel_speedup ? `x${s.kernel_speedup} (measured on the GPU)` : "x1.25 (assumed)";
 }
 $("mfu-live").addEventListener("click", async () => { if (await post("/api/mfu", { action: "live" })) toast("MFU mode started on the GPU machine"); });
 $("mfu-replay").addEventListener("click", async () => { if (await post("/api/mfu", { action: "replay" })) toast("Replaying the last recorded real run"); });

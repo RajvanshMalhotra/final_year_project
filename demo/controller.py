@@ -328,8 +328,10 @@ class Controller:
     def _on_mfu_result(self, e: dict) -> None:
         sp = float(e.get("speedup") or 1.0)
         self.kernel_speedup = round(max(1.0, sp), 3)
-        self.kernel_speedup_src = (f"measured: verified Triton kernel from the kernel agent, training step "
-                                   f"{e.get('step_ms_before')} -> {e.get('step_ms_after')} ms (x{sp:.3f})")
+        self.kernel_speedup_src = (f"measured on the GPU machine: verified Triton kernel from the kernel agent, "
+                                   f"GPT training step {e.get('step_ms_before')} -> {e.get('step_ms_after')} ms "
+                                   f"(x{sp:.3f}); here it is applied as a speed factor to the emulated nodes, which "
+                                   f"do not run the kernel themselves")
         self.cfg.citations["compensate"] = "lighter mode = x%.3f, %s" % (self.kernel_speedup, self.kernel_speedup_src)
         self.state.log(time.time(), "mfu", f"MFU mode: lighter mode now uses the measured x{self.kernel_speedup} "
                                            "instead of the assumed x1.25")
@@ -420,6 +422,7 @@ class Controller:
             "timeline": [x for x in self.timeline if x["t"] >= now - 245],
             "devices": dict(self.devices), "gpu": dict(self.gpu), "attacks": dict(self.attacks),
             "mfu": self.mfu.snapshot(), "kernel_speedup": self.kernel_speedup,
+            "emulated": bool(self.spawn),           # nodes spawned here = processes on this machine emulating laptops
         })
         return s
 

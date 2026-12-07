@@ -18,7 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_CALIBRATION = os.path.join(ROOT, "calibration.json")
 
 NODE_IDS = ["mac-m2", "win-gpu-0", "win-gpu-1"]
-LABELS = {"mac-m2": "Apple M2 Mac · MLX", "win-gpu-0": "Windows laptop 1 · NVIDIA",
+# the nodes train with PyTorch (not MLX); when spawned on one Mac they emulate these machines (see the page)
+LABELS = {"mac-m2": "Apple M2 Mac", "win-gpu-0": "Windows laptop 1 · NVIDIA",
           "win-gpu-1": "Windows laptop 2 · NVIDIA"}
 # Sequences per micro-batch that fit in memory (8 GB unified Mac vs ~8 GB VRAM laptops).
 CAPS = {"mac-m2": 8, "win-gpu-0": 16, "win-gpu-1": 16}

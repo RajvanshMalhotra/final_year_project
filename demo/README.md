@@ -137,13 +137,13 @@ Tests: `pytest tests_demo -q` (53 tests, including end-to-end runs with real pro
 The page now has an **MFU mode** panel on top. Goodput mode is everything below it (three nodes, faults, RL agent).
 
 * **Run live on the GPU** runs `kernel_agent.mfu_demo` on the GPU machine (the department H100 through
-  `~/btech_final_year_project/scooby_hssh.sh`, or any command in `SCOOBY_MFU_CMD`): a 117M-parameter GPT trains with
+  `~/btech_final_year_project/scooby_hssh.sh`, or any command in `SCOOBY_MFU_CMD`): a GPT (about 118M parameters; the run prints the exact count) trains with
   PyTorch kernels, the profiler finds the slow operation (bias add + GELU after the MLP GEMM), it becomes a
   KernelBench-style task, our kernel model writes Triton kernels, our checker verifies them (hidden inputs, two
   shapes, train + eval, launch count, banned code), the fastest verified kernel is hot-swapped into the running
   training (forward = our kernel, backward = exact PyTorch math) and the step time is measured before and after.
 * The **measured** end-to-end speed-up then replaces the simulator's assumed x1.25 in the agent's "lighter mode"
-  (compensate): every node receives it and the "About" section cites it. This is where the two agents meet.
+  (compensate): every node receives it and the "About" section cites it. On one Mac the nodes are emulated, so it is applied as a speed factor; they do not run the kernel themselves. This is where the two agents meet.
 * Every live run is recorded in `demo/recordings/`. **Replay recorded run** plays the latest one back without a GPU
   (for a presentation room without network). Replay never invents data: with no recording it says so.
 
