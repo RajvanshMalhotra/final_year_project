@@ -123,6 +123,11 @@ class Controller:
         self.last_decided_step = -1
         self.last_decision_t = 0.0
         self.decisions: List[dict] = []
+        # SCOOBY MFU mode: the kernel agent's measured speed-up replaces the assumed 1.25x of "lighter mode"
+        from .mfu import MfuRunner
+        self.kernel_speedup: Optional[float] = None
+        self.kernel_speedup_src = ""
+        self.mfu = MfuRunner(self._on_mfu_result)
         self.checks: Dict[int, Dict[str, str]] = {}
         os.makedirs(RUNS, exist_ok=True)
         self.log_path = os.path.join(RUNS, datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".jsonl")
@@ -190,6 +195,8 @@ class Controller:
                         "sec_per_seq": self.cfg.sec_per_seq, "link_s": self.cfg.link_s,
                         "ctx": self.cfg.ctx, "lr": self.cfg.lr, "data_seed": self.cfg.data_seed,
                         "store_port": self.store_port, "model": self.model}))
+                    if self.kernel_speedup:
+                        await ws.send_text(json.dumps({"type": "kernel_speedup", "value": self.kernel_speedup}))
                 elif t == "hb":
                     self.state.on_heartbeat(nid, now)
                     if m.get("gpu"):
@@ -318,6 +325,17 @@ class Controller:
             n = self.state.nodes[nid]
             n.throttle, n.bw_factor = thr, bw
 
+    def _on_mfu_result(self, e: dict) -> None:
+        sp = float(e.get("speedup") or 1.0)
+        self.kernel_speedup = round(max(1.0, sp), 3)
+        self.kernel_speedup_src = (f"measured: verified Triton kernel from the kernel agent, training step "
+                                   f"{e.get('step_ms_before')} -> {e.get('step_ms_after')} ms (x{sp:.3f})")
+        self.cfg.citations["compensate"] = "lighter mode = x%.3f, %s" % (self.kernel_speedup, self.kernel_speedup_src)
+        self.state.log(time.time(), "mfu", f"MFU mode: lighter mode now uses the measured x{self.kernel_speedup} "
+                                           "instead of the assumed x1.25")
+        asyncio.get_event_loop().create_task(self.send_all(
+            [(nid, {"type": "kernel_speedup", "value": self.kernel_speedup}) for nid in NODE_IDS]))
+
     # ------------------------------------------------------------------ agent
     def set_agent(self, mode: str, now: float) -> None:
         self.runner = AgentRunner(mode, self.model_path)
@@ -401,6 +419,7 @@ class Controller:
             "log_file": self.log_path,
             "timeline": [x for x in self.timeline if x["t"] >= now - 245],
             "devices": dict(self.devices), "gpu": dict(self.gpu), "attacks": dict(self.attacks),
+            "mfu": self.mfu.snapshot(), "kernel_speedup": self.kernel_speedup,
         })
         return s
 
@@ -539,6 +558,19 @@ def create_app(ctl: Controller) -> FastAPI:
             raise HTTPException(400, "mode must be rl, rule or off")
         ctl.set_agent(mode, time.time())
         return {"agent": mode}
+
+    @app.post("/api/mfu")
+    async def api_mfu(body: dict) -> dict:
+        act = body.get("action")
+        if act == "live":
+            await ctl.mfu.start_live()
+        elif act == "replay":
+            await ctl.mfu.start_replay(body.get("file"), float(body.get("speed", 4)))
+        elif act == "stop":
+            await ctl.mfu.stop()
+        else:
+            raise HTTPException(400, "action must be live, replay or stop")
+        return {"status": ctl.mfu.status, "source": ctl.mfu.source}
 
     @app.post("/api/shutdown")
     async def api_shutdown() -> dict:

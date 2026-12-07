@@ -296,10 +296,69 @@ function render(s) {
   }
 }
 
+// ------------------------------------------------------------------ SCOOBY MFU mode
+function drawSteps(canvas, steps) {          // x = training step index; before (grey) then after (agent colour)
+  const { g, w, h } = setupCanvas(canvas);
+  const left = 44, right = w - 12, bottom = h - 18, topY = 8;
+  g.font = "12px sans-serif";
+  if (steps.length < 2) { g.fillStyle = COLOR.muted; g.fillText("No training steps yet.", left, h / 2); return; }
+  const vals = steps.map((p) => p.ms);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = Math.max(1, (hi - lo) * 0.15); lo = Math.max(0, lo - pad); hi += pad;
+  const X = (i) => left + i / (steps.length - 1) * (right - left);
+  const Y = (v) => bottom - (v - lo) / (hi - lo) * (bottom - topY);
+  g.strokeStyle = COLOR.line; g.fillStyle = COLOR.muted; g.textAlign = "right";
+  for (let k = 0; k <= 3; k++) {
+    const v = lo + (hi - lo) * k / 3, y = Y(v);
+    g.beginPath(); g.moveTo(left, y); g.lineTo(right, y); g.stroke(); g.fillText(v.toFixed(0), left - 6, y + 4);
+  }
+  ["before", "after"].forEach((ph) => {
+    g.strokeStyle = ph === "before" ? COLOR.removed : COLOR.agent; g.lineWidth = 2; g.beginPath();
+    let first = true;
+    steps.forEach((p, i) => { if (p.phase !== ph) return; first ? g.moveTo(X(i), Y(p.ms)) : g.lineTo(X(i), Y(p.ms)); first = false; });
+    g.stroke(); g.lineWidth = 1;
+  });
+  const sw = steps.findIndex((p) => p.phase === "after");
+  if (sw > 0) { g.strokeStyle = COLOR.muted; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(sw), topY); g.lineTo(X(sw), bottom); g.stroke(); g.setLineDash([]);
+    g.textAlign = "left"; g.fillStyle = COLOR.ink; g.fillText("kernel swapped in", X(sw) + 4, topY + 12); }
+}
+const STAGE_ORDER = ["train", "profile", "kernel_agent", "swap", "result"];
+function renderMfu(s) {
+  const m = s.mfu;
+  if (!m) return;
+  $("mfu-status").textContent = m.status === "idle" ? "idle" : `${m.status}: ${m.source}${m.phase ? " · " + m.phase : ""}`;
+  const cur = m.result ? "result" : (m.swap_check ? "swap" : (m.verified || m.tries.length ? "kernel_agent" : (m.profile ? "profile" : (m.steps.length ? "train" : ""))));
+  const ci = STAGE_ORDER.indexOf(cur);
+  document.querySelectorAll("#mfu-stages li").forEach((li, i) => {
+    li.classList.toggle("done", ci > i || (m.result && m.result.ok));
+    li.classList.toggle("active", i === ci && !(m.result && m.result.ok));
+  });
+  if (m.profile) {
+    const sh = m.profile.shares;
+    $("mfu-profile").innerHTML = Object.keys(sh).map((k) =>
+      `<div class="bar ${k === m.profile.target ? "target" : ""}"><span>${k}</span><span class="fill" style="width:${sh[k]}%"></span><span>${sh[k]}%</span></div>`).join("");
+  }
+  $("mfu-tries").innerHTML = m.tries.map((t) => `<tr><td>${t.tag}</td><td class="${t.correct ? "ok" : "bad"}">${t.correct ? "verified" : (t.stage || "failed")}</td><td>${t.speedup_compile ? t.speedup_compile.toFixed(2) + "x" : "–"}</td></tr>`).join("");
+  if (m.verified && m.verified.code) $("mfu-code").textContent = m.verified.code;
+  drawSteps($("chart-mfu"), m.steps);
+  const r = m.result;
+  if (r && r.ok) {
+    $("mfu-ms").textContent = `${r.step_ms_before} → ${r.step_ms_after} ms`;
+    $("mfu-speedup").textContent = `x${r.speedup}`;
+    $("mfu-note").textContent = `Checker on every kernel: hidden inputs (x1, x3, x0.01, negative), two shapes, train and eval mode, Triton launch count, banned-code scan. ` +
+      `Swap check: max difference ${m.swap_check ? m.swap_check.max_abs_diff.toExponential(1) : "–"}. ${m.start ? m.start.gpu + "; " + m.start.note : ""}`;
+  } else if (r && !r.ok) {
+    $("mfu-note").textContent = `This run kept PyTorch: ${r.reason}`;
+  }
+  $("mfu-light").textContent = s.kernel_speedup ? `x${s.kernel_speedup} (measured)` : "x1.25 (assumed)";
+}
+$("mfu-live").addEventListener("click", async () => { if (await post("/api/mfu", { action: "live" })) toast("MFU mode started on the GPU machine"); });
+$("mfu-replay").addEventListener("click", async () => { if (await post("/api/mfu", { action: "replay" })) toast("Replaying the last recorded real run"); });
+
 function connect() {
   const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/ui`);
   ws.onopen = () => ($("connection").textContent = "Live: one Mac running three training programs and the agent");
-  ws.onmessage = (m) => render(JSON.parse(m.data));
+  ws.onmessage = (m) => { const s = JSON.parse(m.data); render(s); renderMfu(s); };
   ws.onclose = () => {
     $("connection").textContent = "Lost the controller. Retrying…";
     setTimeout(connect, 1500);

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Self-healing training</title>
+<title>SCOOBY live</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="top">
   <div class="title">
-    <h1>Three laptops, one training job</h1>
+    <h1>SCOOBY: goodput mode and MFU mode</h1>
     <p class="sub" id="connection">Connecting to the controller…</p>
   </div>
   <dl class="readouts">
@@ -52,6 +52,44 @@
 </section>
 
 <main>
+  <section class="mfu" aria-label="MFU mode: the kernel agent">
+    <div class="section-head">
+      <h2>MFU mode: SCOOBY writes a faster kernel for the training it is watching</h2>
+      <div class="mfu-actions">
+        <button id="mfu-live" title="Runs on the GPU machine: profile, write kernels, verify, hot-swap">Run live on the GPU</button>
+        <button id="mfu-replay" title="Plays back a recorded real run (no GPU needed)">Replay recorded run</button>
+        <span class="hint" id="mfu-status">idle</span>
+      </div>
+    </div>
+    <ol class="mfu-stages" id="mfu-stages">
+      <li data-stage="train">Train with PyTorch kernels</li>
+      <li data-stage="profile">Profile: find the slow operation</li>
+      <li data-stage="kernel_agent">Kernel agent writes Triton kernels; checker verifies</li>
+      <li data-stage="swap">Hot-swap the fastest verified kernel</li>
+      <li data-stage="result">Measure: step time before / after</li>
+    </ol>
+    <div class="mfu-grid">
+      <figure>
+        <figcaption>Where one training step spends GPU time</figcaption>
+        <div id="mfu-profile" class="mfu-bars"><p class="hint">Run MFU mode to profile.</p></div>
+      </figure>
+      <figure>
+        <figcaption>Kernels written by our model, verified by our checker</figcaption>
+        <table class="mfu-tries"><thead><tr><th>Try</th><th>Checker</th><th>Speed vs torch.compile</th></tr></thead><tbody id="mfu-tries"></tbody></table>
+        <details><summary>Verified kernel (Triton)</summary><pre id="mfu-code"></pre></details>
+      </figure>
+      <figure>
+        <figcaption>Training step time (ms): before (PyTorch) and after (our kernel)</figcaption>
+        <canvas id="chart-mfu" height="170" role="img" aria-label="Training step time before and after the kernel swap"></canvas>
+        <dl class="readouts mfu-result">
+          <div><dt>Step time</dt><dd id="mfu-ms">–</dd></div>
+          <div><dt>Training speed-up</dt><dd id="mfu-speedup">–</dd></div>
+          <div><dt>Lighter mode now uses</dt><dd id="mfu-light">x1.25 (assumed)</dd></div>
+        </dl>
+      </figure>
+    </div>
+    <p class="hint" id="mfu-note"></p>
+  </section>
   <section class="machines" id="machines" aria-label="The three machines"></section>
 
   <section class="ribbon-wrap" aria-label="What happened, per machine">

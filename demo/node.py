@@ -129,9 +129,10 @@ class Emulator:
     throttle: float = 1.0          # injected slowdown (1 = none)
     bandwidth: float = 1.0         # injected slow link (1 = none)
     compensated: bool = False
+    kernel_speedup: float = COMPENSATE_SPEEDUP   # replaced by the MFU mode's MEASURED speed-up (controller message)
 
     def effective_speed(self) -> float:
-        return self.speed_factor * self.throttle * (COMPENSATE_SPEEDUP if self.compensated else 1.0)
+        return self.speed_factor * self.throttle * (self.kernel_speedup if self.compensated else 1.0)
 
     def compute_wait(self, count: int, compute_s: float) -> float:
         """Extra seconds so that compute takes count * sec_per_seq / speed in total."""
@@ -299,6 +300,8 @@ class NodeClient:
                     self.emu.bandwidth = float(m["factor"])
                 elif t == "compensate":
                     self.emu.compensated = bool(m["on"])
+                elif t == "kernel_speedup":    # SCOOBY MFU mode: verified kernel's measured end-to-end speed-up
+                    self.emu.kernel_speedup = max(1.0, float(m["value"]))
                 elif t == "die":           # injected crash on a real laptop (no SIGKILL across machines)
                     os._exit(137)
                 elif t == "attack":
