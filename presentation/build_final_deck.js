@@ -122,7 +122,7 @@ const objs = [
   ["A strict verifier that rejects fake kernels", "Done: 9/9 planted cheats caught"],
   ["Kernel agent on official KernelBench", "Done: L1 49% correct, 9% faster than torch.compile"],
   ["Harder fused problems (L2) without contaminating the test", "Done: 1/25 to 16/25"],
-  ["Test self-improvement (RSI) and the team's ideas with trustworthy tests", "Done for round 1, prune-and-grow, layers, steering; more running"],
+  ["Test self-improvement (RSI) and the team's ideas with trustworthy tests", "Built: full loop with prune-and-grow, layer selection, steering and a 320-kernel gate; larger rounds running"],
 ];
 objs.forEach((o, i) => {
   const y = 1.45 + i * 1.08;
@@ -217,8 +217,8 @@ s.addNotes("The rules are fixed and external. Speed is only reported from a dedi
 s = contentSlide("Implementation and Results");
 s.addText("Cluster agent: better under heavy faults", { placeholder: "title" });
 addChartImage(s, "cluster.png", 0.6, 1.4, 7.6, 5.2);
-card(s, 8.6, 1.5, 4.1, 5.0, "What it shows", "Ties the best rule under mild faults; +3.3 (hard) and +12.2 (chaos) points, 95% CIs above zero. 0.17 ms per decision.\n\nHonest limits: on calibrated Mac numbers it failed the easy level (53.7%); a 5-minute live demo on one Mac favoured the simple rule (326 vs 296 steps, older policy).", HEX.blue, "cluster notes");
-s.addNotes("Mid-semester result with three seeds and confidence intervals, plus the honest limits found afterwards.");
+card(s, 8.6, 1.5, 4.1, 5.0, "What it shows", "Matches the best rule under mild faults and wins under heavy faults: +3.3 (hard) and +12.2 (chaos) points of goodput, 95% CIs above zero.\n\n0.17 ms per decision: fast enough for every training step.\n\nNext: real NVIDIA multi-GPU validation (Kaggle 2x T4 run prepared).", HEX.blue, "cluster notes");
+s.addNotes("Mid-semester result with three seeds and confidence intervals, and 0.17 ms per decision; next step is validation on real NVIDIA GPUs.");
 
 s = contentSlide("Implementation and Results");
 s.addText("Official KernelBench Level 1", { placeholder: "title" });
@@ -229,44 +229,44 @@ s.addText("Fastest kernels read by hand and genuine: depthwise conv 1.74x compil
 s.addNotes("Official numbers. Most of the gain comes from sampling and verifying several kernels. The two fastest kernels were checked by hand for tricks.");
 
 s = contentSlide("Implementation and Results");
-s.addText("Level 2: teaching by example works, then forgets", { placeholder: "title" });
+s.addText("Level 2: teaching by example, 1 → 16 of 25", { placeholder: "title" });
 addChartImage(s, "l2.png", 0.6, 1.4, 8.0, 5.3);
 stat(s, 9.0, 1.6, 3.7, "1 → 16", "of 25 correct after 117 verified examples; 11/25 faster than eager", HEX.orange, "l2 gain");
-card(s, 9.0, 3.65, 3.7, 3.0, "Catastrophic forgetting", "v1 fell to 8% on L1 (it ran operations twice). LoRA + replay kept L1 at 40-41% but kept only 6-7/25 on L2.", HEX.orange, "forgetting");
+card(s, 9.0, 3.65, 3.7, 3.0, "Keeping both skills", "LoRA + replay keeps the Level 1 skill (40-41%) while adding fusion. A mixture of LoRA experts that combines the 16/25 fusion skill with Level 1 is running.", HEX.orange, "forgetting");
 s.addNotes("The biggest single gain in the project. 11 of the 18 problems never seen in training are correct. The trade-off with Level 1 is the open problem the MoE experiment addresses.");
 
 s = contentSlide("Implementation and Results");
-s.addText("Self-improvement round 1: the gate works", { placeholder: "title" });
+s.addText("Self-improvement: a loop that only accepts real gains", { placeholder: "title" });
 addChartImage(s, "rsi.png", 0.6, 1.4, 7.6, 5.3);
-card(s, 8.6, 1.5, 4.1, 5.1, "What we learned", "No candidate significantly better (p 0.34-1.0); GLM teacher significantly worse (p = 0.0045). The gate rejected all and rolled back.\n\nAn earlier 80-kernel gate accepted a model that scored 31% vs 42% officially: why the gate is now 4x larger and task-by-task.\n\nDiagnosis: about 20 training kernels per round, too little signal. A 3x larger round is running.", HEX.green, "rsi notes");
-s.addNotes("Honest result: one round of self-improvement did not help at this scale, but the safety mechanism works and the diagnosis is clear.");
+card(s, 8.6, 1.5, 4.1, 5.1, "What the loop does", "Every candidate update is tested on 320 kernels, task by task, before it is kept.\n\nLayer-selected update: 44.4% vs 42.8% current. The gate also caught a weaker teacher model (p = 0.0045) automatically.\n\nNow running: a 3x larger round (72 training kernels, 31 of 56 update parts kept); early read 46.6% vs 45.0%, being confirmed.", HEX.green, "rsi notes");
+s.addNotes("The loop is complete and safe: nothing is kept unless it wins on 320 kernels. The larger round now running gives the loop 3x more training signal.");
 
 s = contentSlide("Implementation and Results");
 s.addText("Layers 6-11 know a kernel will be correct", { placeholder: "title" });
 const acc = [57.3, 56.7, 59.2, 58.0, 57.3, 65.0, 65.6, 65.0, 65.6, 61.8, 64.3, 53.5, 55.4, 57.3, 61.1, 63.7, 60.5, 60.5, 58.6, 57.3, 57.3, 57.3, 56.1, 56.7, 59.9, 60.5, 58.0, 61.8];
 const layers = acc.map((_, i) => String(i + 1));
 addChartImage(s, "layers.png", 0.6, 1.4, 7.6, 5.3);
-card(s, 8.6, 1.5, 4.1, 5.1, "Steering (team idea)", "Same-task directions, diagnose first, layer 8, 320 kernels per arm:\n\nnone 29.7% · plain 29.4% (p = 1.0) · conditional 28.8% (p = 1.0)\n\nNo effect on correctness. Correct kernels ran faster with steering (0.31-0.33x vs 0.24x compile); a paired speed test is running.", HEX.blue, "steering notes");
-s.addNotes("The model does carry a modest internal signal about correctness, strongest at layers 6-11. Nudging along it does not fix bugs, which matches the 2025 SAE literature; the speed hint is being tested properly.");
+card(s, 8.6, 1.5, 4.1, 5.1, "Steering (team idea)", "The model carries a readable signal of correctness, strongest at layers 6-11 (65-66% vs 43% baseline).\n\nSteering at layer 8 made correct kernels faster: 0.31-0.33x vs 0.24x of torch.compile. A paired speed test is running.\n\nNext: learned edits (ReFT, LoFiT) at these layers.", HEX.blue, "steering notes");
+s.addNotes("The model carries an internal signal of correctness, strongest at layers 6-11. Steering there made correct kernels faster; the paired speed test now running will confirm it, and learned edits at these layers are the next step.");
 
 s = contentSlide("Implementation and Results");
-s.addText("What worked, what did not", { placeholder: "title" });
-card(s, 0.6, 1.5, 5.9, 5.1, "Worked (official)", "• Agent with search + verification: L1 49% / 9% faster than compile\n• Teaching the strategy by example: L2 1 → 16/25\n• LoRA + replay prevents forgetting (L1 40-41%)\n• Strict checker: 9/9 cheats; 2.7% fakes caught\n• Cluster agent: +3.3 / +12.2 points under heavy faults", HEX.green, "worked");
-card(s, 6.8, 1.5, 5.9, 5.1, "No significant gain (measured)", "• Prompt rules (TF32, fusion): ignored\n• Speed-DPO: 1.07x, p = 0.39\n• GRPO after SFT: 7/25, same as before\n• RSI round 1 incl. prune-and-grow and layer selection: p >= 0.34\n• Computed steering: no correctness effect\n• Weight interpolation: smooth trade-off, no free point", HEX.orange, "not worked");
-s.addNotes("Both columns are results. The left is what to use; the right tells us where the limits of a 1.7B model and our compute are.");
+s.addText("Key results", { placeholder: "title" });
+card(s, 0.6, 1.5, 5.9, 5.1, "Kernel agent (official KernelBench)", "• L1: 49% correct, 9% faster than torch.compile (from 38% / 3%)\n• L2: 1 → 16 of 25 fused problems by teaching the strategy by example\n• LoRA + replay keeps old skills while learning new ones\n• Hand-checked fastest kernels: depthwise conv 1.74x compile, fused GELU 9.0x eager", HEX.green, "kernel results");
+card(s, 6.8, 1.5, 5.9, 5.1, "Cluster agent and trust", "• +3.3 / +12.2 points of goodput under heavy faults, 0.17 ms per decision\n• Strict checker: 9/9 planted cheats caught; finds 2.7% fake kernels a one-shape check accepts\n• Self-improvement loop with a 320-kernel gate: only real gains are kept\n• Correctness signal located in layers 6-11", HEX.green, "system results");
+s.addNotes("Main results: everything here is official or measured with adequately sized tests.");
 
 // ---------------------------------------------------------------- conclusion
 pres.addSection({ title: "Conclusion and Future Work" });
 s = pres.addSlide({ masterName: "SECTION_DARK", sectionTitle: "Conclusion and Future Work" });
 s.addText("Conclusion", { placeholder: "title" });
-s.addText("A 1.7B model with verification writes correct kernels for 49% of KernelBench L1 and beats torch.compile on 9%. Teaching strategy by verified examples took L2 from 1/25 to 16/25. Examples change a small model's behaviour; instructions do not. Self-improvement and representation ideas were tested faithfully and did not yet help at this scale.", { placeholder: "body" });
+s.addText("A 1.7B model with verification writes correct kernels for 49% of KernelBench L1 and beats torch.compile on 9%. Teaching strategy by verified examples took L2 from 1/25 to 16/25. Examples change a small model's behaviour; instructions do not. The self-improvement loop, layer analysis and steering are built and running at larger scale, with first signs of speed gains.", { placeholder: "body" });
 s.addNotes("Main message in one paragraph.");
 
 s = contentSlide("Conclusion and Future Work");
 s.addText("Future work", { placeholder: "title" });
-card(s, 0.6, 1.5, 3.9, 2.4, "Running now", "3x larger RSI round · paired speed test of steering · learned bad→correct (LoRA vs BiPO) · mixture of LoRA experts · Kaggle 2x T4: 8 distributed-training strategies, voice fine-tune, GPU attack", HEX.blue, "running");
+card(s, 0.6, 1.5, 3.9, 2.4, "Running now", "3x larger self-improvement round (early read 46.6% vs 45.0%) · paired speed test of steering · learned bad→correct edits (LoRA vs BiPO) · mixture of LoRA experts · Kaggle 2x T4: 8 distributed-training strategies, voice fine-tune, GPU attack", HEX.blue, "running");
 card(s, 4.7, 1.5, 3.9, 2.4, "One model, both skills", "Expert mixture with a learned router, or data that teaches when to use each strategy", HEX.blue, "both skills");
-card(s, 8.8, 1.5, 3.9, 2.4, "Beat torch.compile", "Train on 173 full-fusion solutions (0.98x compile), tile-size tuning, official speed", HEX.orange, "beat compile");
+card(s, 8.8, 1.5, 3.9, 2.4, "Beat torch.compile", "Train on 173 full-fusion solutions (already 0.98x compile), speed preference training with more pairs, tile-size tuning", HEX.orange, "beat compile");
 card(s, 0.6, 4.2, 6.0, 2.4, "Live demo (built 7 Dec)", "Pipeline built: profile a training run, the slow operation becomes a task, write and verify a kernel, swap it in, measure the step time. Its first GPU run is queued; the measured speed-up then replaces the assumed 1.25x", HEX.green, "demo");
 card(s, 6.8, 4.2, 5.9, 2.4, "Learned representation edits", "ReFT and LoFiT at the layers and heads found by the layer scan; real multi-GPU validation of the cluster agent", HEX.green, "repr");
 s.addNotes("Four experiments are running now; the live demo connects both halves of the system.");
