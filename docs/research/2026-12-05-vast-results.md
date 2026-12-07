@@ -323,3 +323,17 @@ Other candidates on the small test (not trustworthy): pruned 65%, layers 70% (al
 Likely cause: full fine-tuning on 18 examples (several L2-style fused kernels) moved 22% of the weights: the same
 forgetting as v1. Changes for the HPC RSI run (before it starts): LoRA r16 instead of full fine-tuning, decision test
 4x bigger with a paired task-level sign test (--sel-extra 60), official L1 as the final word for every accepted round.
+
+## 7 Dec 04:00 UTC: steering v2 RESULT (properly sized): no effect; layer scan
+
+Steering v2 (80 new tasks x 4 samples = 320 per setting, same seed, paired by task): correct 30.0% (alpha 0),
+30.9% (0.5), 31.25% (1); paired: alpha 0.5 10 tasks better / 9 worse (sign test p = 1.0), alpha 1 11 / 10 (p = 1.0).
+Verdict: no detectable effect of the failed -> correct direction at layer 14. Official L1 with alpha 0.5 is being
+scored (HPC, correctness only) for the record.
+Layer scan (all 28 layers, probe trained on 96 search tasks, scored on 157 kernels of 40 other tasks; baseline 43.3%):
+correctness probe peaks at layers 6-11 (0.65-0.656), lower at 1-5 (~0.57-0.59) and 12-28 (0.535-0.637): the
+"will this kernel be correct" signal is strongest in the early-middle layers (blocks 0-1 of 4). Fast-vs-slow probe is
+~0.82-0.88 at EVERY layer including layer 1 (baseline 0.5): it reads which operation the task is (some ops are
+inherently fast vs torch.compile), not the quality of the code, so it is not evidence of a "speed direction".
+Fix found: KernelBench's eval needs the `modal` package (imported at module top); installed on the HPC before the
+HPC RSI run, whose accepted rounds are scored on official L1.
