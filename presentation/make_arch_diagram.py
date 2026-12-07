@@ -94,63 +94,67 @@ for i, (lab, hi) in enumerate([("wait", 0), ("rebalance", 0), ("compensate", 1),
 mid = by + bh / 2
 f.arrow((X["cl"] + W, mid), (X["de"], mid)); f.arrow((X["de"] + W, mid), (X["ag"], mid)); f.arrow((X["ag"] + W, mid), (X["ac"], mid))
 f.label((X["ag"] + W + X["ac"]) / 2, mid + 0.025, "action")
-ax.plot([X["ac"] + 0.13, X["ac"] + 0.13, X["cl"] + W / 2], [by, by - 0.025, by - 0.025], color="#4A4A46", lw=1.8)
-f.arrow((X["cl"] + W / 2, by - 0.025), (X["cl"] + W / 2, by))
+ax.plot([X["ac"] + 0.1, X["ac"] + 0.1, X["cl"] + 0.13], [by, by - 0.025, by - 0.025], color="#4A4A46", lw=1.8)
+f.arrow((X["cl"] + 0.13, by - 0.025), (X["cl"] + 0.13, by))
 f.label(0.45, by - 0.047, "applied to the running job; training continues", fs=9.5)
 
-# ---- B. MFU mode (bottom band)
+# ---- B. MFU mode (bottom band); flows right to left, so Profiler sits under Actions and Hot-swap under the cluster
 BY, BH = 0.01, 0.445
-f.panel(0.008, BY, 0.984, BH, "B", "MFU MODE: kernel agent", "runs on demand, when the agent chooses compensate", tx=0.03)
-by2, bh2 = BY + 0.07, 0.27
+fill, edge = PAN["B"]
+ax.add_patch(FancyBboxPatch((0.008, BY), 0.984, BH, boxstyle="round,pad=0,rounding_size=0.012", fc=fill, ec=edge, lw=1.3))
+ax.text(0.038, BY + 0.045, "B.  MFU MODE: kernel agent", ha="left", va="center", fontsize=14, fontweight="bold", color=edge)
+ax.text(0.978, BY + 0.045, "runs on demand, when the agent chooses compensate", ha="right", va="center", fontsize=10.5,
+        color=MUTED, style="italic")
+by2, bh2 = BY + 0.09, 0.27
 W2, G2 = 0.14, 0.0225
 xb = [0.03 + i * (W2 + G2) for i in range(6)]
-f.box(xb[0], by2, W2, bh2, "Profiler", "slowest op in the job", "B")
-a = f.inset(xb[0] + 0.015, by2 + 0.075, W2 - 0.03, 0.11)
+P = {"hs": 0, "be": 1, "ch": 2, "ge": 3, "ta": 4, "pr": 5}
+x = lambda k: xb[P[k]]
+f.box(x("pr"), by2, W2, bh2, "Profiler", "slowest op in the job", "B")
+a = f.inset(x("pr") + 0.015, by2 + 0.075, W2 - 0.03, 0.11)
 vals = [0.5, 0.14, 0.22, 0.08]
 a.barh(range(4), vals, color=["#A9C7BB", GREEN, "#A9C7BB", "#A9C7BB"], height=0.6)
 for k, (lab, v) in enumerate(zip(["matmul", "bias + GELU", "attention", "norm"], vals)):
     a.text(v + 0.03, k, lab, va="center", fontsize=7.5, color=INK, fontweight="bold" if k == 1 else None)
 a.set_xlim(0, 1); a.invert_yaxis()
-f.box(xb[1], by2, W2, bh2, "Task builder", "op -> PyTorch reference", "B")
-ax.add_patch(Rectangle((xb[1] + 0.015, by2 + 0.085), W2 - 0.03, 0.095, fc="#1E2A26", ec="none"))
-ax.text(xb[1] + 0.024, by2 + 0.163, "class Model:", fontsize=8.5, color="#9FE0C4", family="monospace", va="top")
-ax.text(xb[1] + 0.024, by2 + 0.128, "  gelu(x + b)", fontsize=8.5, color="#FFFFFF", family="monospace", va="top")
-f.box(xb[2], by2, W2, bh2, "Kernel generator", "Qwen3-1.7B + LoRA", "B", hi=True)
+f.box(x("ta"), by2, W2, bh2, "Task builder", "op -> PyTorch reference", "B")
+ax.add_patch(Rectangle((x("ta") + 0.015, by2 + 0.085), W2 - 0.03, 0.095, fc="#1E2A26", ec="none"))
+ax.text(x("ta") + 0.024, by2 + 0.163, "class Model:", fontsize=8.5, color="#9FE0C4", family="monospace", va="top")
+ax.text(x("ta") + 0.024, by2 + 0.128, "  gelu(x + b)", fontsize=8.5, color="#FFFFFF", family="monospace", va="top")
+f.box(x("ge"), by2, W2, bh2, "Kernel generator", "Qwen3-1.7B + LoRA", "B", hi=True)
 for k in range(4):
-    ax.add_patch(FancyBboxPatch((xb[2] + 0.015 + k * 0.004, by2 + 0.08 + k * 0.025), 0.06, 0.016,
+    ax.add_patch(FancyBboxPatch((x("ge") + 0.015 + k * 0.004, by2 + 0.08 + k * 0.025), 0.06, 0.016,
                                 boxstyle="round,pad=0,rounding_size=0.003", fc=GREEN, alpha=0.35 + 0.17 * k, ec="none"))
-ax.text(xb[2] + 0.112, by2 + 0.12, "Triton\nkernels", ha="center", va="center", fontsize=9, color=GREEN, fontweight="bold")
-f.box(xb[3], by2, W2, bh2, "Strict checker", "9/9 planted cheats caught", "B")
+ax.text(x("ge") + 0.112, by2 + 0.12, "Triton\nkernels", ha="center", va="center", fontsize=9, color=GREEN, fontweight="bold")
+f.box(x("ch"), by2, W2, bh2, "Strict checker", "9/9 planted cheats caught", "B")
 for k, lab in enumerate(["hidden inputs", "two shapes", "train + eval", "launch count", "banned code"]):
-    ax.text(xb[3] + 0.025, by2 + 0.178 - k * 0.026, "✓  " + lab, fontsize=9, va="center", color=INK)
-f.box(xb[4], by2, W2, bh2, "Benchmark", "vs torch.compile", "B")
-a = f.inset(xb[4] + 0.025, by2 + 0.09, W2 - 0.05, 0.095)
+    ax.text(x("ch") + 0.025, by2 + 0.178 - k * 0.026, "✓  " + lab, fontsize=9, va="center", color=INK)
+f.box(x("be"), by2, W2, bh2, "Benchmark", "vs torch.compile", "B")
+a = f.inset(x("be") + 0.025, by2 + 0.09, W2 - 0.05, 0.095)
 a.bar([0, 1, 2], [1.0, 0.7, 0.45], color=["#BDBDB7", "#8FA9A0", GREEN], width=0.6); a.set_ylim(0, 1.25)
 a.set_xticks([0, 1, 2]); a.set_xticklabels(["eager", "compile", "ours"], fontsize=8); a.tick_params(length=0, pad=2)
-a.text(-0.45, 1.12, "kernel time", fontsize=7.5, color=MUTED, ha="left")
-f.box(xb[5], by2, W2, bh2, "Hot-swap", "into the running job", "B", hi=True)
-a = f.inset(xb[5] + 0.015, by2 + 0.075, W2 - 0.03, 0.11)
+a.set_title("kernel time", fontsize=7.5, color=MUTED, pad=2)
+f.box(x("hs"), by2, W2, bh2, "Hot-swap", "into the running job", "B", hi=True)
+a = f.inset(x("hs") + 0.015, by2 + 0.075, W2 - 0.03, 0.11)
 st = np.r_[np.full(30, 1.0), np.full(30, 0.8)] + 0.02 * rng.standard_normal(60)
 a.plot(st, color=GREEN, lw=1.2); a.axvline(30, color=RED, ls="--", lw=0.9); a.set_ylim(0.7, 1.15)
 a.text(32, 1.08, "swap", fontsize=7.5, color=RED); a.text(1, 0.74, "step time", fontsize=7.5, color=MUTED)
 mid2 = by2 + bh2 / 2
-for i in range(5):
-    f.arrow((xb[i] + W2, mid2), (xb[i + 1], mid2))
-# refine loop: benchmark -> generator, below the boxes
-ax.plot([xb[4] + W2 / 2, xb[4] + W2 / 2, xb[2] + W2 / 2], [by2, by2 - 0.016, by2 - 0.016], color=GREEN, lw=1.6, ls="--")
-f.arrow((xb[2] + W2 / 2, by2 - 0.016), (xb[2] + W2 / 2, by2), color=GREEN, ls="--", lw=1.6)
-f.label((xb[3] + W2 / 2), by2 - 0.042, "make it faster: measured speed fed back, 2 more tries", color=GREEN, fs=9)
+for i in range(5, 0, -1):                      # profiler -> ... -> hot-swap, right to left
+    f.arrow((xb[i], mid2), (xb[i - 1] + W2, mid2))
+# make it faster: benchmark -> generator, above the boxes
+top2 = by2 + bh2
+ax.plot([x("be") + W2 / 2, x("be") + W2 / 2, x("ge") + W2 / 2], [top2, top2 + 0.022, top2 + 0.022], color=GREEN, lw=1.6, ls="--")
+f.arrow((x("ge") + W2 / 2, top2 + 0.022), (x("ge") + W2 / 2, top2), color=GREEN, ls="--", lw=1.6)
+f.label(x("ch") + W2 / 2, top2 + 0.042, "make it faster: measured speed fed back, 2 more tries", color=GREEN, fs=9)
 
-# ---- where the two agents meet (through the gap between the bands)
-gx = 0.5 * (AY + BY + BH)
-cx = X["ac"] + 0.05                       # leaves the Actions box under "compensate"
-ax.plot([cx, cx, 0.018, 0.018], [by, gx, gx, by2 + bh2 / 2], color=GREEN, lw=2.2)
-f.arrow((0.018, by2 + bh2 / 2), (xb[0], by2 + bh2 / 2), color=GREEN, lw=2.2)
-f.label(0.3, gx + 0.016, "compensate -> profile the job", color=GREEN, fs=9.5)
-ax.plot([xb[5] + W2, 0.982, 0.982, 0.95], [by2 + bh2 / 2, by2 + bh2 / 2, gx, gx], color=GREEN, lw=2.2)
-ax.plot([0.95, 0.95], [gx, gx], color=GREEN)
-f.arrow((0.95, gx), (0.95, by), color=GREEN, lw=2.2)
-f.label(0.85, gx + 0.016, "measured speed-up", color=GREEN, fs=9.5)
+# ---- where the two agents meet: two straight vertical arrows
+cx = x("pr") + W2 / 2                           # under Actions
+f.arrow((cx, by), (cx, top2), color=GREEN, lw=2.4)
+f.label(cx - 0.012, 0.5 * (by + top2), "compensate:\nprofile the job", color=GREEN, ha="right", fs=10)
+sx = X["cl"] + 0.05                             # hot-swap up into the cluster
+f.arrow((sx, top2), (sx, by), color=GREEN, lw=2.4)
+f.label(sx + 0.012, 0.5 * (by + top2), "faster kernel swapped in;\nmeasured speed-up reported", color=GREEN, ha="left", fs=10)
 f.save("arch_agents.png")
 
 # ============================================================ slide 2: self-improvement
