@@ -50,7 +50,10 @@ def _lora_config():
     # KA_LORA_PATTERN (7 Dec, prune-and-grow): per-module ranks {"layers.5.mlp.up_proj": 64, ...}, alpha = 2 x rank
     return peft.LoraConfig(r=LORA_R, lora_alpha=2 * LORA_R, lora_dropout=0.05, task_type="CAUSAL_LM", use_dora=DORA,
                            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-                           rank_pattern=pat, alpha_pattern={k: 2 * v for k, v in pat.items()})
+                           rank_pattern=pat, alpha_pattern={k: 2 * v for k, v in pat.items()},
+                           # KA_LORA_LAYERS="6-11" (7 Dec, LoRA experts): adapters only in these decoder layers
+                           layers_to_transform=(list(range(*[int(x) + i for i, x in enumerate(os.environ["KA_LORA_LAYERS"].split("-"))]))
+                                                if os.environ.get("KA_LORA_LAYERS") else None))
 
 
 def build_data(sources: list[str] | None = None) -> list[dict]:

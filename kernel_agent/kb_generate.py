@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--level", type=int, default=1)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--max-new", type=int, default=4096)
+    ap.add_argument("--problems", default=None, help="e.g. 1-25 (default: the whole level)")
     ap.add_argument("--steer-dirs", default=None, help="steer.py dirs_L<layer>.pt: add alpha * direction at that layer")
     ap.add_argument("--steer-layer", type=int, default=14)
     ap.add_argument("--steer-alpha", type=float, default=0.0)
@@ -44,6 +45,9 @@ def main():
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     probs = sorted((kb / "KernelBench" / f"level{a.level}").glob("*.py"), key=lambda p: int(p.name.split("_")[0]))
+    if a.problems:
+        lo, hi = map(int, a.problems.split("-"))
+        probs = [p for p in probs if lo <= int(p.name.split("_")[0]) <= hi]
     out = kb / "runs" / a.name
     out.mkdir(parents=True, exist_ok=True)
     tok = AutoTokenizer.from_pretrained(a.model); tok.padding_side = "left"

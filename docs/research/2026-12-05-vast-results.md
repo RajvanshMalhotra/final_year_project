@@ -424,3 +424,13 @@ Test (HPC, after the speed test): round-0 model; test set = every failed kernel 
 never trained on) with its checker feedback; one fix try per arm, same seed. Arms: base / LoRA r16 trained 3 epochs on
 94 verified repair pairs (synthetic training tasks) / BiPO steering vector at layer 8 trained on the same pairs
 (model frozen). Primary: fixed share, paired per failure (McNemar exact test vs base).
+
+## 7 Dec 16:00 UTC, pre-registered: mixture of LoRA experts with a representation router (user's idea)
+
+Literature: LoRAMoE (2312.09979), MixLoRA (2404.15159), Mixture-of-LoRAs (2403.03432), SLIM (2410.07739): routed LoRA
+experts reduce forgetting. Ours (moe.py): round-0 model; LoRA rank 8 experts only in layers 6-11 (layer scan): A own
+correct single-op kernels, B best fused L2-style solutions, C verified repair pairs; router = logistic probe on the
+layer-8 state of the official prompt (A vs B training problems), top-1. Control: one shared LoRA rank 24 on A+B+C
+(same layers). Official KernelBench (HPC, correctness): L1 100 and L2 1-25, greedy, for base, shared, moe.
+Question: does routing keep L1 at the base level while gaining L2 (where a single shared update trades one for the
+other)? Primary: L1 correct and L2 correct, moe vs shared vs base.
