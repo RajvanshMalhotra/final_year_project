@@ -151,6 +151,9 @@ def main():
     ap.add_argument("--sel-extra", type=int, default=0,
                     help="7 Dec: add this many held-out TRAINING-style tasks to the 20 selection tasks (never searched "
                          "or trained on in any round), so candidate decisions rest on a test big enough to trust")
+    ap.add_argument("--sft-epochs", type=int, default=1,
+                    help="7 Dec: with LoRA, 1 epoch on ~18 examples is so small that the bf16 merge rounds most of it "
+                         "away (smoke test: every unit's contribution was exactly 0); use 3")
     ap.add_argument("--prune-grow", action="store_true",
                     help="user's idea 16, faithful (contrib.py): candidates 'pruned_c' (keep only update units whose "
                          "removal measurably hurts on held-out kernels) and 'grown' (retrain with more LoRA rank in the "
@@ -221,7 +224,7 @@ def main():
             dfile.write_text("\n".join(json.dumps(x) for x in data) + "\n")
         sp = [b.get("speedup_compile") for b in best.values() if b.get("speedup_compile")]
         new_model, new_tok = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}", seed=a.seed + r,
-                                           epochs_override=1, data_file=str(dfile), save=False)
+                                           epochs_override=a.sft_epochs, data_file=str(dfile), save=False)
         cand = {"full": {"dir": WORK / f"{a.name}_r{r}_full"}}
         cand["full"]["changed"] = rsi_loop.push(cur, new_model, 1.0, cand["full"]["dir"])
         contrib_info = None
@@ -267,7 +270,7 @@ def main():
         if a.prune_grow:                                # grow: retrain with rank 64 where the update helped most
             os.environ["KA_LORA_PATTERN"] = str(pfile)
             g_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}_g", seed=a.seed + r,
-                                       epochs_override=1, data_file=str(dfile), save=False)
+                                       epochs_override=a.sft_epochs, data_file=str(dfile), save=False)
             del os.environ["KA_LORA_PATTERN"]
             cand["grown"] = {"dir": WORK / f"{a.name}_r{r}_grown"}
             cand["grown"]["changed"] = rsi_loop.push(cur, g_model, 1.0, cand["grown"]["dir"])
@@ -286,7 +289,7 @@ def main():
             tfile = WORK / f"{a.name}_data_r{r}_teacher.jsonl"
             tfile.write_text("\n".join(json.dumps(x) for x in data + trows) + "\n")
             t_model, _ = distill.train("B", str(cur), WORK / f"{a.name}_sft_r{r}_t", seed=a.seed + r,
-                                       epochs_override=1, data_file=str(tfile), save=False)
+                                       epochs_override=a.sft_epochs, data_file=str(tfile), save=False)
             cand["teacher"] = {"dir": WORK / f"{a.name}_r{r}_teacher"}
             cand["teacher"]["changed"] = rsi_loop.push(cur, t_model, 1.0, cand["teacher"]["dir"])
             del t_model; rsi_loop._free()
