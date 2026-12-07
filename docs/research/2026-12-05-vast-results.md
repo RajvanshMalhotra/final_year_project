@@ -346,3 +346,7 @@ separate crash->correct and wrong->correct directions. Arms on the same 80 new t
 none / plain (failed->correct push for every task) / conditional (probe on the state after reading the problem
 predicts crash / wrong / correct; matching push or none). alpha 1. Primary: paired sign test per task vs none,
 p < 0.05 = effect. If an arm shows an effect: official L1 with that arm (correctness, HPC).
+Correction (7 Dec 04:25 UTC, before any v3 run): steering v1/v2 were NOT the agreed design (cross-task centroids, one
+layer, no diagnosis); their null result tests that shortcut, not the user's idea. v3 now implements all three agreed
+transitions: crash->correct, wrong->correct, and slow->fast (same-task faster minus slower correct kernels) when the
+probe predicts the kernel will already be correct. Secondary metric added: median speed vs compile of correct kernels.

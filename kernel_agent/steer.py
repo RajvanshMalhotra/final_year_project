@@ -252,7 +252,8 @@ def gate3(model_dir, layer, alpha, k, n_tasks):
       contrastive activation addition). Separate crash->correct and wrong->correct directions the same way.
     - layer from the layer scan (correctness signal strongest at layers 6-11).
     - arms on the SAME new tasks and seed: none; plain (failed->correct for every task); conditional (a probe on the
-      state after reading the problem predicts crash / wrong / correct; push crash->correct or wrong->correct, or none).
+      state after reading the problem predicts crash / wrong / correct; push crash->correct, wrong->correct, or, when
+      it predicts correct, slow->fast (same-task faster minus slower correct kernels): the user's three transitions).
     Primary: paired sign test per task vs none. Directions and probe use the 96 search tasks only."""
     import random
     from math import comb
@@ -274,6 +275,16 @@ def gate3(model_dir, layer, alpha, k, n_tasks):
     v_fail, n_fail = paired_dir(["crash", "wrong"])
     v_crash, n_crash = paired_dir(["crash"])
     v_wrong, n_wrong = paired_dir(["wrong"])
+    # slow -> fast (the user's third transition): within the SAME task, faster correct kernels minus slower ones
+    fs = []
+    for t, g in by.items():
+        c = [i for i in g["correct"] if rows[i].get("speedup")]
+        if len(c) >= 2:
+            med = sorted(rows[i]["speedup"] for i in c)[len(c) // 2]
+            fast = [i for i in c if rows[i]["speedup"] >= med]; slow = [i for i in c if rows[i]["speedup"] < med]
+            if fast and slow:
+                fs.append(X[fast].mean(0) - X[slow].mean(0))
+    v_fast, n_fast = (torch.stack(fs).mean(0), len(fs)) if fs else (None, 0)
     classes = ["crash", "wrong", "correct"]
     y = torch.tensor([classes.index(r["label"]) for r in rows])
     mu, sd = P.mean(0), P.std(0) + 1e-6
@@ -313,14 +324,16 @@ def gate3(model_dir, layer, alpha, k, n_tasks):
             elif arm == "plain":
                 vec = v_fail
             else:
-                vec = {"crash": v_crash, "wrong": v_wrong}.get(plans[t.name])
+                vec = {"crash": v_crash, "wrong": v_wrong, "correct": v_fast}.get(plans[t.name])
             state["v"] = None if vec is None else (alpha * vec).to("cuda", torch.bfloat16)
             texts = expit._gen(model, tok, [distill._messages(t.name)], k, seed=5)
             jobs += [(t, f"s{i}", x) for i, x in enumerate(texts)]
         state["v"] = None
         rws = expit._check_all(jobs, OUT / f"gate3_L{layer}_{arm}", RUNS / "baseline_cache_unshared.json")
         per_task[arm] = {t.name: sum(r["correct"] for r in rws if r["task"] == t.name) for t in tasks}
+        sp = sorted(r["speedup_compile"] for r in rws if r["correct"] and r.get("speedup_compile"))
         row = {"arm": arm, "layer": layer, "alpha": alpha, "samples": len(rws),
+               "median_speedup_compile_of_correct": sp[len(sp) // 2] if sp else None,
                "correct_share": round(sum(r["correct"] for r in rws) / len(rws), 4),
                "tasks_solved": sum(v > 0 for v in per_task[arm].values()),
                "crashes": sum(r.get("stage") in ("runtime_error", "compile_error") for r in rws)}
@@ -334,7 +347,7 @@ def gate3(model_dir, layer, alpha, k, n_tasks):
             f.write(json.dumps(row) + "\n")
         print("GATE3", json.dumps(row), flush=True)
     handle.remove()
-    print("GATE3_INFO", json.dumps({"task_pairs": {"failed": n_fail, "crash": n_crash, "wrong": n_wrong},
+    print("GATE3_INFO", json.dumps({"task_pairs": {"failed": n_fail, "crash": n_crash, "wrong": n_wrong, "slow_fast": n_fast},
                                     "plans": {c: sum(v == c for v in plans.values()) for c in classes}}), flush=True)
 
 
