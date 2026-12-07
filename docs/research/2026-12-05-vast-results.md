@@ -279,3 +279,9 @@ synthetic single-op replies).
   v3a: full fine-tuning, 2 epochs.   v3b: LoRA r64 (alpha 128, all linear layers), lr 2e-4, 3 epochs.
 Both: official L2 1-25 + official L1 greedy. Pick rule: among variants with L1 fast_0 >= 38%, the highest L2 fast_0
 (ties: higher L1). If none passes, no GRPO. Winner -> GRPO 8 steps on half B -> same two tests.
+
+## 7 Dec 00:10 UTC: v2 (LoRA r16 + replay) L1 RESULT: forgetting prevented
+
+Official L1 greedy one-shot: fuse_sft2 40% all100 (r2 42%, v1 8%), held80 32.5% (r2 36.25%); faster than compile 8%
+(r2 greedy 3%), faster than eager 12% (r2 10%). So LoRA + replay keeps L1 within noise but keeps less of the L2 gain
+(6/25 vs v1 16/25). v3a / v3b running to get both.
