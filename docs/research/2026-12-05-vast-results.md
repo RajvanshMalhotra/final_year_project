@@ -360,3 +360,4 @@ up to 100 + 100 of the starting model's own kernels from held-out training-style
 pruned_c = update kept only in units with contribution > 0. grown = the round retrained with LoRA rank 64 in the
 top-quarter units and rank 8 elsewhere. Candidates per round: full, pruned_c, grown, layers (layer scan), teacher;
 decision test 80 tasks x 4 samples with paired sign tests; official L1 (correctness) for the accepted model.
+v3b official L2 1-25 (7 Dec 04:31 UTC): 7/25 correct, 6/25 faster than eager, 1/25 faster than compile, median 1.14x eager / 0.55x compile (v2 6/25, v3a 6/25, v1 16/25). L1 pending.
