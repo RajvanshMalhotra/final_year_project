@@ -6,7 +6,7 @@ const path = require("path");
 const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js");
 
 const THEME = {
-  name: "SCOOBY Editorial",
+  name: "Editorial",
   headFontFace: "Century Schoolbook",
   bodyFontFace: "Arial",
   colors: {
@@ -17,7 +17,7 @@ const THEME = {
 };
 // editorial minimal: ink on white, ONE accent (forest green); every former colour role maps to ink, accent or grey
 const HEX = { ink: "141414", dark: "FFFFFF", light: "FFFFFF", blue: "0B6E4F", orange: "0B6E4F", green: "0B6E4F", muted: "6B6B67", grid: "E6E6E2", white: "FFFFFF", grey: "B8B8B4" };
-const SECTION_NO = { "Problem and Objectives": "01", "Literature Review": "02", "Research Gaps": "03", "Methodology": "04", "Implementation and Results": "05", "Conclusion and Future Work": "06" };
+const SECTION_NO = { "Problem Identification and Objectives": "01", "Literature Review": "02", "Research Gaps": "03", "Methodology / Proposed Approach": "04", "Implementation and Results": "05", "Conclusion and Future Work": "06" };
 
 // charts are images (make_deck_charts.py): Keynote and PDF converters drop native PowerPoint charts
 function addChartImage(slide, file, x, y, w, h) {
@@ -27,7 +27,7 @@ function addChartImage(slide, file, x, y, w, h) {
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.title = "SCOOBY: Autonomous GPU Cluster Optimization";
+pres.title = "Autonomous GPU Cluster Optimization";
 pres.author = "Group CO-45";
 const C = pres.SchemeColor;
 
@@ -84,18 +84,29 @@ const chartBase = { catAxisLabelColor: HEX.muted, valAxisLabelColor: HEX.muted, 
 // ---------------------------------------------------------------- 1 title
 pres.addSection({ title: "Introduction" });
 let s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Introduction" });
-s.addText("SCOOBY: Autonomous GPU Cluster Optimization", { placeholder: "title" });
+s.addText("Autonomous GPU Cluster Optimization", { placeholder: "title" });
 s.addText([
   { text: "A self-healing cluster agent and a self-improving GPU-kernel agent", options: { breakLine: true } },
   { text: " ", options: { breakLine: true } },
   { text: "Group CO-45: Rajvansh Malhotra (123302005), Abhisek Kumar Sah (123102044), Sachin Kumar (123102066)", options: { breakLine: true } },
-  { text: "Mentor: Dr. Shweta Sharma  ·  End-semester evaluation, 8 December 2026", options: {} },
+  { text: "Mentor: Dr. Shweta Sharma  ·  B.Tech Project (CSPC-401), end-semester evaluation, 8 December 2026", options: { breakLine: true } },
+  { text: "Department of Computer Engineering, NIT Kurukshetra", options: {} },
 ], { placeholder: "body" });
-s.addNotes("SCOOBY has two agents: one keeps a mixed GPU cluster busy (goodput), the other makes each GPU compute faster by writing verified kernels (MFU). Everything in this talk uses official benchmarks; negative results are included.");
+s.addNotes("The system has two agents: one keeps a mixed GPU cluster busy (goodput), the other makes each GPU compute faster by writing verified kernels (MFU). Everything in this talk uses official benchmarks; negative results are included.");
+
+// ---------------------------------------------------------------- outline (department notice, 27 Nov 2026)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Introduction" });
+s.addText("Outline", { placeholder: "title" });
+Object.entries(SECTION_NO).forEach(([name, no], i) => {
+  const y = 1.55 + i * 0.85;
+  s.addText(no, { isTextBox: true, x: 0.6, y, w: 1.0, h: 0.7, fontSize: 30, color: HEX.blue, fontFace: "Century Schoolbook", margin: 0, valign: "middle", objectName: "outline no " + no });
+  s.addText(name, { isTextBox: true, x: 1.7, y, w: 10.5, h: 0.7, fontSize: 22, color: HEX.ink, fontFace: "Century Schoolbook", margin: 0, valign: "middle", objectName: "outline " + no });
+});
+s.addNotes("The talk follows the six parts required by the department notice.");
 
 // ---------------------------------------------------------------- 2 problem
-pres.addSection({ title: "Problem and Objectives" });
-s = contentSlide("Problem and Objectives");
+pres.addSection({ title: "Problem Identification and Objectives" });
+s = contentSlide("Problem Identification and Objectives");
 s.addText("Problem: GPU time is wasted in two ways", { placeholder: "title" });
 card(s, 0.6, 1.5, 5.9, 2.6, "1. Machines stop or slow down (goodput)", "Every synchronous step waits for the slowest machine; a crash freezes the all-reduce. Meta saw 419 interruptions in 54 days training Llama 3. Detectors assume identical machines.", HEX.blue, "goodput");
 card(s, 6.8, 1.5, 5.9, 2.6, "2. Each GPU computes slowly (MFU)", "Most operations are memory-bound and PyTorch reads and writes the whole tensor per operation. Fused kernels fix this, but writing them needs rare expertise; small LLMs mostly fail.", HEX.orange, "mfu");
@@ -104,7 +115,7 @@ stat(s, 4.75, 4.5, 3.8, "1 / 25", "fused KernelBench L2 problems our 1.7B model 
 stat(s, 8.9, 4.5, 3.8, "3%", "of L1 problems where it beat torch.compile at first", HEX.orange, "l1 start");
 s.addNotes("Two kinds of waste. Goodput: machines crash or slow down. MFU: even healthy GPUs waste time on memory traffic. Our starting kernel model solved 1 of 25 fused problems and beat torch.compile on 3% of single-op problems.");
 
-s = contentSlide("Problem and Objectives");
+s = contentSlide("Problem Identification and Objectives");
 s.addText("Objectives and status", { placeholder: "title" });
 const objs = [
   ["Self-healing cluster agent for a small mixed cluster", "Done: RL beats best rule by 3-12 points under heavy faults (simulation)"],
@@ -155,21 +166,21 @@ gaps.forEach((g, i) => card(s, 0.6 + (i % 3) * 4.07, 1.5 + Math.floor(i / 3) * 2
 s.addNotes("Six gaps. The kernel side is the focus of the second half: small models, teaching strategy, self-improvement without forgetting, representation-level control, and evaluation you can trust. Novelty claims are to our knowledge.");
 
 // ---------------------------------------------------------------- methodology
-pres.addSection({ title: "Methodology" });
-s = contentSlide("Methodology");
-s.addText("SCOOBY: one system, two agents", { placeholder: "title" });
+pres.addSection({ title: "Methodology / Proposed Approach" });
+s = contentSlide("Methodology / Proposed Approach");
+s.addText("One system, two agents", { placeholder: "title" });
 card(s, 0.6, 1.5, 5.9, 4.7, "Goodput mode: cluster agent", "Every training step: per-machine speed vs its own normal, heartbeat age, batch share, network speed (33 inputs).\n\nMaskable-PPO chooses 1 of 11 actions: wait, rebalance, compensate, evict or readmit a machine. 0.17 ms per decision.\n\nWork split by speed; gradients weighted by share, so the result equals one big machine.", HEX.blue, "cluster agent");
 card(s, 6.8, 1.5, 5.9, 4.7, "MFU mode: kernel agent", "A 1.7B model (Qwen3-1.7B, further trained by us) writes Triton GPU kernels.\n\nA strict checker verifies every kernel; the fastest correct one is kept.\n\nThe model tries to improve itself from its own verified kernels (RSI).\n\nVerified kernels are meant to replace the simulator's assumed 1.25x 'compensate' speed-up.", HEX.orange, "kernel agent");
 s.addNotes("The cluster agent was the mid-semester work. The kernel agent is the main work since then; the two connect through the compensate action.");
 
-s = contentSlide("Methodology");
+s = contentSlide("Methodology / Proposed Approach");
 s.addText("Kernel agent: write, verify, speed up", { placeholder: "title" });
 const steps = ["Write: 1 greedy + 2 sampled kernels", "Verify: strict checker", "Feedback: speed vs compile + % of 3.35 TB/s", "Make it faster: 2 tries", "Keep fastest correct; official eval"];
 steps.forEach((t, i) => circleStep(s, 1.1 + i * 2.45, 1.6, i + 1, t, i === 1 ? HEX.orange : HEX.blue, "step " + (i + 1)));
 card(s, 0.6, 4.0, 12.1, 2.6, "Checker: why our numbers can be trusted", "Separate process · hidden inputs scaled x1, x3, x0.01 and negative · two input shapes · training and evaluation mode · counts Triton launches · flags 'lazy' kernels that leave work to PyTorch · scans for banned code · interleaved timing under a GPU lock. Catches 9/9 planted cheats; a standard one-shape check would have accepted 2.7% fake kernels.", HEX.orange, "checker");
 s.addNotes("The harness is simple and established: sample, verify, feed back measured speed and bandwidth, try to make it faster. The checker is what makes the numbers trustworthy.");
 
-s = contentSlide("Methodology");
+s = contentSlide("Methodology / Proposed Approach");
 s.addText("Teach the strategy by example (compiler idea)", { placeholder: "title" });
 const tsteps = ["Read torch.compile: keeps conv on cuDNN, fuses the rest", "Generate 240 new L2-style problems (no KernelBench overlap)", "Write clean fused solutions automatically", "Keep only checker-verified (234 + 173)", "Train in the model's own reply format"];
 tsteps.forEach((t, i) => circleStep(s, 1.1 + i * 2.45, 1.6, i + 1, t, HEX.orange, "teach step " + (i + 1)));
@@ -180,7 +191,7 @@ bullets(s, [
 ], { x: 0.6, y: 4.2, w: 12.1, h: 2.4 });
 s.addNotes("This came from the team's idea to learn from optimised compiler code. Its raw output is unusable as training data, so we copied the strategy into clean, verified examples.");
 
-s = contentSlide("Methodology");
+s = contentSlide("Methodology / Proposed Approach");
 s.addText("Self-improvement (RSI) loop with a trustworthy gate", { placeholder: "title" });
 const rsteps = ["Search training tasks (own kernels)", "Learn from fastest correct (LoRA)", "Build candidates", "Gate: 320 kernels, task-by-task test", "Accept or roll back; official L1"];
 rsteps.forEach((t, i) => circleStep(s, 1.1 + i * 2.45, 1.6, i + 1, t, HEX.green, "rsi step " + (i + 1)));
@@ -256,16 +267,16 @@ s.addText("Future work", { placeholder: "title" });
 card(s, 0.6, 1.5, 3.9, 2.4, "Running now", "3x larger RSI round · paired speed test of steering · learned bad→correct (LoRA vs BiPO) · mixture of LoRA experts · Kaggle 2x T4: 8 distributed-training strategies, voice fine-tune, GPU attack", HEX.blue, "running");
 card(s, 4.7, 1.5, 3.9, 2.4, "One model, both skills", "Expert mixture with a learned router, or data that teaches when to use each strategy", HEX.blue, "both skills");
 card(s, 8.8, 1.5, 3.9, 2.4, "Beat torch.compile", "Train on 173 full-fusion solutions (0.98x compile), tile-size tuning, official speed", HEX.orange, "beat compile");
-card(s, 0.6, 4.2, 6.0, 2.4, "Live SCOOBY demo (built 7 Dec)", "Pipeline built: profile a training run, the slow operation becomes a task, write and verify a kernel, swap it in, measure the step time. Its first GPU run is queued; the measured speed-up then replaces the assumed 1.25x", HEX.green, "demo");
+card(s, 0.6, 4.2, 6.0, 2.4, "Live demo (built 7 Dec)", "Pipeline built: profile a training run, the slow operation becomes a task, write and verify a kernel, swap it in, measure the step time. Its first GPU run is queued; the measured speed-up then replaces the assumed 1.25x", HEX.green, "demo");
 card(s, 6.8, 4.2, 5.9, 2.4, "Learned representation edits", "ReFT and LoFiT at the layers and heads found by the layer scan; real multi-GPU validation of the cluster agent", HEX.green, "repr");
-s.addNotes("Four experiments are running now; the live demo connects both halves of SCOOBY.");
+s.addNotes("Four experiments are running now; the live demo connects both halves of the system.");
 
 s = pres.addSlide({ masterName: "SECTION_DARK", sectionTitle: "Conclusion and Future Work" });
 s.addText("Thank you", { placeholder: "title" });
 s.addText("Questions?  ·  Code, results and models: project Git repository and model card", { placeholder: "body" });
 
 (async () => {
-  const out = path.join(__dirname, "SCOOBY_End_Semester_CO-45.pptx");
+  const out = path.join(__dirname, "Autonomous_GPU_Cluster_Optimization_End_Sem_CO-45.pptx");
   await pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
   console.log("wrote", out);
