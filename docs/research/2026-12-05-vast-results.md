@@ -350,3 +350,13 @@ Correction (7 Dec 04:25 UTC, before any v3 run): steering v1/v2 were NOT the agr
 layer, no diagnosis); their null result tests that shortcut, not the user's idea. v3 now implements all three agreed
 transitions: crash->correct, wrong->correct, and slow->fast (same-task faster minus slower correct kernels) when the
 probe predicts the kernel will already be correct. Secondary metric added: median speed vs compile of correct kernels.
+
+## 7 Dec 04:45 UTC, pre-registered: faithful prune-and-grow (idea 16) in the HPC RSI run
+
+Replaces the magnitude-pruning proxy (keep the 20% largest update entries), which never measured whether a weight
+helps. contrib.py: the round's update is split into 56 units (28 layers x attention/MLP). Contribution of a unit =
+margin(with full update) - margin(update without that unit), margin = NLL(failed kernels) - NLL(correct kernels) on
+up to 100 + 100 of the starting model's own kernels from held-out training-style tasks (excluding the round's tasks).
+pruned_c = update kept only in units with contribution > 0. grown = the round retrained with LoRA rank 64 in the
+top-quarter units and rank 8 elsewhere. Candidates per round: full, pruned_c, grown, layers (layer scan), teacher;
+decision test 80 tasks x 4 samples with paired sign tests; official L1 (correctness) for the accepted model.
