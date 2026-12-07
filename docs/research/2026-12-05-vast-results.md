@@ -371,3 +371,6 @@ This is the shortcut, not the agreed design (v3, queued).
 Prune-grow smoke test passed but every unit's contribution was exactly 0: a LoRA update from 1 epoch on 3 examples
 rounds away in the bf16 merge. The real round trains on ~18 examples, so 1 epoch risks the same; HPC RSI restarted
 with --sft-epochs 3 (before its first training step).
+v3b official L1 (7 Dec 05:29 UTC): 41% all100 (r2 42%), held80 37.5% (r2 36.25%), faster than eager 11% (10%),
+faster than compile 6% (3%). So v3b keeps L1 (within noise) AND improves on v2 / v3a for L2 (7/25 vs 6/25): the best
+single model that does both so far. Gate (L1 >= 38%) passed -> GRPO on the unseen half B started 05:29 UTC.
