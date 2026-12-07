@@ -302,3 +302,6 @@ Same directions (round-0 model, layer 14, failed -> correct, from the 96 search 
 (synthetic + L2-style, never used for directions or gate 1), 4 samples each, alpha 0 / 0.5 / 1, same sampling seed
 for every alpha. Primary: paired sign test per task (correct count at alpha vs alpha 0), p < 0.05 = proven gain.
 Secondary: correct share, crashes. Runs on the HPC after the interpolation sweep, before the HPC RSI loop.
+v3a official L1 (7 Dec 01:57 UTC): 40% all100, held80 32.5%, faster than compile 4%. So v3a = v2 on both levels
+(L2 6/25, L1 40%): replay keeps L1 but both replay variants lose most of v1's L2 gain. RSI round 1 now runs on Vast
+(user priority), v3b after it if credit remains.
