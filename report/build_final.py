@@ -24,7 +24,7 @@ tmp = os.path.join(HERE, "_final_preview.tex")
 open(tmp, "w").write(tex)
 html = os.path.join(HERE, "report_final.html")
 subprocess.run(["pandoc", tmp, "-f", "latex", "-t", "html5", "-s", "--mathml", "--toc", "--toc-depth=2",
-                "--number-sections", "-c", "style.css", "--metadata", "title=Autonomous GPU Cluster Optimization (SCOOBY)",
+                "--number-sections", "-c", "style.css", "--metadata", "title=Autonomous GPU Cluster Optimization",
                 "-o", html], check=True, cwd=HERE)
 os.remove(tmp)
 page = open(html).read()
@@ -33,6 +33,6 @@ page = page.replace(toc, "")
 page = page.replace('<h1 data-number="1"', '<section class="toc"><h1 class="unnumbered">Contents</h1>' + toc + '</section>\n<h1 data-number="1"', 1)
 open(html, "w").write(page)
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--user-data-dir=" + os.path.join(os.environ.get("TMPDIR", "/tmp"), "report-final-chrome"),
-                "--no-pdf-header-footer", f"--print-to-pdf={HERE}/SCOOBY_End_Semester_Report_CO-45.pdf", "file://" + html],
+                "--no-pdf-header-footer", f"--print-to-pdf={HERE}/Autonomous_GPU_Cluster_Optimization_End_Sem_Report_CO-45.pdf", "file://" + html],
                timeout=120, capture_output=True)
-print("wrote", os.path.join(HERE, "SCOOBY_End_Semester_Report_CO-45.pdf"))
+print("wrote", os.path.join(HERE, "Autonomous_GPU_Cluster_Optimization_End_Sem_Report_CO-45.pdf"))
