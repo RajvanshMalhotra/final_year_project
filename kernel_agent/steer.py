@@ -329,6 +329,7 @@ def gate3(model_dir, layer, alpha, k, n_tasks):
             texts = expit._gen(model, tok, [distill._messages(t.name)], k, seed=5)
             jobs += [(t, f"s{i}", x) for i, x in enumerate(texts)]
         state["v"] = None
+        (OUT / f"gate3_L{layer}_{arm}").mkdir(parents=True, exist_ok=True)   # _check_all writes kernels here
         rws = expit._check_all(jobs, OUT / f"gate3_L{layer}_{arm}", RUNS / "baseline_cache_unshared.json")
         per_task[arm] = {t.name: sum(r["correct"] for r in rws if r["task"] == t.name) for t in tasks}
         sp = sorted(r["speedup_compile"] for r in rws if r["correct"] and r.get("speedup_compile"))
