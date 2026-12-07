@@ -434,3 +434,4 @@ layer-8 state of the official prompt (A vs B training problems), top-1. Control:
 (same layers). Official KernelBench (HPC, correctness): L1 100 and L2 1-25, greedy, for base, shared, moe.
 Question: does routing keep L1 at the base level while gaining L2 (where a single shared update trades one for the
 other)? Primary: L1 correct and L2 correct, moe vs shared vs base.
+Change before any MoE run (7 Dec 16:20 UTC): experts rank 32 each in ALL layers (user's 'spread throughout the network'; rank 8 in layers 6-11 too small for the fusion skill, and routing removes the forgetting risk of big experts); shared control rank 96 (same total).

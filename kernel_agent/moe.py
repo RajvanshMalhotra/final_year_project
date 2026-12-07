@@ -3,13 +3,13 @@ tiles of matrices spread through the network that capture different tasks, train
 
 Why: one shared update overwrites old skill (v1: L2 1 -> 16/25 but L1 42% -> 8%). Separate experts keep skills apart and
 a router inside the model picks per problem (LoRAMoE / MixLoRA / Mixture-of-LoRAs / SLIM in the literature).
-  experts  LoRA rank 8, ONLY in decoder layers 6-11 (where the layer scan found the correctness signal):
+  experts  LoRA rank 32 each, in ALL decoder layers (v1 of this design used rank 8 in layers 6-11: too small):
            A single-op: the starting model's own correct kernels on synthetic single-op training tasks
            B fusion:    the best checked fused solution of every L2-style training problem (sft_rows_v3)
            C fix:       verified repair pairs (broken kernel + feedback -> fixed kernel); used only for fix turns
   router   logistic probe on the starting model's hidden state (layer 8, last prompt token) of the OFFICIAL prompt of
            each training problem, label = which expert's data it belongs to (A or B); top-1 at test time
-  control  one shared LoRA (rank 24 = same total rank, same layers) trained on A + B + C together
+  control  one shared LoRA (rank 96 = same total rank) trained on A + B + C together
 Official tests (KernelBench prompt, greedy, official eval): L1 (100) and L2 (1-25) for base, shared, moe.
 No KernelBench problem in any training data or router label.
 
@@ -70,8 +70,11 @@ def build(model_dir: str, work: pathlib.Path):
     from kernel_agent.tasks import get_task
     counts = data_files(work)
     print("MOE_DATA", json.dumps(counts), flush=True)
-    os.environ["KA_LORA_LAYERS"] = "6-11"
-    for name, rank in (("A", 8), ("B", 8), ("C", 8), ("ALL", 24)):
+    # 7 Dec: rank 32 per expert across ALL layers ("spread throughout the network"); rank 8 in layers 6-11 was too small
+    # (fusion needs capacity: full FT 16/25 vs LoRA r16 6/25), and routing removes the forgetting risk of big experts.
+    # Control: one shared LoRA with the same total rank (96).
+    os.environ.pop("KA_LORA_LAYERS", None)
+    for name, rank in (("A", 32), ("B", 32), ("C", 32), ("ALL", 96)):
         os.environ["KA_LORA"] = str(rank)
         distill.LORA_R = rank
         m, tok = distill.train("B", model_dir, work / f"train_{name}", seed=0, epochs_override=3,
