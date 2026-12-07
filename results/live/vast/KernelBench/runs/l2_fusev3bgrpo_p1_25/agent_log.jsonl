@@ -56,3 +56,8 @@
 {"pid": 16, "stage": "roofline", "mb": 2684.502272, "floor_ms": 0.8013439617910447, "pct": 11.81923247479417}
 {"pid": 17, "stage": "roofline", "mb": 1577.615872, "floor_ms": 0.4709301110447761, "pct": 10.67868732527837}
 {"pid": 19, "stage": "roofline", "mb": 4328.801024, "floor_ms": 1.2921794101492539, "pct": 10.950672967366556}
+{"pid": 1, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['14.251184', '7184357.500000'])"}
+{"pid": 2, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 6.79, "err": ""}
+{"pid": 3, "stage": "refine", "try": 0, "compiled": true, "correct": true, "ms": 10.8, "err": ""}
+{"pid": 4, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "at 6:29:\ndef fused_mish_0(x_ptr, y_ptr, n_elements, BLOCK: tl.constexpr):\n    pid = tl.program_id(0)\n    offs = pid * BLOCK + tl.arange(0, BLOCK)\n    mask = offs < n_elements\n    v = tl.load(x_ptr ..."}
+{"pid": 5, "stage": "refine", "try": 0, "compiled": true, "correct": false, "ms": null, "err": "Output mismatch (max difference ['1.995610', '1.995610'])"}
