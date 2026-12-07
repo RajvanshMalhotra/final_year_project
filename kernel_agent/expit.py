@@ -148,6 +148,12 @@ def main():
     ap.add_argument("--teacher", default=None, help="jsonl of verified GLM teacher rows (synthetic tasks only): adds "
                     "candidate 'teacher' = same round, trained on own best kernels + up to --teacher-max teacher rows")
     ap.add_argument("--teacher-max", type=int, default=300)
+    ap.add_argument("--sel-extra", type=int, default=0,
+                    help="7 Dec: add this many held-out TRAINING-style tasks to the 20 selection tasks (never searched "
+                         "or trained on in any round), so candidate decisions rest on a test big enough to trust")
+    ap.add_argument("--layers-from", default=None,
+                    help="layerscan.json (steer.py): choose the blocks for the layer candidate by where the model's "
+                         "hidden states best separate correct from failed kernels, instead of scoring every block")
     ap.add_argument("--layer-push", type=int, default=0,
                     help="idea 6: > 0 = split the layers into this many blocks, score each block's update alone on "
                          "the selection tasks, and add a candidate that pushes only the blocks that beat the current model")
@@ -156,6 +162,27 @@ def main():
     from kernel_agent.tasks import all_tasks
     pool = ([t for t in grpo.task_pool() if not t.name.startswith("L2_")]   # KernelBench L2/L3 = official TEST sets
             + all_tasks(7))                                              # L2-style training problems (make_l2_test.py)
+    if a.sel_extra:                                     # fixed held-out decision tasks, removed from the search pool
+        extra = random.Random(999).sample(pool, a.sel_extra)
+        pool = [t for t in pool if t not in extra]
+        sel = list(sel) + [t.tid for t in extra]
+
+    def per_task(name):
+        rows = [json.loads(l) for l in (RUNS / f"{name}.jsonl").read_text().splitlines() if l.strip()]
+        by = {}
+        for x in rows:
+            if not x["result"].get("infra"):
+                by.setdefault(x["tid"], []).append(bool(x["result"].get("correct")))
+        return {t: sum(v) / len(v) for t, v in by.items()}
+
+    def paired(new_name, old_name):
+        """per-task comparison on the same tasks: tasks better / worse, two-sided sign test."""
+        from math import comb
+        n_, o_ = per_task(new_name), per_task(old_name)
+        up = sum(n_[t] > o_[t] for t in n_ if t in o_); dn = sum(n_[t] < o_[t] for t in n_ if t in o_)
+        n = up + dn; k = max(up, dn)
+        p = min(1.0, 2 * sum(comb(n, i) for i in range(k, n + 1)) / 2 ** n) if n else 1.0
+        return {"tasks_better": up, "tasks_worse": dn, "sign_test_p": round(p, 4)}
     log = RUNS / f"expit_{a.name}.jsonl"
     done = [json.loads(l) for l in log.read_text().splitlines()] if log.exists() else []
     cur = a.init
@@ -163,7 +190,8 @@ def main():
         if row.get("accepted") and row.get("dir"):
             cur = row["dir"]
     if not done:                                        # round 0: the starting model's selection score
-        r0 = {"round": 0, "accepted": True, "dir": cur, "sel": rsi_loop.score(cur, f"expit_{a.name}_r0_sel", sel, a.sel_k)}
+        r0 = {"round": 0, "accepted": True, "dir": cur, "sel": rsi_loop.score(cur, f"expit_{a.name}_r0_sel", sel, a.sel_k),
+              "sel_run": f"expit_{a.name}_r0_sel", "sel_tasks": len(sel), "sel_samples": len(sel) * a.sel_k}
         with log.open("a") as f:
             f.write(json.dumps(r0) + "\n")
         done = [r0]
@@ -194,7 +222,17 @@ def main():
         cand["full"]["changed"] = rsi_loop.push(cur, new_model, 1.0, cand["full"]["dir"])
         cand["pruned"]["changed"] = push_pruned(cur, new_model, a.keep, cand["pruned"]["dir"])
         block_sel = {}
-        if a.layer_push:                                # idea 6: which blocks of layers actually drive the gain?
+        if a.layer_push and a.layers_from:              # user's idea: blocks chosen in representation space
+            scan = json.loads(open(a.layers_from).read())
+            n_l = len(scan["layers"]); per_block = {}
+            for x in scan["layers"]:
+                per_block.setdefault((x["layer"] - 1) * a.layer_push // n_l, []).append(x["probe_correctness"])
+            ranked = sorted(per_block, key=lambda b: -sum(per_block[b]) / len(per_block[b]))
+            good = ranked[:max(1, a.layer_push // 2)]
+            block_sel = {b: round(sum(v) / len(v), 4) for b, v in per_block.items()}
+            cand["layers"] = {"dir": WORK / f"{a.name}_r{r}_layers", "changed": good}
+            push_blocks(cur, new_model, good, a.layer_push, cand["layers"]["dir"])
+        elif a.layer_push:                              # idea 6: which blocks of layers actually drive the gain?
             prev_sel = next(x for x in reversed(done) if x.get("accepted"))["sel"]
             for b in range(a.layer_push):
                 d = WORK / f"{a.name}_r{r}_block{b}"
@@ -227,6 +265,9 @@ def main():
         for nm, c in cand.items():
             c["sel"] = rsi_loop.score(c["dir"], f"expit_{a.name}_r{r}_{nm}_sel", sel, a.sel_k)
         prev = next(x for x in reversed(done) if x.get("accepted"))
+        if prev.get("sel_run"):
+            for nm, c in cand.items():
+                c["paired_vs_current"] = paired(f"expit_{a.name}_r{r}_{nm}_sel", prev["sel_run"])
         pick = max(cand, key=lambda nm: cand[nm]["sel"])
         accepted = cand[pick]["sel"] >= prev["sel"]
         row = {"round": r, "tasks": len(tasks), "samples": len(rows),
@@ -235,11 +276,14 @@ def main():
                "best_speedup_median": sorted(sp)[len(sp) // 2] if sp else None,
                "best_faster_than_compile": sum(x > 1 for x in sp),
                "refine_wins": sum(1 for b in best.values() if b["tag"].startswith("r")),
-               "candidates": {nm: {"sel": c["sel"], "changed": c["changed"]} for nm, c in cand.items()},
+               "candidates": {nm: {"sel": c["sel"], "changed": c["changed"], "paired_vs_current": c.get("paired_vs_current")}
+                              for nm, c in cand.items()},
+               "sel_tasks": len(sel), "sel_samples": len(sel) * a.sel_k,
                "block_sel": block_sel, "pick": pick, "accepted": accepted, "sel": cand[pick]["sel"] if accepted else prev["sel"]}
         if accepted:
             cur = str(cand[pick]["dir"])
             row["dir"] = cur
+            row["sel_run"] = f"expit_{a.name}_r{r}_{pick}_sel"
             row["kernelbench"] = rsi_loop.official(cur, f"expit_{a.name}_r{r}", sel)
         for nm, c in cand.items():
             if str(c["dir"]) != cur:
