@@ -195,8 +195,8 @@ s = contentSlide("Methodology / Proposed Approach");
 s.addText("Self-improvement (RSI) loop with a trustworthy gate", { placeholder: "title" });
 const rsteps = ["Search training tasks (own kernels)", "Learn from fastest correct (LoRA)", "Build candidates", "Gate: 320 kernels, task-by-task test", "Accept or roll back; official L1"];
 rsteps.forEach((t, i) => circleStep(s, 1.1 + i * 2.45, 1.6, i + 1, t, HEX.green, "rsi step " + (i + 1)));
-card(s, 0.6, 3.95, 3.9, 2.7, "Prune and grow (idea 16)", "Remove each of 56 update parts alone; keep only parts whose removal measurably hurts; give more LoRA rank where the update helps.", HEX.green, "prune");
-card(s, 4.7, 3.95, 3.9, 2.7, "Layers via vector space (6)", "A probe finds the layers whose hidden states best separate correct from failed kernels; update only those blocks.", HEX.green, "layers");
+card(s, 0.6, 3.95, 3.9, 2.7, "Prune and grow", "Remove each of 56 update parts alone; keep only parts whose removal measurably hurts; give more LoRA rank where the update helps.", HEX.green, "prune");
+card(s, 4.7, 3.95, 3.9, 2.7, "Layers via probes", "A probe finds the layers whose hidden states best separate correct from failed kernels; update only those blocks.", HEX.green, "layers");
 card(s, 8.8, 3.95, 3.9, 2.7, "Steering and experts", "Diagnose, then push crash→correct, wrong→correct, slow→fast. Mixture of LoRA experts with a router that reads the model's state.", HEX.green, "steering");
 s.addNotes("AlphaZero-style loop. The gate accepts a candidate only if its score does not drop and more tasks improve than worsen, on 320 kernels. Each team idea is a candidate or an arm, judged by the same rules.");
 

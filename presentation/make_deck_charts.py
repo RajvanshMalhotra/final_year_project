@@ -5,6 +5,7 @@ import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck_charts")
 os.makedirs(OUT, exist_ok=True)
@@ -34,6 +35,7 @@ def bars(name, title, labels, series, ymax, fmt, size=(7.6, 5.2)):
             ax.text(b.get_x() + b.get_width() / 2, v + ymax * 0.012, fmt(v), ha="center", va="bottom", fontsize=11, color=INK)
     ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels)
     ax.set_ylim(0, ymax)
+    ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     finish(fig, ax, title, name, legend=n > 1)
 
 
